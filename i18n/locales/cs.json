@@ -1,0 +1,15 @@
+{
+  "nav": {
+    "stocks": "Akcie"
+  },
+  "search": {
+    "placeholder": "Hledat akcie...",
+    "groupStocks": "Akcie"
+  },
+  "user": {
+    "logout": "Odhlásit se"
+  },
+  "stockDetail": {
+    "overview": "Přehled instrumentu"
+  }
+}
