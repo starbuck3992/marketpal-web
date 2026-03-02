@@ -1,0 +1,10 @@
+node_modules
+.nuxt
+.output
+.git
+.idea
+.claude
+.github
+.editorconfig
+.prettierrc
+*.md
