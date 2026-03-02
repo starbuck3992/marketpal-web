@@ -7,5 +7,5 @@ definePageMeta({
   layout: false
 })
 
-await navigateTo('/stocks/AAPL', { replace: true, redirectCode: 302 })
+await navigateTo('/coming-soon', { replace: true, redirectCode: 302 })
 </script>

@@ -11,5 +11,9 @@
   },
   "stockDetail": {
     "overview": "Přehled instrumentu"
+  },
+  "landing": {
+    "headline": "Připravujeme něco úžasného.",
+    "status": "Aktivně pracujeme na vývoji"
   }
 }
