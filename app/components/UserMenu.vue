@@ -6,11 +6,11 @@
 
     <template #content>
       <div class="p-4 w-56">
-        <div class="mb-3 pb-3 border-b border-zinc-200 dark:border-zinc-800">
-          <p class="font-medium text-sm text-zinc-700 dark:text-zinc-200">
+        <div class="mb-3 pb-3 border-b border-muted">
+          <p class="font-medium text-sm text-toned">
             Demo uživatel
           </p>
-          <p class="text-xs text-zinc-500 dark:text-zinc-400">
+          <p class="text-xs text-muted">
             demo@marketpal.app
           </p>
         </div>

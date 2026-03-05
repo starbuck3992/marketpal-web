@@ -21,10 +21,10 @@
           <div class="flex items-center gap-2 min-w-0">
             <UAvatar icon="i-lucide-user" size="sm" class="shrink-0" />
             <div class="min-w-0">
-              <p class="text-sm font-medium text-zinc-700 dark:text-zinc-200 truncate">
+              <p class="text-sm font-medium text-toned truncate">
                 Demo uživatel
               </p>
-              <p class="text-xs text-zinc-500 dark:text-zinc-400 truncate">
+              <p class="text-xs text-muted truncate">
                 demo@marketpal.app
               </p>
             </div>
@@ -68,11 +68,7 @@
       </template>
     </UDashboardPanel>
 
-    <UDashboardSearch
-      :groups="searchGroups"
-      :color-mode="false"
-      :placeholder="$t('search.placeholder')"
-    />
+    <Search />
   </UDashboardGroup>
 </template>
 
@@ -80,19 +76,17 @@
 const { t } = useI18n()
 const { hooks } = useNuxtApp()
 
-const navItems = [[
+const route = useRoute()
+const isStocksActive = computed(() => route.path.startsWith('/stocks'))
+
+const navItems = computed(() => [[
   {
     label: t('nav.stocks'),
     icon: 'i-lucide-bar-chart-3',
-    to: '/stocks/AAPL'
+    active: isStocksActive.value,
+    onSelect: openSearch
   }
-]]
-
-const searchGroups = [{
-  id: 'stocks',
-  label: t('search.groupStocks'),
-  items: []
-}]
+]])
 
 function openSearch() {
   hooks.callHook('dashboard:search:toggle')
