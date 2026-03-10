@@ -20,7 +20,7 @@
 
 <script setup lang="ts">
 const barHeights = [
-  Array.from({ length: 6 }, () => 30 + Math.random() * 60),
-  Array.from({ length: 6 }, () => 30 + Math.random() * 60)
+  [65, 80, 45, 70, 55, 85],
+  [50, 75, 60, 40, 80, 55]
 ]
 </script>
