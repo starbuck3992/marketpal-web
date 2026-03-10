@@ -16,7 +16,7 @@
             v-for="i in 6"
             :key="i"
             class="flex-1 rounded-t"
-            :style="{ height: barHeights[c - 1][i - 1] + '%' }"
+            :style="{ height: barHeights[c - 1]![i - 1] + '%' }"
           />
         </div>
         <div class="flex justify-between mt-3">
