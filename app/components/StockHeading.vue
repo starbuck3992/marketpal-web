@@ -1,10 +1,10 @@
 <template>
   <div class="animate-fade-in">
     <div class="flex items-center gap-3">
-      <StockLogo :url="stock.logoUrl" :symbol="stock.ticker" class="!size-9 text-sm" />
+      <StockLogo :url="stock.logoUrl" :symbol="stock.ticker" class="!size-10 sm:!size-12 text-base" />
       <div>
-        <h1 class="text-base font-medium text-highlighted">{{ stock.name }}</h1>
-        <span class="text-xs text-dimmed">{{ stock.ticker }} &middot; {{ stock.exchange }}</span>
+        <h1 class="text-2xl sm:text-3xl font-bold text-highlighted tracking-tight">{{ stock.name }}</h1>
+        <span class="text-sm text-dimmed">{{ stock.ticker }} &middot; {{ stock.exchange }}</span>
       </div>
     </div>
 
@@ -63,11 +63,3 @@ const { formatPrice, formatChange, formatPct, formatCompact, formatInteger } = u
 const isPositive = computed(() => (props.stock.change ?? 0) >= 0)
 const showFullDescription = ref(false)
 </script>
-
-<style scoped>
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(6px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.animate-fade-in { animation: fadeIn 0.4s ease-out both; }
-</style>

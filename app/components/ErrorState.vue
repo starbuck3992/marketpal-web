@@ -2,7 +2,7 @@
   <div class="flex flex-col items-center justify-center py-16 sm:py-24 animate-fade-in">
     <div class="relative mb-6">
       <div class="absolute inset-0 bg-error-500/10 rounded-full blur-xl animate-pulse-slow" />
-      <div class="relative bg-error-50 dark:bg-error-950/40 border border-error-200 dark:border-error-800/50 rounded-2xl p-5">
+      <div class="relative bg-error-50 dark:bg-error-950/40 border border-error-200 dark:border-error-800/50 rounded-xl p-4">
         <UIcon name="i-lucide-triangle-alert" class="size-10 text-error-400 dark:text-error-500" />
       </div>
     </div>
@@ -54,17 +54,3 @@ defineProps<{
   retry?: () => void
 }>()
 </script>
-
-<style scoped>
-@keyframes fadeIn {
-  from { opacity: 0; transform: translateY(12px); }
-  to { opacity: 1; transform: translateY(0); }
-}
-.animate-fade-in { animation: fadeIn 0.4s ease-out both; }
-
-@keyframes pulseSlow {
-  0%, 100% { opacity: 0.4; transform: scale(1); }
-  50% { opacity: 0.7; transform: scale(1.1); }
-}
-.animate-pulse-slow { animation: pulseSlow 3s ease-in-out infinite; }
-</style>

@@ -25,16 +25,45 @@
     "website": "Web",
     "exchange": "Burza",
     "retry": "Zkusit znovu",
+    "tabs": {
+      "financials": "Financials",
+      "margins": "Marže",
+      "marginsRatios": "Marže a poměry",
+      "balanceSheet": "Balance Sheet",
+      "cashFlow": "Cash Flow",
+      "incomeStatement": "Income Statement",
+      "chartView": "Graf",
+      "tableView": "Tabulka"
+    },
+    "period": {
+      "quarterly": "Kvartálně"
+    },
+    "charts": {
+      "revenueVsNet": "Revenue vs Net Income",
+      "eps": "EPS (Earnings Per Share)",
+      "marginTrends": "Vývoj marží",
+      "assetsVsLiabilities": "Aktiva vs Pasiva",
+      "debtToEquity": "Debt to Equity",
+      "cashFlowBreakdown": "Cash Flow Breakdown"
+    },
     "meta": {
       "description": "{name} ({ticker}) — {price} | Market Cap: {marketCap} | {sector} | {exchange}",
       "fallbackDescription": "Detail akcie {symbol}"
     }
+  },
+  "empty": {
+    "title": "Žádná data k zobrazení",
+    "description": "Pro tento instrument nejsou zatím k dispozici finanční data."
   },
   "error": {
     "title": "Něco se pokazilo",
     "description": "Data se nepodařilo načíst. Zkuste to prosím znovu.",
     "retry": "Zkusit znovu",
     "goHome": "Zpět na hlavní stránku"
+  },
+  "home": {
+    "subtitle": "Analýza akcií na jednom místě",
+    "popularStocks": "Populární akcie"
   },
   "landing": {
     "headline": "Připravujeme něco úžasného.",
