@@ -1,0 +1,51 @@
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '--platform'
+      - 'linux/amd64'
+      - '-t'
+      - '${_REGISTRY}/${_WEB_SERVICE}/${_WEB_SERVICE}:${SHORT_SHA}'
+      - '-t'
+      - '${_REGISTRY}/${_WEB_SERVICE}/${_WEB_SERVICE}:latest'
+      - '.'
+
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - '--all-tags'
+      - '${_REGISTRY}/${_WEB_SERVICE}/${_WEB_SERVICE}'
+
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'gcloud'
+    args:
+      - 'run'
+      - 'deploy'
+      - '${_WEB_SERVICE}'
+      - '--image'
+      - '${_REGISTRY}/${_WEB_SERVICE}/${_WEB_SERVICE}:${SHORT_SHA}'
+      - '--platform'
+      - 'managed'
+      - '--region'
+      - '${_REGION}'
+      - '--allow-unauthenticated'
+      - '--port'
+      - '80'
+      - '--memory'
+      - '256Mi'
+      - '--cpu'
+      - '1'
+      - '--min-instances'
+      - '0'
+      - '--max-instances'
+      - '10'
+      - '--set-env-vars'
+      - 'NUXT_PUBLIC_API_BASE=https://api.marketpal.io'
+
+substitutions:
+  _REGION: us-central1
+  _REGISTRY: us-central1-docker.pkg.dev/marketpal-dev
+  _WEB_SERVICE: marketpal-web
+
+options:
+  logging: CLOUD_LOGGING_ONLY
