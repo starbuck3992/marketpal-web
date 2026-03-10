@@ -1,22 +1,29 @@
 <template>
   <TabSkeleton v-if="status === 'idle' || status === 'pending'" />
   <ErrorState v-else-if="error" :retry="refresh" />
-  <CollapsibleSection
-    v-else-if="data?.length"
-    :title="$t('stockDetail.tabs.marginsRatios')"
-    storageKey="stock-margins"
-    :viewMode="viewMode"
-    @toggleView="viewMode = viewMode === 'chart' ? 'table' : 'chart'"
-  >
+  <div v-else-if="data?.length" class="space-y-4 pt-4">
+    <div class="flex items-center justify-end">
+      <UButton
+        :icon="viewMode === 'chart' ? 'i-lucide-table' : 'i-lucide-bar-chart-3'"
+        variant="ghost"
+        color="neutral"
+        size="xs"
+        class="cursor-pointer"
+        @click="viewMode = viewMode === 'chart' ? 'table' : 'chart'"
+      >
+        {{ viewMode === 'chart' ? $t('stockDetail.tabs.tableView') : $t('stockDetail.tabs.chartView') }}
+      </UButton>
+    </div>
+
     <template v-if="viewMode === 'chart'">
       <ChartCard :title="$t('stockDetail.charts.marginTrends')" :ranges="chartRanges" v-model="range">
-        <AreaChart :data="chartSliced" :height="260" :categories="marginCategories" :xFormatter="chartXFmt" :hideLegend="false" :hideYAxis="false" :yFormatter="pctFormatter" :curveType="CurveType.MonotoneX" :gradientStops="areaGradient" :lineWidth="2" :duration="600" />
+        <AreaChart :data="chartSliced" :height="280" :categories="marginCategories" :xFormatter="chartXFmt" :hideLegend="false" :hideYAxis="false" :yFormatter="pctFormatter" :curveType="CurveType.MonotoneX" :gradientStops="areaGradient" :lineWidth="2" :duration="600" />
       </ChartCard>
     </template>
     <template v-else>
       <FinancialTable :data="marginsTableData" :columns="yearColumns" />
     </template>
-  </CollapsibleSection>
+  </div>
   <EmptyState v-else icon="i-lucide-percent" />
 </template>
 

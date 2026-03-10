@@ -1,13 +1,20 @@
 <template>
   <TabSkeleton v-if="status === 'idle' || status === 'pending'" />
   <ErrorState v-else-if="error" :retry="refresh" />
-  <CollapsibleSection
-    v-else-if="data?.length"
-    :title="$t('stockDetail.tabs.cashFlow')"
-    storageKey="stock-cashflow"
-    :viewMode="viewMode"
-    @toggleView="viewMode = viewMode === 'chart' ? 'table' : 'chart'"
-  >
+  <div v-else-if="data?.length" class="space-y-4 pt-4">
+    <div class="flex items-center justify-end">
+      <UButton
+        :icon="viewMode === 'chart' ? 'i-lucide-table' : 'i-lucide-bar-chart-3'"
+        variant="ghost"
+        color="neutral"
+        size="xs"
+        class="cursor-pointer"
+        @click="viewMode = viewMode === 'chart' ? 'table' : 'chart'"
+      >
+        {{ viewMode === 'chart' ? $t('stockDetail.tabs.tableView') : $t('stockDetail.tabs.chartView') }}
+      </UButton>
+    </div>
+
     <template v-if="viewMode === 'chart'">
       <ChartCard :title="$t('stockDetail.charts.cashFlowBreakdown')" :ranges="chartRanges" v-model="range">
         <BarChart :data="chartSliced" :height="280" :categories="cashFlowCategories" :yAxis="['operating', 'investing', 'financing']" :xFormatter="chartXFmt" :hideLegend="false" :hideYAxis="false" :yFormatter="compactFormatter" :radius="barDefaults.radius" :barPadding="barDefaults.barPadding" :duration="600" />
@@ -16,7 +23,7 @@
     <template v-else>
       <FinancialTable :data="tableData" :columns="yearColumns" />
     </template>
-  </CollapsibleSection>
+  </div>
   <EmptyState v-else icon="i-lucide-banknote" />
 </template>
 

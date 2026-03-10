@@ -1,13 +1,20 @@
 <template>
   <TabSkeleton v-if="status === 'idle' || status === 'pending'" />
   <ErrorState v-else-if="error" :retry="refresh" />
-  <CollapsibleSection
-    v-else-if="data?.length"
-    :title="$t('stockDetail.tabs.balanceSheet')"
-    storageKey="stock-balance"
-    :viewMode="viewMode"
-    @toggleView="viewMode = viewMode === 'chart' ? 'table' : 'chart'"
-  >
+  <div v-else-if="data?.length" class="space-y-4 pt-4">
+    <div class="flex items-center justify-end">
+      <UButton
+        :icon="viewMode === 'chart' ? 'i-lucide-table' : 'i-lucide-bar-chart-3'"
+        variant="ghost"
+        color="neutral"
+        size="xs"
+        class="cursor-pointer"
+        @click="viewMode = viewMode === 'chart' ? 'table' : 'chart'"
+      >
+        {{ viewMode === 'chart' ? $t('stockDetail.tabs.tableView') : $t('stockDetail.tabs.chartView') }}
+      </UButton>
+    </div>
+
     <template v-if="viewMode === 'chart'">
       <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
         <ChartCard :title="$t('stockDetail.charts.assetsVsLiabilities')" :ranges="chartRanges" v-model="rangeBalance">
@@ -21,7 +28,7 @@
     <template v-else>
       <FinancialTable :data="tableData" :columns="yearColumns" />
     </template>
-  </CollapsibleSection>
+  </div>
   <EmptyState v-else icon="i-lucide-scale" />
 </template>
 
