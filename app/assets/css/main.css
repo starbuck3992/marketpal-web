@@ -57,3 +57,38 @@
   /* ----- Fonts ----- */
   --font-sans: 'Inter', 'Public Sans', ui-sans-serif, system-ui, sans-serif;
 }
+
+/* Hide scrollbar but keep scroll functionality */
+@utility bg-base {
+  background-color: var(--ui-bg);
+}
+
+@utility from-base {
+  --tw-gradient-from: var(--ui-bg);
+}
+
+@utility animate-fade-in {
+  animation: fadeIn 0.4s ease-out both;
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; transform: translateY(8px); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+@utility animate-pulse-slow {
+  animation: pulseSlow 3s ease-in-out infinite;
+}
+
+@keyframes pulseSlow {
+  0%, 100% { opacity: 0.4; transform: scale(1); }
+  50% { opacity: 0.7; transform: scale(1.1); }
+}
+
+@utility scrollbar-hide {
+  -ms-overflow-style: none;
+  scrollbar-width: none;
+  &::-webkit-scrollbar {
+    display: none;
+  }
+}

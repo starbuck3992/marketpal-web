@@ -36,6 +36,12 @@ export default defineNuxtConfig({
     storageKey: 'marketpal-color-mode',
   },
 
+  runtimeConfig: {
+    public: {
+      apiBase: 'https://api.marketpal.io'
+    }
+  },
+
   app: {
     baseURL: '/',
     head: {
@@ -95,7 +101,7 @@ export default defineNuxtConfig({
 
   routeRules: {
     '/': { prerender: true },
-    '/stocks/**': { cache: { maxAge: 600 } },
+    '/stocks/**': { ssr: true },
   },
 
   nitro: {
