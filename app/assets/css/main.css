@@ -1,58 +1,58 @@
-@import "tailwindcss";
-@import "@nuxt/ui";
+@import 'tailwindcss';
+@import '@nuxt/ui';
 
 @theme static {
   /* ----- Primary ----- */
-  --color-primary-50: #EEF2FB;
-  --color-primary-100: #D6E1F5;
-  --color-primary-200: #B3C8EC;
-  --color-primary-300: #8AACE0;
-  --color-primary-400: #6692D4;
-  --color-primary-500: #1B4AAE;
-  --color-primary-600: #16408F;
+  --color-primary-50: #eef2fb;
+  --color-primary-100: #d6e1f5;
+  --color-primary-200: #b3c8ec;
+  --color-primary-300: #8aace0;
+  --color-primary-400: #6692d4;
+  --color-primary-500: #1b4aae;
+  --color-primary-600: #16408f;
   --color-primary-700: #123370;
-  --color-primary-800: #0D2651;
-  --color-primary-900: #081A33;
-  --color-primary-950: #040D1A;
+  --color-primary-800: #0d2651;
+  --color-primary-900: #081a33;
+  --color-primary-950: #040d1a;
 
   /* ----- Success ----- */
-  --color-success-50: #ECFDF5;
-  --color-success-100: #D1FAE5;
-  --color-success-200: #A7F3D0;
-  --color-success-300: #6EE7B7;
-  --color-success-400: #34D399;
-  --color-success-500: #10B981;
+  --color-success-50: #ecfdf5;
+  --color-success-100: #d1fae5;
+  --color-success-200: #a7f3d0;
+  --color-success-300: #6ee7b7;
+  --color-success-400: #34d399;
+  --color-success-500: #10b981;
   --color-success-600: #059669;
   --color-success-700: #047857;
-  --color-success-800: #065F46;
-  --color-success-900: #064E3B;
-  --color-success-950: #022C22;
+  --color-success-800: #065f46;
+  --color-success-900: #064e3b;
+  --color-success-950: #022c22;
 
   /* ----- Warning ----- */
-  --color-warning-50: #FFFBEB;
-  --color-warning-100: #FEF3C7;
-  --color-warning-200: #FDE68A;
-  --color-warning-300: #FCD34D;
-  --color-warning-400: #FBBF24;
-  --color-warning-500: #F59E0B;
-  --color-warning-600: #D97706;
-  --color-warning-700: #B45309;
-  --color-warning-800: #92400E;
-  --color-warning-900: #78350F;
-  --color-warning-950: #451A03;
+  --color-warning-50: #fffbeb;
+  --color-warning-100: #fef3c7;
+  --color-warning-200: #fde68a;
+  --color-warning-300: #fcd34d;
+  --color-warning-400: #fbbf24;
+  --color-warning-500: #f59e0b;
+  --color-warning-600: #d97706;
+  --color-warning-700: #b45309;
+  --color-warning-800: #92400e;
+  --color-warning-900: #78350f;
+  --color-warning-950: #451a03;
 
   /* ----- Error ----- */
-  --color-error-50: #FEF2F2;
-  --color-error-100: #FEE2E2;
-  --color-error-200: #FECACA;
-  --color-error-300: #FCA5A5;
-  --color-error-400: #F87171;
-  --color-error-500: #EF4444;
-  --color-error-600: #DC2626;
-  --color-error-700: #B91C1C;
-  --color-error-800: #991B1B;
-  --color-error-900: #7F1D1D;
-  --color-error-950: #450A0A;
+  --color-error-50: #fef2f2;
+  --color-error-100: #fee2e2;
+  --color-error-200: #fecaca;
+  --color-error-300: #fca5a5;
+  --color-error-400: #f87171;
+  --color-error-500: #ef4444;
+  --color-error-600: #dc2626;
+  --color-error-700: #b91c1c;
+  --color-error-800: #991b1b;
+  --color-error-900: #7f1d1d;
+  --color-error-950: #450a0a;
 
   /* ----- Fonts ----- */
   --font-sans: 'Inter', 'Public Sans', ui-sans-serif, system-ui, sans-serif;
@@ -72,8 +72,14 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @utility animate-pulse-slow {
@@ -81,8 +87,15 @@
 }
 
 @keyframes pulseSlow {
-  0%, 100% { opacity: 0.4; transform: scale(1); }
-  50% { opacity: 0.7; transform: scale(1.1); }
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.1);
+  }
 }
 
 @utility scrollbar-hide {

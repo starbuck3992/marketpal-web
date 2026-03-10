@@ -1,7 +1,14 @@
 <template>
   <UPopover>
-    <UButton color="neutral" variant="ghost" class="rounded-full cursor-pointer">
-      <UAvatar icon="i-lucide-user" size="sm" />
+    <UButton
+      color="neutral"
+      variant="ghost"
+      class="rounded-full cursor-pointer"
+    >
+      <UAvatar
+        icon="i-lucide-user"
+        size="sm"
+      />
     </UButton>
 
     <template #content>

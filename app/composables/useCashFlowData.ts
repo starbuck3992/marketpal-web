@@ -2,7 +2,8 @@ import type { CashFlowStatement, FinancialPeriod, FinancialTableRow } from '~/ty
 
 export function useCashFlowData(symbol: Ref<string>, period: Ref<FinancialPeriod>) {
   const { formatCompact } = useFormatters()
-  const { data, error, status, refresh, sorted, xLabel, yearColumns } = useFinancialFetch<CashFlowStatement>('cash-flow-statements', symbol, period)
+  const { data, error, status, refresh, sorted, xLabel, yearColumns }
+    = useFinancialFetch<CashFlowStatement>('cash-flow-statements', symbol, period)
 
   const chartData = computed(() =>
     sorted.value.map(s => ({
@@ -17,7 +18,7 @@ export function useCashFlowData(symbol: Ref<string>, period: Ref<FinancialPeriod
     const labels = sorted.value.map(s => xLabel(s))
     const currency = sorted.value[0]?.reportedCurrency ?? 'USD'
 
-    const metrics: { label: string; field: keyof CashFlowStatement }[] = [
+    const metrics: { label: string, field: keyof CashFlowStatement }[] = [
       { label: 'Operating Cash Flow', field: 'operatingCashFlow' },
       { label: 'Capital Expenditures', field: 'capitalExpenditure' },
       { label: 'Free Cash Flow', field: 'freeCashFlow' },
@@ -27,9 +28,9 @@ export function useCashFlowData(symbol: Ref<string>, period: Ref<FinancialPeriod
       { label: 'Share Buybacks', field: 'commonStockRepurchased' }
     ]
 
-    return metrics.map(m => {
+    return metrics.map((m) => {
       const row: FinancialTableRow = { metric: m.label }
-      const chartData: { year: string; value: number }[] = []
+      const chartData: { year: string, value: number }[] = []
       sorted.value.forEach((s, i) => {
         const val = Number(s[m.field])
         row[labels[i]!] = formatCompact(val, currency)

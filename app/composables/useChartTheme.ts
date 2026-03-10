@@ -9,7 +9,7 @@ export function useChartTheme() {
     tertiary: '#C4A8E0',
     negative: '#F2A8A8',
     neutral: '#F2CB7F',
-    primaryLight: '#B4CDEA',
+    primaryLight: '#B4CDEA'
   } as const
 
   const areaGradient = [
@@ -19,7 +19,7 @@ export function useChartTheme() {
 
   const barDefaults = {
     radius: 4,
-    barPadding: 0.15,
+    barPadding: 0.15
   } as const
 
   const revenueCategories = {
@@ -93,6 +93,6 @@ export function useChartTheme() {
     sliceByRange,
     makeXFormatter,
     compactFormatter,
-    pctFormatter,
+    pctFormatter
   }
 }

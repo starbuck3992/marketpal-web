@@ -2,7 +2,8 @@ import type { IncomeStatement, FinancialPeriod, FinancialTableRow } from '~/type
 
 export function useIncomeData(symbol: Ref<string>, period: Ref<FinancialPeriod>) {
   const { formatCompact } = useFormatters()
-  const { data, error, status, refresh, sorted, xLabel, yearColumns } = useFinancialFetch<IncomeStatement>('income-statements', symbol, period)
+  const { data, error, status, refresh, sorted, xLabel, yearColumns }
+    = useFinancialFetch<IncomeStatement>('income-statements', symbol, period)
 
   const revenueChartData = computed(() =>
     sorted.value.map(s => ({ year: xLabel(s), revenue: s.revenue, netIncome: s.netIncome }))
@@ -29,14 +30,17 @@ export function useIncomeData(symbol: Ref<string>, period: Ref<FinancialPeriod>)
       { label: 'R&D Expense', field: 'researchAndDevelopmentExpenses' as const }
     ] as const
 
-    return metrics.map(m => {
+    return metrics.map((m) => {
       const row: FinancialTableRow = { metric: m.label }
-      const chartData: { year: string; value: number }[] = []
+      const chartData: { year: string, value: number }[] = []
       sorted.value.forEach((s, i) => {
         const val = Number(s[m.field])
-        row[labels[i]!] = m.field === 'epsDiluted'
-          ? val != null ? val.toFixed(2) : '--'
-          : formatCompact(val, currency)
+        row[labels[i]!]
+          = m.field === 'epsDiluted'
+            ? val != null
+              ? val.toFixed(2)
+              : '--'
+            : formatCompact(val, currency)
         chartData.push({ year: labels[i]!, value: val })
       })
       row._chartData = chartData
@@ -61,9 +65,9 @@ export function useIncomeData(symbol: Ref<string>, period: Ref<FinancialPeriod>)
       { label: 'Net Margin', num: 'netIncome' as const }
     ]
 
-    return marginMetrics.map(m => {
+    return marginMetrics.map((m) => {
       const row: FinancialTableRow = { metric: m.label }
-      const chartData: { year: string; value: number }[] = []
+      const chartData: { year: string, value: number }[] = []
       sorted.value.forEach((s, i) => {
         const num = Number(s[m.num])
         const den = Number(s.revenue)
@@ -77,8 +81,15 @@ export function useIncomeData(symbol: Ref<string>, period: Ref<FinancialPeriod>)
   })
 
   return {
-    data, error, status, refresh,
-    revenueChartData, epsChartData, financialsTableData,
-    marginChartData, marginsTableData, yearColumns
+    data,
+    error,
+    status,
+    refresh,
+    revenueChartData,
+    epsChartData,
+    financialsTableData,
+    marginChartData,
+    marginsTableData,
+    yearColumns
   }
 }

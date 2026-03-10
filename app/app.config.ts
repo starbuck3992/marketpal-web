@@ -5,7 +5,7 @@ export default defineAppConfig({
       success: 'success',
       warning: 'warning',
       error: 'error',
-      neutral: 'zinc',
-    },
-  },
+      neutral: 'zinc'
+    }
+  }
 })

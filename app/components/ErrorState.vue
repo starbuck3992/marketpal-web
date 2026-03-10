@@ -2,8 +2,13 @@
   <div class="flex flex-col items-center justify-center py-16 sm:py-24 animate-fade-in">
     <div class="relative mb-6">
       <div class="absolute inset-0 bg-error-500/10 rounded-full blur-xl animate-pulse-slow" />
-      <div class="relative bg-error-50 dark:bg-error-950/40 border border-error-200 dark:border-error-800/50 rounded-xl p-4">
-        <UIcon name="i-lucide-triangle-alert" class="size-10 text-error-400 dark:text-error-500" />
+      <div
+        class="relative bg-error-50 dark:bg-error-950/40 border border-error-200 dark:border-error-800/50 rounded-xl p-4"
+      >
+        <UIcon
+          name="i-lucide-triangle-alert"
+          class="size-10 text-error-400 dark:text-error-500"
+        />
       </div>
     </div>
 
@@ -39,7 +44,10 @@
     <div class="mt-10 flex items-center gap-3">
       <span class="h-px w-8 bg-muted" />
       <div class="flex items-center gap-1.5 text-dimmed">
-        <UIcon name="i-lucide-chart-no-axes-combined" class="size-3.5" />
+        <UIcon
+          name="i-lucide-chart-no-axes-combined"
+          class="size-3.5"
+        />
         <span class="text-xs">MarketPal</span>
       </div>
       <span class="h-px w-8 bg-muted" />

@@ -2,16 +2,23 @@ import type { BalanceSheet, FinancialPeriod, FinancialTableRow } from '~/types/a
 
 export function useBalanceData(symbol: Ref<string>, period: Ref<FinancialPeriod>) {
   const { formatCompact } = useFormatters()
-  const { data, error, status, refresh, sorted, xLabel, yearColumns } = useFinancialFetch<BalanceSheet>('balance-sheets', symbol, period)
+  const { data, error, status, refresh, sorted, xLabel, yearColumns }
+    = useFinancialFetch<BalanceSheet>('balance-sheets', symbol, period)
 
   const balanceChartData = computed(() =>
-    sorted.value.map(s => ({ year: xLabel(s), totalAssets: s.totalAssets, totalLiabilities: s.totalLiabilities }))
+    sorted.value.map(s => ({
+      year: xLabel(s),
+      totalAssets: s.totalAssets,
+      totalLiabilities: s.totalLiabilities
+    }))
   )
 
   const debtEquityChartData = computed(() =>
     sorted.value.map(s => ({
       year: xLabel(s),
-      debtToEquity: s.totalStockholdersEquity ? Number((s.totalDebt / s.totalStockholdersEquity).toFixed(2)) : 0
+      debtToEquity: s.totalStockholdersEquity
+        ? Number((s.totalDebt / s.totalStockholdersEquity).toFixed(2))
+        : 0
     }))
   )
 
@@ -19,7 +26,7 @@ export function useBalanceData(symbol: Ref<string>, period: Ref<FinancialPeriod>
     const labels = sorted.value.map(s => xLabel(s))
     const currency = sorted.value[0]?.reportedCurrency ?? 'USD'
 
-    const metrics: { label: string; field: keyof BalanceSheet }[] = [
+    const metrics: { label: string, field: keyof BalanceSheet }[] = [
       { label: 'Total Assets', field: 'totalAssets' },
       { label: 'Total Liabilities', field: 'totalLiabilities' },
       { label: 'Shareholder Equity', field: 'totalStockholdersEquity' },
@@ -28,9 +35,9 @@ export function useBalanceData(symbol: Ref<string>, period: Ref<FinancialPeriod>
       { label: 'Net Debt', field: 'netDebt' }
     ]
 
-    const rows = metrics.map(m => {
+    const rows = metrics.map((m) => {
       const row: FinancialTableRow = { metric: m.label }
-      const chartData: { year: string; value: number }[] = []
+      const chartData: { year: string, value: number }[] = []
       sorted.value.forEach((s, i) => {
         const val = Number(s[m.field])
         row[labels[i]!] = formatCompact(val, currency)
@@ -41,7 +48,7 @@ export function useBalanceData(symbol: Ref<string>, period: Ref<FinancialPeriod>
     })
 
     const deRow: FinancialTableRow = { metric: 'Debt/Equity' }
-    const deChart: { year: string; value: number }[] = []
+    const deChart: { year: string, value: number }[] = []
     sorted.value.forEach((s, i) => {
       const ratio = s.totalStockholdersEquity ? s.totalDebt / s.totalStockholdersEquity : 0
       deRow[labels[i]!] = s.totalStockholdersEquity ? ratio.toFixed(2) : '--'
@@ -53,5 +60,14 @@ export function useBalanceData(symbol: Ref<string>, period: Ref<FinancialPeriod>
     return rows
   })
 
-  return { data, error, status, refresh, balanceChartData, debtEquityChartData, tableData, yearColumns }
+  return {
+    data,
+    error,
+    status,
+    refresh,
+    balanceChartData,
+    debtEquityChartData,
+    tableData,
+    yearColumns
+  }
 }

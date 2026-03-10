@@ -11,7 +11,7 @@ export function useFinancialFetch<T extends HasPeriodAndYear>(
   period: Ref<FinancialPeriod>
 ) {
   const config = useRuntimeConfig()
-  const fetchLimit = computed(() => period.value === 'quarter' ? 20 : 10)
+  const fetchLimit = computed(() => (period.value === 'quarter' ? 20 : 10))
   const key = computed(() => `${endpoint}-${symbol.value}-${period.value}`)
 
   const { data, error, status, refresh } = useLazyFetch<T[]>(

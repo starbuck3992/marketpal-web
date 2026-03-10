@@ -25,7 +25,11 @@
           :to="stock.to"
           class="flex items-center gap-3 p-3 rounded-xl bg-elevated hover:bg-accented border border-transparent hover:border-muted transition-all cursor-pointer"
         >
-          <StockLogo :symbol="stock.suffix" :url="stock.logoUrl" class="!size-8 text-xs" />
+          <StockLogo
+            :symbol="stock.suffix"
+            :url="stock.logoUrl"
+            class="!size-8 text-xs"
+          />
           <div class="min-w-0">
             <p class="text-sm font-medium text-highlighted truncate">{{ stock.suffix }}</p>
             <p class="text-xs text-muted truncate">{{ stock.label }}</p>
@@ -38,7 +42,9 @@
 
 <script setup lang="ts">
 const colorMode = useColorMode()
-const logoSrc = computed(() => colorMode.value === 'dark' ? '/images/logo-white.png' : '/images/logo-black.png')
+const logoSrc = computed(() =>
+  colorMode.value === 'dark' ? '/images/logo-white.png' : '/images/logo-black.png'
+)
 const popularStocks = usePopularStocks()
 
 useSeoMeta({

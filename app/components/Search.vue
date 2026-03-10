@@ -1,15 +1,18 @@
 <template>
   <UDashboardSearch
-    v-model:searchTerm="searchTerm"
+    v-model:search-term="searchTerm"
     :groups="groups"
-    :colorMode="false"
+    :color-mode="false"
     :placeholder="$t('search.placeholder')"
     :loading="status === 'pending'"
     size="lg"
     :ui="{ item: 'py-3 px-4 gap-3', itemLabelBase: 'text-base', itemLabelSuffix: 'text-sm' }"
   >
     <template #item-leading="{ item }">
-      <StockLogo :symbol="item.suffix ?? ''" :url="item.logoUrl ?? null" />
+      <StockLogo
+        :symbol="item.suffix ?? ''"
+        :url="item.logoUrl ?? null"
+      />
     </template>
   </UDashboardSearch>
 </template>
@@ -23,14 +26,26 @@ const { apiBase } = useRuntimeConfig().public
 const searchTerm = ref('')
 const searchTermDebounced = refDebounced(searchTerm, 300)
 
-const { data: stocks, status, refresh } = useLazyFetch('/stocks/search', {
+const {
+  data: stocks,
+  status,
+  refresh
+} = useLazyFetch('/stocks/search', {
   baseURL: apiBase,
   key: 'command-palette-stocks-search',
   params: { query: searchTermDebounced, limit: 10 },
   immediate: false,
   watch: false,
   transform: (data: { id: string, name: string, ticker: string, logoUrl: string | null }[]) => {
-    return data?.map(stock => ({ id: stock.id, label: stock.name, suffix: stock.ticker, logoUrl: stock.logoUrl, to: `/stocks/${stock.ticker}` })) || []
+    return (
+      data?.map(stock => ({
+        id: stock.id,
+        label: stock.name,
+        suffix: stock.ticker,
+        logoUrl: stock.logoUrl,
+        to: `/stocks/${stock.ticker}`
+      })) || []
+    )
   },
   server: false
 })
@@ -54,7 +69,9 @@ const groups = computed(() => {
   }
   result.push({
     id: 'stocks',
-    label: searchTerm.value ? t('search.groupStocksMatching', { query: searchTerm.value }) : t('search.groupStocks'),
+    label: searchTerm.value
+      ? t('search.groupStocksMatching', { query: searchTerm.value })
+      : t('search.groupStocks'),
     items: stocks.value || [],
     ignoreFilter: true
   })

@@ -2,7 +2,10 @@
   <UDashboardGroup>
     <UDashboardPanel>
       <template #header>
-        <UDashboardNavbar :toggle="false" :ui="{ center: 'flex flex-1 justify-center' }">
+        <UDashboardNavbar
+          :toggle="false"
+          :ui="{ center: 'flex flex-1 justify-center' }"
+        >
           <UDashboardSearchButton
             :label="$t('search.placeholder')"
             class="w-full max-w-2xl cursor-pointer"

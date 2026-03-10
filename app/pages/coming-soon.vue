@@ -1,5 +1,7 @@
 <template>
-  <div class="relative grid min-h-dvh grid-rows-[1fr_auto] place-items-center bg-primary-950 px-6 text-white selection:bg-primary-500/30">
+  <div
+    class="relative grid min-h-dvh grid-rows-[1fr_auto] place-items-center bg-primary-950 px-6 text-white selection:bg-primary-500/30"
+  >
     <!-- Animated background -->
     <div class="pointer-events-none absolute inset-0 overflow-hidden">
       <div class="landing-orb landing-orb--1" />
@@ -30,7 +32,12 @@
 
     <!-- Floating particles converging toward center -->
     <div class="pointer-events-none absolute inset-0 overflow-hidden">
-      <span v-for="i in 20" :key="i" class="landing-particle" :style="{ '--p': i }" />
+      <span
+        v-for="i in 20"
+        :key="i"
+        class="landing-particle"
+        :style="{ '--p': i }"
+      />
     </div>
 
     <!-- Content -->
@@ -48,7 +55,9 @@
       </div>
 
       <!-- Brand -->
-      <h1 class="mb-4 text-4xl font-bold tracking-tight sm:mb-6 sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl">
+      <h1
+        class="mb-4 text-4xl font-bold tracking-tight sm:mb-6 sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl"
+      >
         MarketPal
       </h1>
 
@@ -56,15 +65,23 @@
       <div class="landing-line mb-8 sm:mb-10 lg:mb-12" />
 
       <!-- Main message -->
-      <h2 class="mb-12 text-lg font-medium tracking-tight text-primary-200/60 sm:mb-16 sm:text-2xl lg:text-3xl">
+      <h2
+        class="mb-12 text-lg font-medium tracking-tight text-primary-200/60 sm:mb-16 sm:text-2xl lg:text-3xl"
+      >
         {{ $t('landing.headline') }}
       </h2>
 
       <!-- Status indicator -->
-      <div class="flex items-center gap-2.5 rounded-full border border-primary-500/20 bg-primary-900/50 px-4 py-2 backdrop-blur-sm sm:gap-3 sm:px-5 sm:py-2.5 lg:px-6 lg:py-3">
+      <div
+        class="flex items-center gap-2.5 rounded-full border border-primary-500/20 bg-primary-900/50 px-4 py-2 backdrop-blur-sm sm:gap-3 sm:px-5 sm:py-2.5 lg:px-6 lg:py-3"
+      >
         <span class="relative flex h-2 w-2 sm:h-2.5 sm:w-2.5">
-          <span class="absolute inline-flex h-full w-full animate-ping rounded-full bg-success-400 opacity-75" />
-          <span class="relative inline-flex h-2 w-2 rounded-full bg-success-500 sm:h-2.5 sm:w-2.5" />
+          <span
+            class="absolute inline-flex h-full w-full animate-ping rounded-full bg-success-400 opacity-75"
+          />
+          <span
+            class="relative inline-flex h-2 w-2 rounded-full bg-success-500 sm:h-2.5 sm:w-2.5"
+          />
         </span>
         <span class="text-xs font-medium text-primary-200/60 sm:text-sm lg:text-base">
           {{ $t('landing.status') }}
@@ -88,9 +105,7 @@ definePageMeta({
 
 useHead({
   title: 'MarketPal — Již brzy',
-  meta: [
-    { name: 'theme-color', content: '#040D1A' }
-  ]
+  meta: [{ name: 'theme-color', content: '#040D1A' }]
 })
 </script>
 
@@ -153,8 +168,12 @@ useHead({
   animation: pulse-expand 4s cubic-bezier(0, 0.4, 0.6, 1) infinite;
 }
 
-.landing-pulse-ring--2 { animation-delay: 1.3s; }
-.landing-pulse-ring--3 { animation-delay: 2.6s; }
+.landing-pulse-ring--2 {
+  animation-delay: 1.3s;
+}
+.landing-pulse-ring--3 {
+  animation-delay: 2.6s;
+}
 
 /* ===== Orbital system — 3 tilted orbits ===== */
 .landing-orbit {
@@ -217,8 +236,7 @@ useHead({
   opacity: 0;
   left: calc(5% + (var(--p) * 4.7%) + (var(--p) * var(--p) * 0.1%));
   top: calc(8% + (var(--p) * 3.9%) + (var(--p) * var(--p) * 0.15%));
-  animation:
-    particle-drift calc(6s + var(--p) * 0.4s) ease-in-out infinite;
+  animation: particle-drift calc(6s + var(--p) * 0.4s) ease-in-out infinite;
   animation-delay: calc(var(--p) * 0.7s);
 }
 
@@ -257,9 +275,16 @@ useHead({
 
 /* ===== Keyframes ===== */
 @keyframes orb-float {
-  0%, 100% { transform: translate(0, 0) scale(1); }
-  33% { transform: translate(30px, -25px) scale(1.05); }
-  66% { transform: translate(-25px, 20px) scale(0.95); }
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(30px, -25px) scale(1.05);
+  }
+  66% {
+    transform: translate(-25px, 20px) scale(0.95);
+  }
 }
 
 @keyframes pulse-expand {
@@ -276,13 +301,23 @@ useHead({
 }
 
 @keyframes orbit-spin {
-  from { transform: rotateX(70deg) rotateZ(var(--rz, 15deg)) rotate(0deg); }
-  to { transform: rotateX(70deg) rotateZ(var(--rz, 15deg)) rotate(360deg); }
+  from {
+    transform: rotateX(70deg) rotateZ(var(--rz, 15deg)) rotate(0deg);
+  }
+  to {
+    transform: rotateX(70deg) rotateZ(var(--rz, 15deg)) rotate(360deg);
+  }
 }
 
-.landing-orbit--1 { --rz: 15deg; }
-.landing-orbit--2 { --rz: -30deg; }
-.landing-orbit--3 { --rz: 60deg; }
+.landing-orbit--1 {
+  --rz: 15deg;
+}
+.landing-orbit--2 {
+  --rz: -30deg;
+}
+.landing-orbit--3 {
+  --rz: 60deg;
+}
 
 @keyframes particle-drift {
   0% {
@@ -294,82 +329,155 @@ useHead({
   }
   50% {
     opacity: 0.3;
-    transform: translate(
-      calc((50vw - 100%) * 0.3),
-      calc((50vh - 100%) * 0.3)
-    ) scale(1);
+    transform: translate(calc((50vw - 100%) * 0.3), calc((50vh - 100%) * 0.3)) scale(1);
   }
   85% {
     opacity: 0.5;
   }
   100% {
     opacity: 0;
-    transform: translate(
-      calc((50vw - 100%) * 0.6),
-      calc((50vh - 100%) * 0.6)
-    ) scale(0.3);
+    transform: translate(calc((50vw - 100%) * 0.6), calc((50vh - 100%) * 0.6)) scale(0.3);
   }
 }
 
 @keyframes logo-float {
-  0%, 100% { transform: translateY(0); }
-  50% { transform: translateY(-10px); }
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-10px);
+  }
 }
 
 @keyframes glow-pulse {
-  0%, 100% { opacity: 0.5; transform: scale(1); }
-  50% { opacity: 1; transform: scale(1.15); }
+  0%,
+  100% {
+    opacity: 0.5;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 1;
+    transform: scale(1.15);
+  }
 }
 
 @keyframes line-expand {
-  from { width: 0; }
-  to { width: 160px; }
+  from {
+    width: 0;
+  }
+  to {
+    width: 160px;
+  }
 }
 
 /* ===== Desktop scaling ===== */
 @media (min-width: 1024px) {
-  .landing-orb--1 { width: 800px; height: 800px; }
-  .landing-orb--2 { width: 700px; height: 700px; }
-  .landing-orb--3 { width: 500px; height: 500px; }
+  .landing-orb--1 {
+    width: 800px;
+    height: 800px;
+  }
+  .landing-orb--2 {
+    width: 700px;
+    height: 700px;
+  }
+  .landing-orb--3 {
+    width: 500px;
+    height: 500px;
+  }
 
-  .landing-logo-glow { inset: -30px; }
+  .landing-logo-glow {
+    inset: -30px;
+  }
 
-  .landing-orbit--1 { width: 280px; height: 280px; }
-  .landing-orbit--2 { width: 420px; height: 420px; }
-  .landing-orbit--3 { width: 580px; height: 580px; }
+  .landing-orbit--1 {
+    width: 280px;
+    height: 280px;
+  }
+  .landing-orbit--2 {
+    width: 420px;
+    height: 420px;
+  }
+  .landing-orbit--3 {
+    width: 580px;
+    height: 580px;
+  }
 
   .landing-pulse-ring {
     width: 140px;
     height: 140px;
   }
 
-  .landing-particle { width: 2.5px; height: 2.5px; }
-  .landing-particle:nth-child(3n) { width: 4px; height: 4px; }
+  .landing-particle {
+    width: 2.5px;
+    height: 2.5px;
+  }
+  .landing-particle:nth-child(3n) {
+    width: 4px;
+    height: 4px;
+  }
 
-  .landing-line { animation-name: line-expand-lg; }
+  .landing-line {
+    animation-name: line-expand-lg;
+  }
 
   @keyframes pulse-expand {
-    0% { width: 140px; height: 140px; opacity: 0.25; }
-    100% { width: 900px; height: 900px; opacity: 0; }
+    0% {
+      width: 140px;
+      height: 140px;
+      opacity: 0.25;
+    }
+    100% {
+      width: 900px;
+      height: 900px;
+      opacity: 0;
+    }
   }
 
   @keyframes line-expand-lg {
-    from { width: 0; }
-    to { width: 240px; }
+    from {
+      width: 0;
+    }
+    to {
+      width: 240px;
+    }
   }
 }
 
 @media (min-width: 1280px) {
-  .landing-orb--1 { width: 1000px; height: 1000px; }
-  .landing-orb--2 { width: 800px; height: 800px; }
-  .landing-orb--3 { width: 600px; height: 600px; }
+  .landing-orb--1 {
+    width: 1000px;
+    height: 1000px;
+  }
+  .landing-orb--2 {
+    width: 800px;
+    height: 800px;
+  }
+  .landing-orb--3 {
+    width: 600px;
+    height: 600px;
+  }
 
-  .landing-logo-glow { inset: -40px; }
+  .landing-logo-glow {
+    inset: -40px;
+  }
 
-  .landing-orbit--1 { width: 320px; height: 320px; }
-  .landing-orbit--2 { width: 500px; height: 500px; }
-  .landing-orbit--3 { width: 700px; height: 700px; }
+  .landing-orbit--1 {
+    width: 320px;
+    height: 320px;
+  }
+  .landing-orbit--2 {
+    width: 500px;
+    height: 500px;
+  }
+  .landing-orbit--3 {
+    width: 700px;
+    height: 700px;
+  }
 
-  .landing-orbit--3 .landing-orbit-dot { width: 7px; height: 7px; }
+  .landing-orbit--3 .landing-orbit-dot {
+    width: 7px;
+    height: 7px;
+  }
 }
 </style>

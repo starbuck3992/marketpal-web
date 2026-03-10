@@ -11,14 +11,20 @@ export function useFormatters() {
   function formatChange(change: number | null) {
     if (change == null) return '--'
     const n = Number(change)
-    const formatted = new Intl.NumberFormat(loc.value, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(n))
+    const formatted = new Intl.NumberFormat(loc.value, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(Math.abs(n))
     return (n >= 0 ? '+' : '-') + formatted
   }
 
   function formatPct(pct: number | null) {
     if (pct == null) return '--'
     const n = Number(pct)
-    const formatted = new Intl.NumberFormat(loc.value, { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(Math.abs(n))
+    const formatted = new Intl.NumberFormat(loc.value, {
+      minimumFractionDigits: 2,
+      maximumFractionDigits: 2
+    }).format(Math.abs(n))
     return (n >= 0 ? '+' : '-') + formatted + '%'
   }
 
