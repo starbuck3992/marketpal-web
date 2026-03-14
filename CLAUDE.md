@@ -1,0 +1,453 @@
+# MarketPal Web — Architecture Guide
+
+## What This Project Is
+
+A SaaS stock market research platform frontend built with Nuxt 4 and Vue 3. It consumes the MarketPal REST API (`api.marketpal.io`) and presents financial data through interactive charts, tables, and stock detail pages. The backend (separate repo: `marketpal-api`) is a .NET 10 Clean Architecture API.
+
+---
+
+## Tech Stack
+
+| Aspect | Tool | Version |
+|--------|------|---------|
+| **Framework** | Nuxt | 4.3.1 |
+| **UI Framework** | Vue | 3.x |
+| **Language** | TypeScript | 5.9.3 |
+| **Styling** | Tailwind CSS | 4.1.18 |
+| **UI Library** | @nuxt/ui | 4.4.0 |
+| **Charts** | nuxt-charts (vue-chrts) | 2.1.3 |
+| **i18n** | @nuxtjs/i18n | 10.2.3 |
+| **State** | Pinia + persistedstate | 3.0.4 |
+| **Validation** | Zod | 4.3.6 |
+| **Images** | @nuxt/image | 2.0.0 |
+| **Analytics** | nuxt-clarity-analytics | — |
+| **Utils** | @vueuse/core | — |
+| **Linting** | ESLint + Prettier | 10, 3.8 |
+
+---
+
+## Project Structure
+
+```
+app/
+├── pages/
+│   ├── index.vue                 # Redirect → /coming-soon (302)
+│   ├── home.vue                  # Popular stocks grid
+│   ├── coming-soon.vue           # Animated landing page
+│   └── stocks/[symbol].vue       # Stock detail + 4 financial tabs
+├── layouts/
+│   ├── default.vue               # UDashboard shell + navbar + search
+│   └── landing.vue               # Minimal fullscreen wrapper
+├── components/
+│   ├── Search.vue                # Debounced stock search (UDashboardSearch)
+│   ├── StockHeading.vue          # Stock info header + 8 stat items
+│   ├── StockLogo.vue             # Logo with first-char fallback
+│   ├── StockStatItem.vue         # Reusable stat display (label + value)
+│   ├── FinancialTable.vue        # Sticky table + inline popover charts
+│   ├── ChartCard.vue             # Chart wrapper with range selector
+│   ├── CollapsibleSection.vue    # Expandable section with localStorage
+│   ├── TabSkeleton.vue           # Loading skeleton mimicking chart layout
+│   ├── EmptyState.vue            # No data fallback
+│   ├── ErrorState.vue            # Error with retry + go home
+│   ├── UserMenu.vue              # Demo user popover (no auth yet)
+│   └── stock/
+│       ├── FinancialsTab.vue     # Revenue, EPS charts + income table
+│       ├── MarginsTab.vue        # Margin trends area chart + table
+│       ├── BalanceSheetTab.vue   # Assets/Liabilities + Debt/Equity
+│       └── CashFlowTab.vue      # Operating/Investing/Financing breakdown
+├── composables/
+│   ├── useFormatters.ts          # Intl number formatting (price, pct, compact)
+│   ├── useFinancialFetch.ts      # Generic financial data fetcher + caching
+│   ├── useIncomeData.ts          # Income statement charts + table rows
+│   ├── useBalanceData.ts         # Balance sheet charts + table rows
+│   ├── useCashFlowData.ts        # Cash flow charts + table rows
+│   ├── useChartTheme.ts          # Colors, categories, formatters, range utils
+│   └── usePopularStocks.ts       # Static popular stocks list (6 tickers)
+├── types/
+│   └── api-models.ts             # All API response interfaces + constants
+├── plugins/
+│   └── pinia-persisted.ts        # Pinia localStorage persistence
+├── assets/css/
+│   └── main.css                  # Tailwind + custom utilities + keyframes
+├── app.vue                       # Root: <UApp :locale="cs">
+└── app.config.ts                 # UI color scheme: primary, success, warning, error
+i18n/
+└── locales/cs.json               # Czech translations (single locale)
+```
+
+---
+
+## Architecture Patterns
+
+### Data Flow
+
+```
+Page (route param)
+  → Composable (useIncomeData, useBalanceData, ...)
+    → useFinancialFetch<T> (generic, cached, lazy)
+      → useLazyFetch → api.marketpal.io/stocks/{ticker}/...
+    → computed charts: { year, value1, value2 }[]
+    → computed tables: FinancialTableRow[]
+  → Tab Component (FinancialsTab, BalanceSheetTab, ...)
+    → ChartCard + BarChart/AreaChart
+    → FinancialTable (sticky + inline popover charts)
+```
+
+### Composable Pattern (FOLLOW THIS)
+
+All financial composables follow the same structure:
+
+```typescript
+export function use{Feature}Data(symbol: Ref<string>, period: Ref<FinancialPeriod>) {
+  // 1. Fetch data with generic fetcher
+  const { data, error, status, refresh, sorted, xLabel, yearColumns } =
+    useFinancialFetch<ResponseType>('/stocks/{endpoint}', symbol, period)
+
+  // 2. Compute chart data from sorted response
+  const chartData = computed(() =>
+    sorted.value.map(item => ({
+      year: xLabel(item),
+      value: item.someField
+    }))
+  )
+
+  // 3. Compute table rows with _chartData for inline charts
+  const tableData = computed(() => [
+    {
+      metric: 'Label',
+      _chartData: sorted.value.map(item => ({ year: xLabel(item), value: item.field })),
+      ...Object.fromEntries(sorted.value.map(item => [xLabel(item), formatCompact(item.field)]))
+    }
+  ])
+
+  return { data, error, status, refresh, chartData, tableData, yearColumns }
+}
+```
+
+### Tab Component Pattern (FOLLOW THIS)
+
+```vue
+<script setup lang="ts">
+const props = defineProps<{ symbol: string; period: FinancialPeriod }>()
+const symbolRef = toRef(props, 'symbol')
+const periodRef = toRef(props, 'period')
+
+const { chartData, tableData, yearColumns, error, status, refresh } = useFeatureData(symbolRef, periodRef)
+const { barDefaults, categories, chartRanges, sliceByRange, makeXFormatter, compactFormatter } = useChartTheme()
+
+const viewMode = ref<'chart' | 'table'>('chart')
+const range = ref('5Y')
+</script>
+
+<template>
+  <TabSkeleton v-if="status === 'pending'" />
+  <ErrorState v-else-if="error" :retry="refresh" />
+  <div v-else-if="data?.length" class="space-y-4">
+    <!-- chart or table view -->
+  </div>
+  <EmptyState v-else />
+</template>
+```
+
+### Data Fetching Rules
+
+- **useFinancialFetch** — generic fetcher for all financial endpoints. Quarter fetches 20 items, FY fetches 10.
+- **useLazyFetch** with `server: false` — client-side only, with `getCachedData` for caching.
+- **Search** — `refDebounced(searchTerm, 300)` from VueUse. Fetch triggers on watch, not immediate.
+- **Never fetch on server** for financial data — all charts/tables are client-rendered.
+- **Always return `'--'`** for null/undefined values in formatters.
+
+### State Management Rules
+
+- **No Pinia stores exist yet** — only the persistence plugin is installed.
+- **Local state** — `ref()` and `computed()` in composables and components.
+- **UI persistence** — `localStorage` for CollapsibleSection open/close state.
+- **Props → composable refs** — always use `toRef(props, 'key')` when passing props to composables.
+
+---
+
+## API Integration
+
+### Base URL
+
+```
+https://api.marketpal.io
+```
+
+Configured in `nuxt.config.ts` via `runtimeConfig.public.apiBase`.
+
+### Endpoints Consumed
+
+| Method | Path | Returns | Used In |
+|--------|------|---------|---------|
+| GET | `/stocks/search?query=&limit=10` | `StockSearchResult[]` | Search.vue |
+| GET | `/stocks/{ticker}` | `StockDetail` | stocks/[symbol].vue |
+| GET | `/stocks/{ticker}/income-statements?period=FY&limit=10` | `IncomeStatement[]` | useIncomeData |
+| GET | `/stocks/{ticker}/balance-sheets?period=FY&limit=10` | `BalanceSheet[]` | useBalanceData |
+| GET | `/stocks/{ticker}/cash-flow-statements?period=FY&limit=10` | `CashFlowStatement[]` | useCashFlowData |
+
+### Type Models (`types/api-models.ts`)
+
+| Interface | Fields | Purpose |
+|-----------|--------|---------|
+| `StockSearchResult` | 6 | Search results list |
+| `StockDetail` | 61 | Full stock profile + quote |
+| `IncomeStatement` | 47 | Revenue, expenses, EPS, EBITDA |
+| `BalanceSheet` | 65 | Assets, liabilities, equity, debt |
+| `CashFlowStatement` | 50 | Operating, investing, financing flows |
+| `FinancialTableRow` | dynamic | Table row with `_chartData` for inline charts |
+| `FinancialTableColumn` | 2 | `accessorKey` + `header` |
+| `FinancialPeriod` | — | `'FY' \| 'quarter'` |
+
+---
+
+## Styling & Design System
+
+### Brand Colors (defined in `assets/css/main.css`)
+
+| Token | Hex | Usage |
+|-------|-----|-------|
+| **Primary** | `#1B4AAE` | Brand blue, buttons, links |
+| **Success** | `#10B981` | Positive changes, green indicators |
+| **Warning** | `#F59E0B` | Caution states |
+| **Error** | `#EF4444` | Negative changes, error states |
+| **Neutral** | zinc scale | Backgrounds, borders, muted text |
+
+### Chart Colors (defined in `useChartTheme`)
+
+| Key | Hex | Used For |
+|-----|-----|----------|
+| primary | `#93B5E1` | Revenue, Total Assets, Operating CF |
+| secondary | `#7ECBA1` | Net Income, Gross Margin |
+| tertiary | `#C4A8E0` | Operating Margin, Financing CF |
+| negative | `#F2A8A8` | Total Liabilities, Investing CF |
+| neutral | `#F2CB7F` | Net Margin |
+
+### Custom CSS Utilities
+
+| Utility | Purpose |
+|---------|---------|
+| `bg-base` | `var(--ui-bg)` — theme-aware background |
+| `from-base` | Gradient from `var(--ui-bg)` |
+| `animate-fade-in` | 0.4s ease-out fadeIn (opacity + translateY) |
+| `animate-pulse-slow` | 3s pulseSlow (scale 1→1.1, opacity 0.4→0.7) |
+| `scrollbar-hide` | Hides scrollbars cross-browser |
+
+### Fonts
+
+Primary: **Inter**, fallback: Public Sans, ui-sans-serif, system-ui
+
+### UI Components Used (@nuxt/ui)
+
+Dashboard: `UApp`, `UDashboardGroup`, `UDashboardPanel`, `UDashboardNavbar`, `UDashboardSearch`, `UDashboardSearchButton`
+General: `UButton`, `UIcon`, `UColorModeButton`, `UAvatar`, `UTabs`, `UPopover`, `USkeleton`
+Charts: `BarChart`, `AreaChart` (from nuxt-charts / vue-chrts)
+
+---
+
+## Internationalization
+
+- **Single locale**: Czech (`cs`)
+- **Strategy**: `no_prefix` — no language prefix in URLs
+- **File**: `i18n/locales/cs.json` (72 lines)
+- **Usage**: `useI18n()` → `t('key')` in templates and composables
+- **Meta templates**: `{name}`, `{ticker}`, `{price}`, `{marketCap}`, `{sector}`, `{exchange}`
+- **All user-facing text must go through i18n** — never hardcode Czech strings in templates.
+
+---
+
+## SSR & Performance
+
+- **SSR enabled** globally (`ssr: true`)
+- **Prerendered**: `/` (redirect page)
+- **SSR routes**: `/stocks/**`
+- **Financial data**: always `server: false` (client-side only)
+- **Image optimization**: WebP format, quality 85, responsive via `@nuxt/image`
+- **Nitro**: `compressPublicAssets: true`, `minify: true`
+- **Chart transitions**: 300-600ms duration
+- **Search debounce**: 300ms via `refDebounced`
+
+---
+
+## Naming Conventions
+
+| Element | Convention | Example |
+|---------|-----------|---------|
+| **Pages** | kebab-case | `coming-soon.vue`, `[symbol].vue` |
+| **Components** | PascalCase | `StockHeading.vue`, `FinancialTable.vue` |
+| **Composables** | camelCase with `use` prefix | `useFinancialFetch.ts`, `useChartTheme.ts` |
+| **Types** | PascalCase interfaces | `StockDetail`, `IncomeStatement` |
+| **CSS utilities** | kebab-case | `animate-fade-in`, `scrollbar-hide` |
+| **i18n keys** | dot-notation nested | `stockDetail.tabs.financials` |
+| **Props** | camelCase via `defineProps<>` | `modelValue`, `viewMode` |
+| **Emits** | camelCase via `defineEmits<>` | `update:modelValue`, `toggleView` |
+
+---
+
+## Error Handling Pattern
+
+Every data-dependent view follows this template order:
+
+```
+1. TabSkeleton       — v-if="status === 'pending'"
+2. ErrorState        — v-else-if="error" :retry="refresh"
+3. Content           — v-else-if="data?.length"
+4. EmptyState        — v-else
+```
+
+- `ErrorState` always receives a `retry` callback (the `refresh` from useFetch).
+- `EmptyState` uses i18n defaults — no hardcoded text.
+- Formatters return `'--'` for null/undefined — never show `NaN` or `undefined`.
+
+---
+
+## Known Gotchas
+
+- **`coming-soon.vue` is 376 lines** — heaviest page with 140+ lines of scoped CSS animations (orbs, particles, orbits). Treat as standalone landing art — don't refactor animation code unless specifically asked.
+- **No Pinia stores exist** — only the persistence plugin is registered. State lives in composables and component refs.
+- **`usePopularStocks` is hardcoded** — returns static array of 6 tickers (AAPL, MSFT, GOOGL, AMZN, NVDA, TSLA). Not fetched from API.
+- **`UserMenu.vue` is demo-only** — shows "Demo uživatel" / `demo@marketpal.app`. No auth integration.
+- **`index.vue` redirects to `/coming-soon`** — change to `/home` when launching the main app.
+- **Quarter fetch limit is 20, FY is 10** — hardcoded in `useFinancialFetch`.
+- **Chart CurveType import** — `import { CurveType } from 'vue-chrts'` (not from nuxt-charts).
+- **FinancialTable sticky column** — first column is `sticky left-0 z-5 bg-base` for horizontal scroll on mobile. Any table changes must preserve this.
+- **`FinancialPeriod` type and `DEFAULT_PERIOD`** — defined in `api-models.ts`, not in individual composables. Import from there.
+
+---
+
+## What Is Not Yet Built
+
+- User authentication (login, register, JWT/session)
+- User portfolios and watchlists
+- News and sentiment feed
+- Sidebar navigation (prepared in layout, currently hidden)
+- English locale and language switcher
+- Real search suggestions/autocomplete from API
+- Pagination on any list views
+- Pinia stores for user preferences and portfolio state
+- Tests (unit, integration, e2e) — **zero test coverage**
+- CI/CD pipeline
+- PWA / service worker
+- Dark mode chart color variants
+- Stock comparison view
+- Historical price charts (candlestick/line)
+- Dividend and earnings calendar
+- Mobile app (potential React Native or Capacitor)
+
+---
+
+## Development Commands
+
+```bash
+npm run dev            # Nuxt dev server (http://localhost:3000)
+npm run build          # Production build
+npm run preview        # Preview production build
+npm run lint           # ESLint check
+npm run lint:fix       # ESLint auto-fix
+npm run format         # Prettier format
+npm run format:check   # Prettier check
+npm run typecheck      # vue-tsc type checking
+```
+
+---
+
+## AI Skills & Agents — Proactive Usage Rules
+
+This project has specialized skills (`.claude/skills/`) installed. **You MUST actively use them** — do not wait for the user to ask. The rules below define WHEN each skill activates automatically.
+
+### Core Principle
+
+Before starting ANY task, evaluate which skills apply. Chain them when appropriate. The goal is maximum quality with minimum manual oversight.
+
+---
+
+### Workflow Chains (use these sequences automatically)
+
+**New Feature Development:**
+1. `brainstorming` skill — explore requirements, intent, design alternatives BEFORE writing any code
+2. `writing-plans` skill — create detailed implementation plan with exact file paths and code
+3. `senior-frontend` skill — follow React/Vue frontend patterns, component architecture
+4. `frontend-design` skill — ensure distinctive, production-grade UI (no generic AI aesthetics)
+5. `ui-ux-pro-max` skill — run design system search for MarketPal context:
+   ```bash
+   python3 .claude/skills/ui-ux-pro-max/scripts/search.py "fintech dashboard stock" --design-system -p "MarketPal"
+   python3 .claude/skills/ui-ux-pro-max/scripts/search.py "<keyword>" --stack vue
+   ```
+6. Implement the feature following existing patterns (composable → tab component → chart/table)
+7. `clean-code` skill — verify SRP, DRY, KISS, YAGNI, max 20-line functions
+8. `code-reviewer` skill — automated review: security scanning, best practice checking
+9. `api-integration-specialist` skill — if touching API calls: error handling, retry, rate limiting
+
+**Bug Fix / Debugging:**
+1. `systematic-debugging` skill — Phase 1: root cause investigation (NO fixes without understanding)
+2. Read error messages completely, reproduce, check recent changes
+3. Phase 2: find working examples in codebase, compare differences
+4. Phase 3: form single hypothesis, test minimally
+5. Phase 4: create failing test, implement fix, verify
+6. `code-reviewer` skill — review the fix for quality
+
+**Code Review (when user asks for review or before PR):**
+1. `code-reviewer` skill — comprehensive quality review (TypeScript, security, patterns)
+2. `clean-code` skill — verify naming, function size, no unnecessary abstractions
+3. `senior-frontend` skill — verify frontend best practices, performance patterns
+
+**UI/UX Work (any visual change):**
+1. `frontend-design` skill — distinctive design direction, avoid generic aesthetics
+2. `ui-ux-pro-max` skill — search for styles, colors, typography, charts:
+   ```bash
+   python3 .claude/skills/ui-ux-pro-max/scripts/search.py "fintech dashboard" --domain chart
+   python3 .claude/skills/ui-ux-pro-max/scripts/search.py "professional data" --domain style
+   python3 .claude/skills/ui-ux-pro-max/scripts/search.py "layout responsive" --stack vue
+   ```
+3. Check pre-delivery checklist: no emojis as icons, cursor-pointer on clickables, 4.5:1 contrast, responsive at 375/768/1024/1440px
+
+**Testing (when adding tests or user asks):**
+1. `webapp-testing` skill — Playwright E2E testing patterns
+2. Wait for `networkidle` before DOM inspection on dynamic pages
+3. Use reconnaissance-then-action pattern for selectors
+
+**Planning Complex Tasks:**
+1. `brainstorming` skill — one question at a time, multiple choice preferred, YAGNI ruthlessly
+2. `writing-plans` skill — break into 2-5 min tasks, TDD approach, exact file paths
+3. Save plan to `docs/plans/YYYY-MM-DD-<topic>-design.md`
+
+---
+
+### Automatic Trigger Rules
+
+These skills activate **without being asked** when their conditions are met:
+
+| Condition | Auto-activate |
+|-----------|---------------|
+| Any new feature or significant change | `brainstorming` → `writing-plans` → implement → `code-reviewer` |
+| Any code written or modified | `clean-code` self-check before completing |
+| Any UI component created or modified | `frontend-design` + `ui-ux-pro-max` style/chart search |
+| Any API integration change | `api-integration-specialist` (error handling, retry, types) |
+| Any bug report or error investigation | `systematic-debugging` (Phase 1-4, no guessing) |
+| Complex multi-step task | `writing-plans` skill before implementation |
+| Before claiming task complete | `clean-code` mandatory self-check (goal met? files edited? code works? no errors?) |
+
+---
+
+### Skill Reference (quick lookup)
+
+| Category | Skills |
+|----------|--------|
+| **Development** | `senior-frontend`, `clean-code`, `code-reviewer`, `api-integration-specialist`, `webapp-testing` |
+| **Design** | `frontend-design`, `ui-ux-pro-max` (with Python scripts + CSV databases for Vue/Nuxt stacks) |
+| **Planning** | `brainstorming`, `writing-plans` |
+| **Debugging** | `systematic-debugging` (4-phase root cause methodology) |
+
+---
+
+### Documentation Maintenance (MANDATORY)
+
+After every significant change, update relevant documentation:
+
+1. **CLAUDE.md** — Keep this file current. When adding new components, composables, pages, types, or changing architecture, update the corresponding sections.
+2. **API Endpoints table** — Add/update rows when new endpoints are consumed.
+3. **Type Models table** — Update when new interfaces are added to `api-models.ts`.
+4. **Project Structure tree** — Update when files are added or moved.
+5. **Known Gotchas** — Add new gotchas discovered during development.
+6. **What Is Not Yet Built** — Remove items as they get implemented, add new planned items.
+7. **i18n** — All new user-facing strings must be added to `cs.json` first.
