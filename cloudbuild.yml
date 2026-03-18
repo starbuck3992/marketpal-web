@@ -14,7 +14,7 @@ steps:
     args:
       - 'push'
       - '--all-tags'
-      - '${_REGISTRY}/${_WEB_SERVICE}/${_WEB_SERVICE}'
+      - '${_REGISTRY}/${_WEB_SERVICE}/${_REGISTRY_PACKAGE}'
 
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
     entrypoint: 'gcloud'
