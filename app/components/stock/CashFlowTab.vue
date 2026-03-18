@@ -9,25 +9,14 @@
     class="space-y-4 pt-4"
   >
     <div class="flex items-center justify-end">
-      <UButton
-        :icon="viewMode === 'chart' ? 'i-lucide-table' : 'i-lucide-bar-chart-3'"
-        variant="ghost"
-        color="neutral"
-        size="xs"
-        class="cursor-pointer"
-        @click="viewMode = viewMode === 'chart' ? 'table' : 'chart'"
-      >
-        {{
-          viewMode === 'chart' ? $t('stockDetail.tabs.tableView') : $t('stockDetail.tabs.chartView')
-        }}
-      </UButton>
+      <ViewToggle v-model="viewMode" />
     </div>
 
     <template v-if="viewMode === 'chart'">
       <ChartCard
         v-model="range"
         :title="$t('stockDetail.charts.cashFlowBreakdown')"
-        :ranges="chartRanges"
+        :ranges="finance.chartRanges"
       >
         <BarChart
           :data="chartSliced"
@@ -37,7 +26,7 @@
           :x-formatter="chartXFmt"
           :hide-legend="false"
           :hide-y-axis="false"
-          :y-formatter="compactFormatter"
+          :y-formatter="(v: number) => formatCompact(v)"
           :radius="barDefaults.radius"
           :bar-padding="barDefaults.barPadding"
           :duration="600"
@@ -58,7 +47,7 @@
 </template>
 
 <script setup lang="ts">
-import type { FinancialPeriod } from '~/types/api-models'
+import type { FinancialPeriod } from '~/types'
 
 const props = defineProps<{ symbol: string, period: FinancialPeriod }>()
 
@@ -66,20 +55,21 @@ const symbolRef = toRef(props, 'symbol')
 const periodRef = toRef(props, 'period')
 const { data, error, status, refresh, chartData, tableData, yearColumns } = useCashFlowData(
   symbolRef,
-  periodRef
+  periodRef,
 )
-const {
-  barDefaults,
-  cashFlowCategories,
-  chartRanges,
-  sliceByRange,
-  makeXFormatter,
-  compactFormatter
-} = useChartTheme()
+const { colors, barDefaults } = useChartTheme()
+const { finance } = useAppConfig()
+const { formatCompact } = useFormatters()
+
+const cashFlowCategories = {
+  operating: { name: 'Operating', color: colors.secondary },
+  investing: { name: 'Investing', color: colors.neutral },
+  financing: { name: 'Financing', color: colors.negative },
+}
 
 const viewMode = ref<'chart' | 'table'>('chart')
-const range = ref('5Y')
+const range = ref(finance.defaultChartRange)
 
-const chartSliced = computed(() => sliceByRange(chartData.value, range.value))
-const chartXFmt = computed(() => makeXFormatter(chartSliced.value))
+const chartSliced = computed(() => chartData.value.slice(-parseInt(range.value)))
+const chartXFmt = computed(() => (i: number) => chartSliced.value[i]?.year ?? '')
 </script>

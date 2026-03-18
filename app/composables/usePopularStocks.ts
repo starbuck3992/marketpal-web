@@ -13,42 +13,42 @@ export function usePopularStocks(): PopularStock[] {
       label: 'Apple Inc.',
       suffix: 'AAPL',
       logoUrl: 'https://images.financialmodelingprep.com/symbol/AAPL.png',
-      to: '/stocks/AAPL'
+      to: '/stocks/AAPL',
     },
     {
       id: 'MSFT',
       label: 'Microsoft Corporation',
       suffix: 'MSFT',
       logoUrl: 'https://images.financialmodelingprep.com/symbol/MSFT.png',
-      to: '/stocks/MSFT'
+      to: '/stocks/MSFT',
     },
     {
       id: 'GOOGL',
       label: 'Alphabet Inc.',
       suffix: 'GOOGL',
       logoUrl: 'https://images.financialmodelingprep.com/symbol/GOOGL.png',
-      to: '/stocks/GOOGL'
+      to: '/stocks/GOOGL',
     },
     {
       id: 'AMZN',
       label: 'Amazon.com Inc.',
       suffix: 'AMZN',
       logoUrl: 'https://images.financialmodelingprep.com/symbol/AMZN.png',
-      to: '/stocks/AMZN'
+      to: '/stocks/AMZN',
     },
     {
       id: 'NVDA',
       label: 'NVIDIA Corporation',
       suffix: 'NVDA',
       logoUrl: 'https://images.financialmodelingprep.com/symbol/NVDA.png',
-      to: '/stocks/NVDA'
+      to: '/stocks/NVDA',
     },
     {
       id: 'TSLA',
       label: 'Tesla Inc.',
       suffix: 'TSLA',
       logoUrl: 'https://images.financialmodelingprep.com/symbol/TSLA.png',
-      to: '/stocks/TSLA'
-    }
+      to: '/stocks/TSLA',
+    },
   ]
 }

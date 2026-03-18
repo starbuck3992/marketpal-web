@@ -34,6 +34,6 @@
 <script setup lang="ts">
 const barHeights = [
   [65, 80, 45, 70, 55, 85],
-  [50, 75, 60, 40, 80, 55]
+  [50, 75, 60, 40, 80, 55],
 ]
 </script>

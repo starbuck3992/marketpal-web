@@ -1,3 +1,5 @@
+import { DateTime } from 'luxon'
+
 export function useFormatters() {
   const { locale } = useI18n()
 
@@ -13,7 +15,7 @@ export function useFormatters() {
     const n = Number(change)
     const formatted = new Intl.NumberFormat(loc.value, {
       minimumFractionDigits: 2,
-      maximumFractionDigits: 2
+      maximumFractionDigits: 2,
     }).format(Math.abs(n))
     return (n >= 0 ? '+' : '-') + formatted
   }
@@ -23,7 +25,7 @@ export function useFormatters() {
     const n = Number(pct)
     const formatted = new Intl.NumberFormat(loc.value, {
       minimumFractionDigits: 2,
-      maximumFractionDigits: 2
+      maximumFractionDigits: 2,
     }).format(Math.abs(n))
     return (n >= 0 ? '+' : '-') + formatted + '%'
   }
@@ -43,5 +45,13 @@ export function useFormatters() {
     return new Intl.NumberFormat(loc.value, { maximumFractionDigits: 0 }).format(Number(value))
   }
 
-  return { formatPrice, formatChange, formatPct, formatCompact, formatInteger }
+  function formatDate(
+    dateStr: string | null,
+    opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' },
+  ) {
+    if (dateStr == null) return '--'
+    return DateTime.fromISO(dateStr).setLocale(loc.value).toLocaleString(opts)
+  }
+
+  return { formatPrice, formatChange, formatPct, formatCompact, formatInteger, formatDate }
 }

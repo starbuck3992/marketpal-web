@@ -6,6 +6,7 @@
       class="rounded-full cursor-pointer"
     >
       <UAvatar
+        :src="authStore.user?.avatarUrl ?? undefined"
         icon="i-lucide-user"
         size="sm"
       />
@@ -15,10 +16,7 @@
       <div class="p-4 w-56">
         <div class="mb-3 pb-3 border-b border-muted">
           <p class="font-medium text-sm text-toned">
-            Demo uživatel
-          </p>
-          <p class="text-xs text-muted">
-            demo@marketpal.app
+            {{ authStore.user?.globalName }}
           </p>
         </div>
         <UButton
@@ -27,9 +25,9 @@
           variant="ghost"
           icon="i-lucide-log-out"
           class="justify-start cursor-pointer"
-          @click="logout"
+          @click="authStore.logout"
         >
-          {{ t('user.logout') }}
+          {{ $t('user.logout') }}
         </UButton>
       </div>
     </template>
@@ -37,9 +35,7 @@
 </template>
 
 <script setup lang="ts">
-const { t } = useI18n()
+import { useAuthStore } from '~/stores/auth'
 
-function logout() {
-  navigateTo('/')
-}
+const authStore = useAuthStore()
 </script>

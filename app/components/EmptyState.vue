@@ -23,7 +23,7 @@ withDefaults(
     icon?: string
   }>(),
   {
-    icon: 'i-lucide-chart-no-axes-combined'
-  }
+    icon: 'i-lucide-chart-no-axes-combined',
+  },
 )
 </script>

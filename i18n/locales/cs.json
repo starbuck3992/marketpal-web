@@ -9,6 +9,7 @@
     "groupPopular": "Populární akcie"
   },
   "user": {
+    "login": "Přihlásit se",
     "logout": "Odhlásit se"
   },
   "stockDetail": {
@@ -33,7 +34,10 @@
       "cashFlow": "Cash Flow",
       "incomeStatement": "Income Statement",
       "chartView": "Graf",
-      "tableView": "Tabulka"
+      "tableView": "Tabulka",
+      "insiders": "Insider Trading",
+      "keyMetrics": "Key Metrics",
+      "segmentation": "Segmentation"
     },
     "period": {
       "quarterly": "Kvartálně"
@@ -45,6 +49,60 @@
       "assetsVsLiabilities": "Aktiva vs Pasiva",
       "debtToEquity": "Debt to Equity",
       "cashFlowBreakdown": "Cash Flow Breakdown"
+    },
+    "insiders": {
+      "buy": "Nákup",
+      "sell": "Prodej",
+      "buySingular": "nákup",
+      "buyFew": "nákupy",
+      "buyMany": "nákupů",
+      "sellSingular": "prodej",
+      "sellFew": "prodeje",
+      "sellMany": "prodejů",
+      "date": "Datum",
+      "insider": "Insider",
+      "type": "Typ",
+      "shares": "Akcie",
+      "price": "Cena",
+      "value": "Hodnota",
+      "filing": "Filing"
+    },
+    "metrics": {
+      "valuation": "Valuace",
+      "profitability": "Ziskovost",
+      "yieldPayout": "Výnosy a výplatní poměr",
+      "leverageLiquidity": "Zadluženost a likvidita",
+      "efficiency": "Efektivita",
+      "perShare": "Na akcii",
+      "dividendYield": "Dividend Yield",
+      "earningsYield": "Earnings Yield",
+      "fcfYield": "FCF Yield",
+      "payoutRatio": "Výplatní poměr",
+      "incomeQuality": "Kvalita zisku",
+      "currentRatio": "Current Ratio",
+      "interestCoverage": "Úrokové krytí",
+      "inventoryDays": "Dny zásob",
+      "receivablesTurnover": "Obrat pohledávek",
+      "inventoryTurnover": "Obrat zásob",
+      "revenuePerShare": "Revenue/Share",
+      "bookValuePerShare": "Book Value/Share",
+      "fcfPerShare": "FCF/Share",
+      "cashPerShare": "Cash/Share",
+      "marketCap": "Market Cap"
+    },
+    "segmentation": {
+      "product": "Produkty",
+      "geographic": "Geografie",
+      "bars": "Graf",
+      "trend": "Trend",
+      "table": "Tabulka",
+      "segment": "Segment",
+      "absolute": "Absolutně",
+      "pctMix": "% Mix"
+    },
+    "sidebar": {
+      "latestNews": "Nejnovější zprávy",
+      "pressReleases": "Tiskové zprávy"
     },
     "meta": {
       "description": "{name} ({ticker}) — {price} | Market Cap: {marketCap} | {sector} | {exchange}",
@@ -67,6 +125,11 @@
   },
   "landing": {
     "headline": "Připravujeme něco úžasného.",
-    "status": "Aktivně pracujeme na vývoji"
+    "status": "Aktivně pracujeme na vývoji",
+    "partnership": "ve spolupráci s Chytrá Opice",
+    "tagline": "Tvůj průvodce světem investic",
+    "discordCta": "Pokračovat přes Discord",
+    "noDiscord": "Ještě nemáš Discord?",
+    "joinPatreon": "Přidej se k nám tady!"
   }
 }

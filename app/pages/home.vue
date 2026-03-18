@@ -2,10 +2,16 @@
   <div class="flex flex-col items-center justify-center min-h-[70vh] px-4">
     <div class="flex flex-col items-center mb-12">
       <NuxtImg
-        :src="logoSrc"
+        src="/images/logo-black.png"
         alt="MarketPal"
-        class="h-20 w-20 sm:h-24 sm:w-24 mb-4"
+        class="h-20 w-20 sm:h-24 sm:w-24 mb-4 block dark:hidden"
       />
+      <NuxtImg
+        src="/images/logo-white.png"
+        alt="MarketPal"
+        class="h-20 w-20 sm:h-24 sm:w-24 mb-4 hidden dark:block"
+      />
+
       <h1 class="text-3xl sm:text-4xl font-bold text-highlighted tracking-tight">
         MarketPal
       </h1>
@@ -28,7 +34,7 @@
           <StockLogo
             :symbol="stock.suffix"
             :url="stock.logoUrl"
-            class="!size-8 text-xs"
+            class="size-8! text-xs"
           />
           <div class="min-w-0">
             <p class="text-sm font-medium text-highlighted truncate">{{ stock.suffix }}</p>
@@ -41,14 +47,10 @@
 </template>
 
 <script setup lang="ts">
-const colorMode = useColorMode()
-const logoSrc = computed(() =>
-  colorMode.value === 'dark' ? '/images/logo-white.png' : '/images/logo-black.png'
-)
 const popularStocks = usePopularStocks()
 
 useSeoMeta({
   title: 'MarketPal',
-  description: 'MarketPal — Stock research and analysis platform'
+  description: 'MarketPal — Stock research and analysis platform',
 })
 </script>

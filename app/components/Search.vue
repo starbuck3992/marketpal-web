@@ -21,7 +21,9 @@
 import { refDebounced } from '@vueuse/core'
 
 const { t } = useI18n()
-const { apiBase } = useRuntimeConfig().public
+const {
+  public: { apiBase },
+} = useRuntimeConfig()
 
 const searchTerm = ref('')
 const searchTermDebounced = refDebounced(searchTerm, 300)
@@ -29,7 +31,7 @@ const searchTermDebounced = refDebounced(searchTerm, 300)
 const {
   data: stocks,
   status,
-  refresh
+  refresh,
 } = useLazyFetch('/stocks/search', {
   baseURL: apiBase,
   key: 'command-palette-stocks-search',
@@ -43,14 +45,14 @@ const {
         label: stock.name,
         suffix: stock.ticker,
         logoUrl: stock.logoUrl,
-        to: `/stocks/${stock.ticker}`
+        to: `/stocks/${stock.ticker}`,
       })) || []
     )
   },
-  server: false
+  server: false,
 })
 
-watch(searchTermDebounced, (q) => {
+watch(searchTermDebounced, q => {
   if (q.length >= 1) refresh()
   else stocks.value = undefined
 })
@@ -64,7 +66,7 @@ const groups = computed(() => {
       id: 'popular',
       label: t('search.groupPopular'),
       items: popularStocks,
-      ignoreFilter: true
+      ignoreFilter: true,
     })
   }
   result.push({
@@ -73,7 +75,7 @@ const groups = computed(() => {
       ? t('search.groupStocksMatching', { query: searchTerm.value })
       : t('search.groupStocks'),
     items: stocks.value || [],
-    ignoreFilter: true
+    ignoreFilter: true,
   })
   return result
 })

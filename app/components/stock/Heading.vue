@@ -4,7 +4,7 @@
       <StockLogo
         :url="stock.logoUrl"
         :symbol="stock.ticker"
-        class="!size-10 sm:!size-12 text-base"
+        class="size-10 sm:size-12 text-base"
       />
       <div>
         <h1 class="text-2xl sm:text-3xl font-bold text-highlighted tracking-tight">
@@ -20,10 +20,9 @@
       </p>
       <div class="flex items-center gap-2 mt-1">
         <span
-          :class="
-            isPositive
-              ? 'text-success-600 dark:text-success-400'
-              : 'text-error-600 dark:text-error-400'
+          :class="isPositive
+            ? 'text-success-600 dark:text-success-400'
+            : 'text-error-600 dark:text-error-400'
           "
           class="text-base font-medium"
         >
@@ -109,7 +108,7 @@
         class="text-sm text-muted leading-relaxed"
         :class="{ 'line-clamp-2': !showFullDescription }"
       >
-        {{ stock.description }}
+        {{ stock.descriptionCs || stock.description }}
       </p>
       <button
         class="text-xs text-primary-500 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-300 mt-1 cursor-pointer"

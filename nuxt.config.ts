@@ -7,7 +7,7 @@ export default defineNuxtConfig({
     '@pinia/nuxt',
     '@nuxtjs/i18n',
     'nuxt-charts',
-    'nuxt-clarity-analytics'
+    'nuxt-clarity-analytics',
   ],
 
   ssr: true,
@@ -18,7 +18,7 @@ export default defineNuxtConfig({
     baseURL: '/',
     head: {
       htmlAttrs: {
-        lang: 'cs'
+        lang: 'cs',
       },
       charset: 'utf-8',
       viewport: 'width=device-width, initial-scale=1',
@@ -27,7 +27,7 @@ export default defineNuxtConfig({
       meta: [
         {
           name: 'description',
-          content: 'A Market Feed That Knows Your Portfolio.'
+          content: 'A Market Feed That Knows Your Portfolio.',
         },
         { name: 'author', content: 'MarketPal' },
         { name: 'theme-color', content: '#1B4AAE' },
@@ -36,11 +36,11 @@ export default defineNuxtConfig({
         { property: 'og:type', content: 'website' },
         {
           property: 'og:title',
-          content: 'MarketPal - AI-Powered Portfolio Intelligence'
+          content: 'MarketPal - AI-Powered Portfolio Intelligence',
         },
         {
           property: 'og:description',
-          content: 'A Market Feed That Knows Your Portfolio.'
+          content: 'A Market Feed That Knows Your Portfolio.',
         },
         { property: 'og:site_name', content: 'MarketPal' },
 
@@ -48,75 +48,81 @@ export default defineNuxtConfig({
         { name: 'twitter:card', content: 'summary_large_image' },
         {
           name: 'twitter:title',
-          content: 'MarketPal - AI-Powered Portfolio Intelligence'
+          content: 'MarketPal - AI-Powered Portfolio Intelligence',
         },
         {
           name: 'twitter:description',
-          content: 'A Market Feed That Knows Your Portfolio.'
+          content: 'A Market Feed That Knows Your Portfolio.',
         },
 
         // Mobile
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
-        { name: 'apple-mobile-web-app-title', content: 'MarketPal' }
+        { name: 'apple-mobile-web-app-title', content: 'MarketPal' },
       ],
       link: [
         { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
         { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
         { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
-        { rel: 'manifest', href: '/site.webmanifest' }
-      ]
-    }
+        { rel: 'manifest', href: '/site.webmanifest' },
+      ],
+    },
   },
 
   css: ['~/assets/css/main.css'],
 
   colorMode: {
     preference: 'system',
-    storageKey: 'marketpal-color-mode'
+    storageKey: 'marketpal-color-mode',
   },
 
   runtimeConfig: {
     public: {
-      apiBase: 'https://api.marketpal.io'
-    }
+      apiBase: '',
+      discordClientId: '',
+      discordRedirectUri: '',
+    },
   },
 
   routeRules: {
     '/': { prerender: true },
-    '/stocks/**': { ssr: true }
+    '/stocks/**': { ssr: true },
   },
+
   compatibilityDate: '2025-07-15',
 
   nitro: {
     compressPublicAssets: true,
-    minify: true
+    minify: true,
   },
 
   eslint: {
     config: {
       stylistic: {
-        commaDangle: 'never',
-        braceStyle: '1tbs'
-      }
-    }
+        semi: false,
+        quotes: 'single',
+        indent: 2,
+        commaDangle: 'always-multiline',
+        braceStyle: '1tbs',
+      },
+    },
   },
 
   i18n: {
     defaultLocale: 'cs',
     langDir: '../i18n/locales',
     locales: [{ code: 'cs', language: 'cs-CZ', file: 'cs.json', name: 'Čeština' }],
-    strategy: 'no_prefix'
+    strategy: 'no_prefix',
   },
 
   image: {
     quality: 85,
-    format: ['webp']
+    format: ['webp'],
   },
 
   pinia: {
-    storesDirs: ['./stores/**']
-  }
+    storesDirs: ['./stores/**'],
+  },
 })

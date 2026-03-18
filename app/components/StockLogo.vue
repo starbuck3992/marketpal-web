@@ -14,7 +14,7 @@
     >
     <span
       v-else
-      class="h-full w-full rounded-md bg-gradient-to-br from-primary-500 to-primary-600 text-sm font-bold text-white shadow-sm flex items-center justify-center"
+      class="h-full w-full rounded-md bg-linear-to-br from-primary-500 to-primary-600 text-sm font-bold text-white shadow-sm flex items-center justify-center"
     >
       {{ fallbackLogo }}
     </span>

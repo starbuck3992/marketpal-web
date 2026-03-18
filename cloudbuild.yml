@@ -5,9 +5,9 @@ steps:
       - '--platform'
       - 'linux/amd64'
       - '-t'
-      - '${_REGISTRY}/${_WEB_SERVICE}/${_WEB_SERVICE}:${SHORT_SHA}'
+      - '${_REGISTRY}/${_WEB_SERVICE}/${_REGISTRY_PACKAGE}:${SHORT_SHA}'
       - '-t'
-      - '${_REGISTRY}/${_WEB_SERVICE}/${_WEB_SERVICE}:latest'
+      - '${_REGISTRY}/${_WEB_SERVICE}/${_REGISTRY_PACKAGE}:latest'
       - '.'
 
   - name: 'gcr.io/cloud-builders/docker'
@@ -23,7 +23,7 @@ steps:
       - 'deploy'
       - '${_WEB_SERVICE}'
       - '--image'
-      - '${_REGISTRY}/${_WEB_SERVICE}/${_WEB_SERVICE}:${SHORT_SHA}'
+      - '${_REGISTRY}/${_WEB_SERVICE}/${_REGISTRY_PACKAGE}:${SHORT_SHA}'
       - '--platform'
       - 'managed'
       - '--region'
@@ -40,12 +40,16 @@ steps:
       - '--max-instances'
       - '10'
       - '--set-env-vars'
-      - 'NUXT_PUBLIC_API_BASE=https://api.marketpal.io'
+      - 'NUXT_PUBLIC_API_BASE=${_API_BASE},NUXT_PUBLIC_DISCORD_CLIENT_ID=${_DISCORD_CLIENT_ID},NUXT_PUBLIC_DISCORD_REDIRECT_URI=${_DISCORD_REDIRECT_URI}'
 
 substitutions:
   _REGION: us-central1
   _REGISTRY: us-central1-docker.pkg.dev/marketpal-dev
   _WEB_SERVICE: marketpal-web
+  _REGISTRY_PACKAGE: web,
+  _API_BASE: https://api.markeptpal.io
+  _DISCORD_CLIENT_ID: 1482363050223862102
+  _DISCORD_REDIRECT_URI: https:/marketpal.io/auth/callback
 
 options:
   logging: CLOUD_LOGGING_ONLY

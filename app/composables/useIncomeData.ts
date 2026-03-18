@@ -1,84 +1,70 @@
-import type { IncomeStatement, FinancialPeriod, FinancialTableRow } from '~/types/api-models'
+import type { IncomeStatement } from '~/types/api-models'
+import type { FinancialPeriod } from '~/types'
 
 export function useIncomeData(symbol: Ref<string>, period: Ref<FinancialPeriod>) {
-  const { formatCompact } = useFormatters()
-  const { data, error, status, refresh, sorted, xLabel, yearColumns }
+  const { data, error, status, refresh, sorted, xLabel, yearColumns, buildTableRows }
     = useFinancialFetch<IncomeStatement>('income-statements', symbol, period)
 
   const revenueChartData = computed(() =>
-    sorted.value.map(s => ({ year: xLabel(s), revenue: s.revenue, netIncome: s.netIncome }))
+    sorted.value.map(statement => ({
+      year: xLabel(statement),
+      revenue: statement.revenue,
+      netIncome: statement.netIncome,
+    })),
   )
 
   const epsChartData = computed(() =>
-    sorted.value.map(s => ({ year: xLabel(s), epsDiluted: s.epsDiluted }))
+    sorted.value.map(statement => ({ year: xLabel(statement), epsDiluted: statement.epsDiluted })),
   )
 
-  const financialsTableData = computed(() => {
-    const labels = sorted.value.map(s => xLabel(s))
-    const currency = sorted.value[0]?.reportedCurrency ?? 'USD'
+  const epsFormat = (value: number) => (value != null ? value.toFixed(2) : '--')
+  const pctFormat = (value: number) => (value ? value.toFixed(1) + '%' : '--')
 
-    const metrics = [
-      { label: 'Revenue', field: 'revenue' as const },
-      { label: 'Cost of Revenue', field: 'costOfRevenue' as const },
-      { label: 'Gross Profit', field: 'grossProfit' as const },
-      { label: 'Operating Expenses', field: 'operatingExpenses' as const },
-      { label: 'Operating Income', field: 'operatingIncome' as const },
-      { label: 'Net Income', field: 'netIncome' as const },
-      { label: 'EPS (Diluted)', field: 'epsDiluted' as const },
-      { label: 'EBITDA', field: 'ebitda' as const },
-      { label: 'Shares Outstanding', field: 'weightedAverageShsOutDil' as const },
-      { label: 'R&D Expense', field: 'researchAndDevelopmentExpenses' as const }
-    ] as const
-
-    return metrics.map((m) => {
-      const row: FinancialTableRow = { metric: m.label }
-      const chartData: { year: string, value: number }[] = []
-      sorted.value.forEach((s, i) => {
-        const val = Number(s[m.field])
-        row[labels[i]!]
-          = m.field === 'epsDiluted'
-            ? val != null
-              ? val.toFixed(2)
-              : '--'
-            : formatCompact(val, currency)
-        chartData.push({ year: labels[i]!, value: val })
-      })
-      row._chartData = chartData
-      return row
-    })
-  })
+  const financialsTableData = buildTableRows([
+    { label: 'Revenue', value: statement => Number(statement.revenue) },
+    { label: 'Cost of Revenue', value: statement => Number(statement.costOfRevenue) },
+    { label: 'Gross Profit', value: statement => Number(statement.grossProfit) },
+    { label: 'Operating Expenses', value: statement => Number(statement.operatingExpenses) },
+    { label: 'Operating Income', value: statement => Number(statement.operatingIncome) },
+    { label: 'Net Income', value: statement => Number(statement.netIncome) },
+    {
+      label: 'EPS (Diluted)',
+      value: statement => Number(statement.epsDiluted),
+      format: value => epsFormat(value),
+    },
+    { label: 'EBITDA', value: statement => Number(statement.ebitda) },
+    { label: 'Shares Outstanding', value: statement => Number(statement.weightedAverageShsOutDil) },
+    { label: 'R&D Expense', value: statement => Number(statement.researchAndDevelopmentExpenses) },
+  ])
 
   const marginChartData = computed(() =>
-    sorted.value.map(s => ({
-      year: xLabel(s),
-      gross: s.revenue ? (s.grossProfit / s.revenue) * 100 : 0,
-      operating: s.revenue ? (s.operatingIncome / s.revenue) * 100 : 0,
-      net: s.revenue ? (s.netIncome / s.revenue) * 100 : 0
-    }))
+    sorted.value.map(statement => ({
+      year: xLabel(statement),
+      gross: statement.revenue ? (statement.grossProfit / statement.revenue) * 100 : 0,
+      operating: statement.revenue ? (statement.operatingIncome / statement.revenue) * 100 : 0,
+      net: statement.revenue ? (statement.netIncome / statement.revenue) * 100 : 0,
+    })),
   )
 
-  const marginsTableData = computed(() => {
-    const labels = sorted.value.map(s => xLabel(s))
-    const marginMetrics = [
-      { label: 'Gross Margin', num: 'grossProfit' as const },
-      { label: 'Operating Margin', num: 'operatingIncome' as const },
-      { label: 'Net Margin', num: 'netIncome' as const }
-    ]
-
-    return marginMetrics.map((m) => {
-      const row: FinancialTableRow = { metric: m.label }
-      const chartData: { year: string, value: number }[] = []
-      sorted.value.forEach((s, i) => {
-        const num = Number(s[m.num])
-        const den = Number(s.revenue)
-        const pct = den ? (num / den) * 100 : 0
-        row[labels[i]!] = den ? pct.toFixed(1) + '%' : '--'
-        chartData.push({ year: labels[i]!, value: pct })
-      })
-      row._chartData = chartData
-      return row
-    })
-  })
+  const marginsTableData = buildTableRows([
+    {
+      label: 'Gross Margin',
+      value: statement =>
+        statement.revenue ? (statement.grossProfit / statement.revenue) * 100 : 0,
+      format: value => pctFormat(value),
+    },
+    {
+      label: 'Operating Margin',
+      value: statement =>
+        statement.revenue ? (statement.operatingIncome / statement.revenue) * 100 : 0,
+      format: value => pctFormat(value),
+    },
+    {
+      label: 'Net Margin',
+      value: statement => (statement.revenue ? (statement.netIncome / statement.revenue) * 100 : 0),
+      format: value => pctFormat(value),
+    },
+  ])
 
   return {
     data,
@@ -90,6 +76,6 @@ export function useIncomeData(symbol: Ref<string>, period: Ref<FinancialPeriod>)
     financialsTableData,
     marginChartData,
     marginsTableData,
-    yearColumns
+    yearColumns,
   }
 }

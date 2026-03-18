@@ -9,18 +9,7 @@
     class="space-y-4 pt-4"
   >
     <div class="flex items-center justify-end">
-      <UButton
-        :icon="viewMode === 'chart' ? 'i-lucide-table' : 'i-lucide-bar-chart-3'"
-        variant="ghost"
-        color="neutral"
-        size="xs"
-        class="cursor-pointer"
-        @click="viewMode = viewMode === 'chart' ? 'table' : 'chart'"
-      >
-        {{
-          viewMode === 'chart' ? $t('stockDetail.tabs.tableView') : $t('stockDetail.tabs.chartView')
-        }}
-      </UButton>
+      <ViewToggle v-model="viewMode" />
     </div>
 
     <template v-if="viewMode === 'chart'">
@@ -28,7 +17,7 @@
         <ChartCard
           v-model="rangeRevenue"
           :title="$t('stockDetail.charts.revenueVsNet')"
-          :ranges="chartRanges"
+          :ranges="finance.chartRanges"
         >
           <BarChart
             :data="revenueSliced"
@@ -38,7 +27,7 @@
             :x-formatter="revenueXFmt"
             :hide-legend="false"
             :hide-y-axis="false"
-            :y-formatter="compactFormatter"
+            :y-formatter="(v: number) => formatCompact(v)"
             :radius="barDefaults.radius"
             :bar-padding="barDefaults.barPadding"
             :duration="600"
@@ -47,7 +36,7 @@
         <ChartCard
           v-model="rangeEps"
           :title="$t('stockDetail.charts.eps')"
-          :ranges="chartRanges"
+          :ranges="finance.chartRanges"
         >
           <BarChart
             :data="epsSliced"
@@ -78,7 +67,7 @@
 </template>
 
 <script setup lang="ts">
-import type { FinancialPeriod } from '~/types/api-models'
+import type { FinancialPeriod } from '~/types/index'
 
 const props = defineProps<{ symbol: string, period: FinancialPeriod }>()
 
@@ -92,24 +81,26 @@ const {
   revenueChartData,
   epsChartData,
   financialsTableData,
-  yearColumns
+  yearColumns,
 } = useIncomeData(symbolRef, periodRef)
-const {
-  barDefaults,
-  revenueCategories,
-  epsCategories,
-  chartRanges,
-  sliceByRange,
-  makeXFormatter,
-  compactFormatter
-} = useChartTheme()
+const { colors, barDefaults } = useChartTheme()
+const { finance } = useAppConfig()
+const { formatCompact } = useFormatters()
+
+const revenueCategories = {
+  revenue: { name: 'Revenue', color: colors.primary },
+  netIncome: { name: 'Net Income', color: colors.secondary },
+}
+const epsCategories = {
+  epsDiluted: { name: 'EPS (Diluted)', color: colors.primary },
+}
 
 const viewMode = ref<'chart' | 'table'>('chart')
-const rangeRevenue = ref('5Y')
-const rangeEps = ref('5Y')
+const rangeRevenue = ref(finance.defaultChartRange)
+const rangeEps = ref(finance.defaultChartRange)
 
-const revenueSliced = computed(() => sliceByRange(revenueChartData.value, rangeRevenue.value))
-const epsSliced = computed(() => sliceByRange(epsChartData.value, rangeEps.value))
-const revenueXFmt = computed(() => makeXFormatter(revenueSliced.value))
-const epsXFmt = computed(() => makeXFormatter(epsSliced.value))
+const revenueSliced = computed(() => revenueChartData.value.slice(-parseInt(rangeRevenue.value)))
+const epsSliced = computed(() => epsChartData.value.slice(-parseInt(rangeEps.value)))
+const revenueXFmt = computed(() => (i: number) => revenueSliced.value[i]?.year ?? '')
+const epsXFmt = computed(() => (i: number) => epsSliced.value[i]?.year ?? '')
 </script>

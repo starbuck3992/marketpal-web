@@ -9,18 +9,7 @@
     class="space-y-4 pt-4"
   >
     <div class="flex items-center justify-end">
-      <UButton
-        :icon="viewMode === 'chart' ? 'i-lucide-table' : 'i-lucide-bar-chart-3'"
-        variant="ghost"
-        color="neutral"
-        size="xs"
-        class="cursor-pointer"
-        @click="viewMode = viewMode === 'chart' ? 'table' : 'chart'"
-      >
-        {{
-          viewMode === 'chart' ? $t('stockDetail.tabs.tableView') : $t('stockDetail.tabs.chartView')
-        }}
-      </UButton>
+      <ViewToggle v-model="viewMode" />
     </div>
 
     <template v-if="viewMode === 'chart'">
@@ -28,7 +17,7 @@
         <ChartCard
           v-model="rangeBalance"
           :title="$t('stockDetail.charts.assetsVsLiabilities')"
-          :ranges="chartRanges"
+          :ranges="finance.chartRanges"
         >
           <BarChart
             :data="balanceSliced"
@@ -38,7 +27,7 @@
             :x-formatter="balanceXFmt"
             :hide-legend="false"
             :hide-y-axis="false"
-            :y-formatter="compactFormatter"
+            :y-formatter="(v: number) => formatCompact(v)"
             :radius="barDefaults.radius"
             :bar-padding="barDefaults.barPadding"
             :duration="600"
@@ -47,7 +36,7 @@
         <ChartCard
           v-model="rangeDebtEquity"
           :title="$t('stockDetail.charts.debtToEquity')"
-          :ranges="chartRanges"
+          :ranges="finance.chartRanges"
         >
           <AreaChart
             :data="debtEquitySliced"
@@ -79,7 +68,7 @@
 
 <script setup lang="ts">
 import { CurveType } from 'vue-chrts'
-import type { FinancialPeriod } from '~/types/api-models'
+import type { FinancialPeriod } from '~/types'
 
 const props = defineProps<{ symbol: string, period: FinancialPeriod }>()
 
@@ -93,27 +82,28 @@ const {
   balanceChartData,
   debtEquityChartData,
   tableData,
-  yearColumns
+  yearColumns,
 } = useBalanceData(symbolRef, periodRef)
-const {
-  areaGradient,
-  barDefaults,
-  balanceCategories,
-  debtEquityCategories,
-  chartRanges,
-  sliceByRange,
-  makeXFormatter,
-  compactFormatter
-} = useChartTheme()
+const { colors, areaGradient, barDefaults } = useChartTheme()
+const { finance } = useAppConfig()
+const { formatCompact } = useFormatters()
+
+const balanceCategories = {
+  totalAssets: { name: 'Total Assets', color: colors.primary },
+  totalLiabilities: { name: 'Total Liabilities', color: colors.negative },
+}
+const debtEquityCategories = {
+  debtToEquity: { name: 'Debt/Equity', color: colors.neutral },
+}
 
 const viewMode = ref<'chart' | 'table'>('chart')
-const rangeBalance = ref('5Y')
-const rangeDebtEquity = ref('5Y')
+const rangeBalance = ref(finance.defaultChartRange)
+const rangeDebtEquity = ref(finance.defaultChartRange)
 
-const balanceSliced = computed(() => sliceByRange(balanceChartData.value, rangeBalance.value))
+const balanceSliced = computed(() => balanceChartData.value.slice(-parseInt(rangeBalance.value)))
 const debtEquitySliced = computed(() =>
-  sliceByRange(debtEquityChartData.value, rangeDebtEquity.value)
+  debtEquityChartData.value.slice(-parseInt(rangeDebtEquity.value)),
 )
-const balanceXFmt = computed(() => makeXFormatter(balanceSliced.value))
-const debtEquityXFmt = computed(() => makeXFormatter(debtEquitySliced.value))
+const balanceXFmt = computed(() => (i: number) => balanceSliced.value[i]?.year ?? '')
+const debtEquityXFmt = computed(() => (i: number) => debtEquitySliced.value[i]?.year ?? '')
 </script>

@@ -30,7 +30,7 @@
 <script setup lang="ts">
 defineProps<{
   title: string
-  ranges?: string[]
+  ranges?: readonly string[]
   modelValue?: string
 }>()
 

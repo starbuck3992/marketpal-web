@@ -1,23 +1,7 @@
 // ============================================
 // MarketPal API Response Models
+// Auto-generate: see docs/api-models.md
 // ============================================
-
-// Financial table types (used by FinancialTable component and data composables)
-export interface FinancialTableColumn {
-  accessorKey: string
-  header: string
-}
-
-export interface FinancialTableRow {
-  metric: string
-  _chartData?: { year: string, value: number }[]
-  [key: string]: unknown
-}
-
-// Financial period types
-export type FinancialPeriod = 'FY' | 'quarter'
-export const FINANCIAL_PERIODS: readonly FinancialPeriod[] = ['FY', 'quarter'] as const
-export const DEFAULT_PERIOD: FinancialPeriod = 'FY'
 
 // GET /stocks/search?query={query}
 export interface StockSearchResult {
@@ -55,6 +39,7 @@ export interface StockDetail {
   marketCap: number | null
   // Profile
   description: string | null
+  descriptionCs: string | null
   ceo: string | null
   website: string | null
   employees: number | null
@@ -227,4 +212,140 @@ export interface CashFlowStatement {
   freeCashFlow: number
   incomeTaxesPaid: number
   interestPaid: number
+}
+
+// GET /stocks/{ticker}/key-metrics-ttm
+export interface KeyMetricsTtm {
+  // Per-share metrics
+  revenuePerShare: number | null
+  netIncomePerShare: number | null
+  operatingCashFlowPerShare: number | null
+  freeCashFlowPerShare: number | null
+  cashPerShare: number | null
+  bookValuePerShare: number | null
+  tangibleBookValuePerShare: number | null
+  shareholdersEquityPerShare: number | null
+  interestDebtPerShare: number | null
+  capexPerShare: number | null
+  // Valuation ratios
+  peRatio: number | null
+  priceToSalesRatio: number | null
+  pbRatio: number | null
+  ptbRatio: number | null
+  evToSales: number | null
+  enterpriseValueOverEbitda: number | null
+  evToOperatingCashFlow: number | null
+  evToFreeCashFlow: number | null
+  pocfRatio: number | null
+  pfcfRatio: number | null
+  // Yield & payout
+  earningsYield: number | null
+  freeCashFlowYield: number | null
+  dividendYield: number | null
+  payoutRatio: number | null
+  // Profitability & quality
+  roic: number | null
+  returnOnTangibleAssets: number | null
+  roe: number | null
+  incomeQuality: number | null
+  // Leverage & liquidity
+  debtToEquity: number | null
+  debtToAssets: number | null
+  netDebtToEbitda: number | null
+  currentRatio: number | null
+  interestCoverage: number | null
+  // Efficiency / turnover
+  daysSalesOutstanding: number | null
+  daysPayablesOutstanding: number | null
+  daysOfInventoryOnHand: number | null
+  receivablesTurnover: number | null
+  payablesTurnover: number | null
+  inventoryTurnover: number | null
+  // Absolute value metrics
+  marketCap: number | null
+  enterpriseValue: number | null
+  workingCapital: number | null
+  tangibleAssetValue: number | null
+  netCurrentAssetValue: number | null
+  grahamNumber: number | null
+  grahamNetNet: number | null
+}
+
+// GET /stocks/{ticker}/revenue-product-segmentation?period={period}&limit={limit}
+export interface RevenueProductSegmentation {
+  date: string
+  period: string
+  fiscalYear: number
+  reportedCurrency: string | null
+  segments: Record<string, number>
+}
+
+// GET /stocks/{ticker}/revenue-geographic-segmentation?period={period}&limit={limit}
+export interface RevenueGeographicSegmentation {
+  date: string
+  period: string
+  fiscalYear: number
+  reportedCurrency: string | null
+  segments: Record<string, number>
+}
+
+// GET /stocks/{ticker}/insider-trading?limit={limit}&page={page}
+export interface InsiderTrade {
+  filingDate: string
+  transactionDate: string
+  reportingCik: string
+  companyCik: string | null
+  transactionType: string
+  securitiesOwned: number
+  reportingName: string
+  typeOfOwner: string
+  acquisitionOrDisposition: string
+  directOrIndirect: string
+  formType: string
+  securitiesTransacted: number
+  price: number
+  securityName: string | null
+  url: string
+}
+
+// GET /stocks/{ticker}/news?limit={limit}&page={page}
+export interface StockNews {
+  title: string
+  url: string
+  publishedDate: string
+  publisher: string
+  site: string
+  text: string | null
+  image: string | null
+}
+
+// GET /stocks/{ticker}/press-releases?limit={limit}&page={page}
+export interface PressRelease {
+  title: string
+  url: string
+  publishedDate: string
+  publisher: string
+  site: string
+  text: string | null
+  image: string | null
+}
+
+// POST /auth/discord → response body
+export interface AuthResult {
+  id: string
+  discordId: string
+  username: string
+  globalName: string | null
+  avatarUrl: string | null
+  tier: string
+}
+
+// GET /auth/me
+export interface CurrentUser {
+  id: string
+  discordId: string
+  username: string
+  globalName: string | null
+  avatarUrl: string | null
+  tier: string
 }
