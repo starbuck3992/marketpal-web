@@ -46,10 +46,10 @@ substitutions:
   _REGION: us-central1
   _REGISTRY: us-central1-docker.pkg.dev/marketpal-dev
   _WEB_SERVICE: marketpal-web
-  _REGISTRY_PACKAGE: web,
-  _API_BASE: https://api.markeptpal.io
+  _REGISTRY_PACKAGE: web
+  _API_BASE: https://api.marketpal.io
   _DISCORD_CLIENT_ID: '1482363050223862102'
-  _DISCORD_REDIRECT_URI: https:/marketpal.io/auth/callback
+  _DISCORD_REDIRECT_URI: https://marketpal.io/auth/callback
 
 options:
   logging: CLOUD_LOGGING_ONLY
