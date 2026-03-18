@@ -48,7 +48,7 @@ substitutions:
   _WEB_SERVICE: marketpal-web
   _REGISTRY_PACKAGE: web,
   _API_BASE: https://api.markeptpal.io
-  _DISCORD_CLIENT_ID: 1482363050223862102
+  _DISCORD_CLIENT_ID: '1482363050223862102'
   _DISCORD_REDIRECT_URI: https:/marketpal.io/auth/callback
 
 options:
