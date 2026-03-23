@@ -126,7 +126,6 @@ export default defineNuxtConfig({
     compressPublicAssets: true,
     minify: true,
     routeRules: {
-      '/': { prerender: true },
       '/stocks/**': { ssr: true },
     },
   },
