@@ -37,10 +37,23 @@
       "tableView": "Tabulka",
       "insiders": "Insider Trading",
       "keyMetrics": "Key Metrics",
-      "segmentation": "Segmentation"
+      "segmentation": "Segmentation",
+      "estimates": "Estimates"
     },
     "period": {
-      "quarterly": "Kvartálně"
+      "quarterly": "Kvartálně",
+      "annual": "Ročně"
+    },
+    "categories": {
+      "all": "Vše",
+      "revenueProfit": "Revenue & Profit",
+      "earnings": "Earnings",
+      "expenses": "Expenses",
+      "assetsEquity": "Assets & Equity",
+      "debt": "Debt",
+      "cashFlows": "Cash Flows",
+      "capital": "Capital",
+      "returns": "Returns"
     },
     "charts": {
       "revenueVsNet": "Revenue vs Net Income",
@@ -65,7 +78,8 @@
       "shares": "Akcie",
       "price": "Cena",
       "value": "Hodnota",
-      "filing": "Filing"
+      "filing": "Filing",
+      "chartTitle": "Insider Trading"
     },
     "metrics": {
       "valuation": "Valuace",
@@ -88,17 +102,21 @@
       "bookValuePerShare": "Book Value/Share",
       "fcfPerShare": "FCF/Share",
       "cashPerShare": "Cash/Share",
-      "marketCap": "Market Cap"
+      "marketCap": "Market Cap",
+      "all": "Vše"
     },
     "segmentation": {
       "product": "Produkty",
-      "geographic": "Geografie",
-      "bars": "Graf",
-      "trend": "Trend",
-      "table": "Tabulka",
+      "geographic": "Regiony",
       "segment": "Segment",
-      "absolute": "Absolutně",
-      "pctMix": "% Mix"
+      "chartTitle": "Tržby dle segmentu — {type} ({period})"
+    },
+    "estimates": {
+      "title": "Analyst Estimates",
+      "avg": "Průměr",
+      "high": "Maximum",
+      "low": "Minimum",
+      "estimate": "Odhad"
     },
     "sidebar": {
       "latestNews": "Nejnovější zprávy",
@@ -122,6 +140,11 @@
   "home": {
     "subtitle": "Analýza akcií na jednom místě",
     "popularStocks": "Populární akcie"
+  },
+  "maintenance": {
+    "title": "Probíhá údržba",
+    "description": "Pracujeme na vylepšeních. Brzy budeme zpět.",
+    "note": "Děkujeme za trpělivost"
   },
   "landing": {
     "headline": "Připravujeme něco úžasného.",

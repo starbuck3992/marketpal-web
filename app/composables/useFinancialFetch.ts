@@ -16,20 +16,16 @@ export function useFinancialFetch<T extends HasPeriodAndYear>(
   symbol: Ref<string>,
   period: Ref<FinancialPeriod>,
   stockCurrency: Ref<string> = ref('USD'),
+  options: { server?: boolean } = {},
 ) {
-  const config = useRuntimeConfig()
   const { formatCompact } = useFormatters()
   const fetchLimit = computed(() => (period.value === 'quarter' ? 20 : 10))
-  const key = computed(() => `${endpoint}-${symbol.value}-${period.value}`)
 
-  const { data, error, status, refresh } = useLazyFetch<T[]>(
-    () => `/stocks/${symbol.value}/${endpoint}?period=${period.value}&limit=${fetchLimit.value}`,
+  const { data, error, status, refresh } = useLazyAPI<T[]>(
+    () =>
+      `/stocks/${symbol.value}/${endpoint}?period=${period.value}&limit=${fetchLimit.value}`,
     {
-      baseURL: config.public.apiBase,
-      server: false,
-      key: key.value,
-      getCachedData: (cacheKey, nuxtApp) =>
-        nuxtApp.payload.data[cacheKey] ?? nuxtApp.static.data[cacheKey],
+      server: options.server ?? false,
     },
   )
 
@@ -43,8 +39,8 @@ export function useFinancialFetch<T extends HasPeriodAndYear>(
 
   const currency = computed(
     () =>
-      ((sorted.value[0] as Record<string, unknown>)?.reportedCurrency as string)
-      ?? stockCurrency.value,
+      ((sorted.value[0] as Record<string, unknown>)
+        ?.reportedCurrency as string) ?? stockCurrency.value,
   )
 
   const yearColumns = computed(() => {
@@ -55,7 +51,9 @@ export function useFinancialFetch<T extends HasPeriodAndYear>(
     ]
   })
 
-  function buildTableRows(metrics: MetricDef<T>[]): ComputedRef<FinancialTableRow[]> {
+  function buildTableRows(
+    metrics: MetricDef<T>[],
+  ): ComputedRef<FinancialTableRow[]> {
     return computed(() => {
       const labels = sorted.value.map(statement => xLabel(statement))
 
@@ -63,7 +61,8 @@ export function useFinancialFetch<T extends HasPeriodAndYear>(
         const row: FinancialTableRow = { metric: metric.label }
         const chartData: { year: string, value: number }[] = []
         const formatter
-          = metric.format ?? ((value: number, cur: string) => formatCompact(value, cur))
+          = metric.format
+            ?? ((value: number, cur: string) => formatCompact(value, cur))
 
         for (let i = 0; i < sorted.value.length; i++) {
           const value = metric.value(sorted.value[i]!)
@@ -77,5 +76,15 @@ export function useFinancialFetch<T extends HasPeriodAndYear>(
     })
   }
 
-  return { data, error, status, refresh, sorted, xLabel, currency, yearColumns, buildTableRows }
+  return {
+    data,
+    error,
+    status,
+    refresh,
+    sorted,
+    xLabel,
+    currency,
+    yearColumns,
+    buildTableRows,
+  }
 }

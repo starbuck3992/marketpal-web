@@ -1,4 +1,7 @@
 export function useChartTheme() {
+  const colorMode = useColorMode()
+  const isDark = computed(() => colorMode.value === 'dark')
+
   const colors = {
     primary: '#93B5E1',
     secondary: '#7ECBA1',
@@ -8,19 +11,14 @@ export function useChartTheme() {
     primaryLight: '#B4CDEA',
   } as const
 
-  const areaGradient = [
-    { offset: '0%', stopOpacity: 0.4 },
-    { offset: '100%', stopOpacity: 0.05 },
-  ]
-
-  const barDefaults = {
-    radius: 4,
-    barPadding: 0.15,
-  } as const
+  const axisLabel = computed(() => (isDark.value ? '#aaa' : '#999'))
+  const splitLine = computed(() => (isDark.value ? 'rgba(128,128,128,0.25)' : 'rgba(128,128,128,0.15)'))
+  const tooltipMuted = computed(() => (isDark.value ? '#bbb' : '#999'))
 
   return {
     colors,
-    areaGradient,
-    barDefaults,
+    axisLabel,
+    splitLine,
+    tooltipMuted,
   }
 }

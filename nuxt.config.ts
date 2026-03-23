@@ -1,19 +1,5 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
-  modules: [
-    '@nuxt/ui',
-    '@nuxt/image',
-    '@nuxt/eslint',
-    '@pinia/nuxt',
-    '@nuxtjs/i18n',
-    'nuxt-charts',
-    'nuxt-clarity-analytics',
-  ],
-
-  ssr: true,
-
-  devtools: { enabled: true },
-
   app: {
     baseURL: '/',
     head: {
@@ -71,31 +57,28 @@ export default defineNuxtConfig({
     },
   },
 
-  css: ['~/assets/css/main.css'],
-
   colorMode: {
     preference: 'system',
     storageKey: 'marketpal-color-mode',
   },
 
-  runtimeConfig: {
-    public: {
-      apiBase: '',
-      discordClientId: '',
-      discordRedirectUri: '',
-    },
-  },
-
-  routeRules: {
-    '/': { prerender: true },
-    '/stocks/**': { ssr: true },
-  },
-
   compatibilityDate: '2025-07-15',
 
-  nitro: {
-    compressPublicAssets: true,
-    minify: true,
+  css: ['~/assets/css/main.css'],
+
+  devtools: { enabled: true },
+
+  echarts: {
+    renderer: 'svg',
+    charts: ['LineChart', 'ScatterChart', 'BarChart'],
+    components: [
+      'GridComponent',
+      'TooltipComponent',
+      'LegendComponent',
+      'DatasetComponent',
+      'MarkLineComponent',
+      'MarkPointComponent',
+    ],
   },
 
   eslint: {
@@ -110,6 +93,12 @@ export default defineNuxtConfig({
     },
   },
 
+  fonts: {
+    families: [
+      { name: 'Inter', provider: 'bunny', weights: [400, 500, 600, 700], subsets: ['latin', 'latin-ext'] },
+    ],
+  },
+
   i18n: {
     defaultLocale: 'cs',
     langDir: '../i18n/locales',
@@ -122,7 +111,50 @@ export default defineNuxtConfig({
     format: ['webp'],
   },
 
+  modules: [
+    '@nuxt/ui',
+    '@nuxt/image',
+    '@nuxt/eslint',
+    '@pinia/nuxt',
+    '@nuxtjs/i18n',
+    'nuxt-clarity-analytics',
+    'nuxt-echarts',
+  ],
+
+  // @ts-expect-error nitro type not resolved in defineNuxtConfig
+  nitro: {
+    compressPublicAssets: true,
+    minify: true,
+    routeRules: {
+      '/': { prerender: true },
+      '/stocks/**': { ssr: true },
+    },
+  },
+
   pinia: {
     storesDirs: ['./stores/**'],
+  },
+
+  runtimeConfig: {
+    public: {
+      apiBase: '',
+      discordClientId: '',
+      discordRedirectUri: '',
+      maintenanceMode: '',
+    },
+  },
+
+  ssr: true,
+
+  vite: {
+    optimizeDeps: {
+      include: [
+        'echarts/core',
+        'echarts/charts',
+        'echarts/components',
+        'echarts/renderers',
+        'vue-echarts',
+      ],
+    },
   },
 })

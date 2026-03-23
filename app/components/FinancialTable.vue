@@ -46,21 +46,13 @@
                   </button>
                 </div>
               </div>
-              <BarChart
-                :data="slicedChartData(row.original._chartData!, row.original.metric)"
-                :height="180"
-                :categories="inlineCategories(row.original.metric)"
-                :y-axis="['value']"
-                :x-formatter="
-                  (i: number) =>
-                    slicedChartData(row.original._chartData!, row.original.metric)[i]?.year ?? ''
-                "
-                :x-num-ticks="slicedChartData(row.original._chartData!, row.original.metric).length"
-                :hide-legend="true"
-                :hide-y-axis="false"
-                :y-formatter="(v: number) => formatCompact(v)"
-                :duration="300"
-              />
+              <ClientOnly>
+                <VChart
+                  :option="popoverChartOption(row.original._chartData!, row.original.metric)"
+                  autoresize
+                  style="height: 180px"
+                />
+              </ClientOnly>
             </div>
           </template>
         </UPopover>
@@ -78,7 +70,7 @@ const props = defineProps<{
   columns: FinancialTableColumn[]
 }>()
 
-const { colors } = useChartTheme()
+const { colors, axisLabel: axisColor, splitLine: splitColor } = useChartTheme()
 const { formatCompact } = useFormatters()
 
 const tableColumns = computed<TableColumn<FinancialTableRow>[]>(() =>
@@ -97,10 +89,6 @@ const tableColumns = computed<TableColumn<FinancialTableRow>[]>(() =>
   })),
 )
 
-const inlineCategories = (name: string) => ({
-  value: { name, color: colors.primary },
-})
-
 const { finance } = useAppConfig()
 const popoverRanges = finance.chartRanges.slice(0, 2)
 const popoverRangeMap = ref<Record<string, string>>({})
@@ -115,5 +103,43 @@ function setPopoverRange(metric: string, range: string) {
 
 function slicedChartData(data: { year: string, value: number }[], metric: string) {
   return data.slice(-parseInt(getPopoverRange(metric)))
+}
+
+function popoverChartOption(chartData: { year: string, value: number }[], metric: string): ECOption {
+  const sliced = slicedChartData(chartData, metric)
+  return {
+    grid: { left: 50, right: 8, top: 8, bottom: 24 },
+    tooltip: {
+      trigger: 'axis',
+      formatter: (params: unknown) => {
+        const items = Array.isArray(params) ? params as Record<string, unknown>[] : [params as Record<string, unknown>]
+        const year = (items[0]?.axisValue as string) ?? ''
+        const val = (items[0]?.value as number) ?? 0
+        return `<div style="font-size:12px"><b>${year}</b><br/>${formatCompact(val)}</div>`
+      },
+    },
+    xAxis: {
+      type: 'category',
+      data: sliced.map(d => d.year),
+      axisLabel: { fontSize: 10, color: axisColor.value },
+      axisLine: { show: false },
+      axisTick: { show: false },
+    },
+    yAxis: {
+      type: 'value',
+      axisLabel: { formatter: (v: number) => formatCompact(v), fontSize: 10, color: axisColor.value },
+      splitLine: { lineStyle: { color: splitColor.value } },
+    },
+    series: [
+      {
+        name: metric,
+        type: 'bar',
+        data: sliced.map(d => d.value),
+        itemStyle: { color: colors.primary, borderRadius: [3, 3, 0, 0] },
+      },
+    ],
+    animation: true,
+    animationDuration: 300,
+  }
 }
 </script>

@@ -53,5 +53,43 @@ export function useFormatters() {
     return DateTime.fromISO(dateStr).setLocale(loc.value).toLocaleString(opts)
   }
 
-  return { formatPrice, formatChange, formatPct, formatCompact, formatInteger, formatDate }
+  function formatRatio(value: number | null, decimals = 2) {
+    if (value == null) return '--'
+    return new Intl.NumberFormat(loc.value, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }).format(Number(value))
+  }
+
+  function formatPercent(value: number | null, decimals = 1) {
+    if (value == null) return '--'
+    return new Intl.NumberFormat(loc.value, {
+      minimumFractionDigits: decimals,
+      maximumFractionDigits: decimals,
+    }).format(Number(value)) + '%'
+  }
+
+  function formatDays(value: number | null) {
+    if (value == null) return '--'
+    return new Intl.NumberFormat(loc.value, { maximumFractionDigits: 0 }).format(Number(value)) + 'd'
+  }
+
+  function czPlural(n: number, one: string, few: string, many: string) {
+    if (n === 1) return one
+    if (n >= 2 && n <= 4) return few
+    return many
+  }
+
+  return {
+    formatPrice,
+    formatChange,
+    formatPct,
+    formatCompact,
+    formatInteger,
+    formatDate,
+    formatRatio,
+    formatPercent,
+    formatDays,
+    czPlural,
+  }
 }

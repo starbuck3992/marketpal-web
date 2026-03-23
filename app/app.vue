@@ -1,5 +1,6 @@
 <template>
   <UApp :locale="cs">
+    <NuxtLoadingIndicator color="var(--color-primary-500)" />
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>

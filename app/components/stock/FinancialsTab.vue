@@ -1,69 +1,31 @@
 <template>
   <TabSkeleton v-if="status === 'idle' || status === 'pending'" />
-  <ErrorState
-    v-else-if="error"
-    :retry="refresh"
-  />
-  <div
-    v-else-if="data?.length"
-    class="space-y-4 pt-4"
-  >
-    <div class="flex items-center justify-end">
-      <ViewToggle v-model="viewMode" />
+  <ErrorState v-else-if="error" :retry="refresh" />
+  <div v-else-if="data?.length" class="space-y-4 pt-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <ScrollPills v-if="viewMode === 'chart'">
+        <ViewToggle v-model="activeCategory" :items="categoryItems" />
+        <ViewToggle v-model="range" :items="rangeItems" />
+      </ScrollPills>
+      <div v-else />
+      <ViewToggle v-model="viewMode" class="self-end sm:self-auto shrink-0" />
     </div>
 
     <template v-if="viewMode === 'chart'">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <ChartCard
-          v-model="rangeRevenue"
-          :title="$t('stockDetail.charts.revenueVsNet')"
-          :ranges="finance.chartRanges"
-        >
-          <BarChart
-            :data="revenueSliced"
-            :height="240"
-            :categories="revenueCategories"
-            :y-axis="['revenue', 'netIncome']"
-            :x-formatter="revenueXFmt"
-            :hide-legend="false"
-            :hide-y-axis="false"
-            :y-formatter="(v: number) => formatCompact(v)"
-            :radius="barDefaults.radius"
-            :bar-padding="barDefaults.barPadding"
-            :duration="600"
-          />
-        </ChartCard>
-        <ChartCard
-          v-model="rangeEps"
-          :title="$t('stockDetail.charts.eps')"
-          :ranges="finance.chartRanges"
-        >
-          <BarChart
-            :data="epsSliced"
-            :height="240"
-            :categories="epsCategories"
-            :y-axis="['epsDiluted']"
-            :x-formatter="epsXFmt"
-            :hide-legend="false"
-            :hide-y-axis="false"
-            :radius="barDefaults.radius"
-            :bar-padding="0.2"
-            :duration="600"
-          />
-        </ChartCard>
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div v-for="m in filteredMetrics" :key="m.key" class="bg-elevated rounded-xl p-4">
+          <h3 class="text-sm font-medium text-muted mb-2">
+            {{ m.label }}
+          </h3>
+          <DeferredChart :option="buildOption(m)" height="180px" />
+        </div>
       </div>
     </template>
     <template v-else>
-      <FinancialTable
-        :data="financialsTableData"
-        :columns="yearColumns"
-      />
+      <FinancialTable :data="financialsTableData" :columns="yearColumns" />
     </template>
   </div>
-  <EmptyState
-    v-else
-    icon="i-lucide-bar-chart-3"
-  />
+  <EmptyState v-else icon="i-lucide-bar-chart-3" />
 </template>
 
 <script setup lang="ts">
@@ -78,29 +40,100 @@ const {
   error,
   status,
   refresh,
-  revenueChartData,
-  epsChartData,
+  chartData,
   financialsTableData,
   yearColumns,
 } = useIncomeData(symbolRef, periodRef)
-const { colors, barDefaults } = useChartTheme()
+const { colors, axisLabel: axisColor, splitLine: splitColor } = useChartTheme()
 const { finance } = useAppConfig()
-const { formatCompact } = useFormatters()
-
-const revenueCategories = {
-  revenue: { name: 'Revenue', color: colors.primary },
-  netIncome: { name: 'Net Income', color: colors.secondary },
-}
-const epsCategories = {
-  epsDiluted: { name: 'EPS (Diluted)', color: colors.primary },
-}
+const { formatCompact, formatRatio } = useFormatters()
+const { t } = useI18n()
 
 const viewMode = ref<'chart' | 'table'>('chart')
-const rangeRevenue = ref(finance.defaultChartRange)
-const rangeEps = ref(finance.defaultChartRange)
+const range = ref<string>(finance.defaultChartRange)
+const activeCategory = ref('revenueProfit')
 
-const revenueSliced = computed(() => revenueChartData.value.slice(-parseInt(rangeRevenue.value)))
-const epsSliced = computed(() => epsChartData.value.slice(-parseInt(rangeEps.value)))
-const revenueXFmt = computed(() => (i: number) => revenueSliced.value[i]?.year ?? '')
-const epsXFmt = computed(() => (i: number) => epsSliced.value[i]?.year ?? '')
+const sliced = computed(() => chartData.value.slice(-parseInt(range.value)))
+
+const categoryItems = [
+  { label: t('stockDetail.categories.revenueProfit'), value: 'revenueProfit' },
+  { label: t('stockDetail.categories.earnings'), value: 'earnings' },
+  { label: t('stockDetail.categories.expenses'), value: 'expenses' },
+  { label: t('stockDetail.categories.all'), value: 'all' },
+]
+
+const rangeItems = finance.chartRanges.map((r: string) => ({ label: r, value: r }))
+
+type CategoryKey = 'all' | 'revenueProfit' | 'earnings' | 'expenses'
+type MetricKey = keyof Omit<(typeof chartData)['value'][number], 'year'>
+
+interface MetricConfig {
+  key: MetricKey
+  label: string
+  color: string
+  category: CategoryKey
+  format?: (v: number) => string
+}
+
+const metrics: MetricConfig[] = [
+  { key: 'revenue', label: 'Revenue', color: colors.primary, category: 'revenueProfit' },
+  { key: 'grossProfit', label: 'Gross Profit', color: colors.secondary, category: 'revenueProfit' },
+  { key: 'operatingIncome', label: 'Operating Income', color: colors.tertiary, category: 'revenueProfit' },
+  { key: 'netIncome', label: 'Net Income', color: colors.neutral, category: 'revenueProfit' },
+  { key: 'epsDiluted', label: 'EPS (Diluted)', color: colors.primary, category: 'earnings', format: (v: number) => formatRatio(v) },
+  { key: 'ebitda', label: 'EBITDA', color: colors.secondary, category: 'earnings' },
+  { key: 'sharesOutstanding', label: 'Shares Outstanding', color: colors.tertiary, category: 'earnings' },
+  { key: 'costOfRevenue', label: 'Cost of Revenue', color: colors.negative, category: 'expenses' },
+  { key: 'operatingExpenses', label: 'Operating Expenses', color: colors.neutral, category: 'expenses' },
+  { key: 'rdExpense', label: 'R&D Expense', color: colors.primaryLight, category: 'expenses' },
+]
+
+const filteredMetrics = computed(() =>
+  activeCategory.value === 'all'
+    ? metrics
+    : metrics.filter(m => m.category === activeCategory.value),
+)
+
+function buildOption(m: MetricConfig): ECOption {
+  const items = sliced.value
+  const isSmallNumber = m.key === 'epsDiluted'
+  return {
+    grid: { left: isSmallNumber ? 40 : 50, right: 8, top: 8, bottom: 24 },
+    tooltip: {
+      trigger: 'axis',
+      formatter: (params: unknown) => {
+        const p = (Array.isArray(params) ? params[0] : params) as Record<string, unknown>
+        if (!p) return ''
+        const val = m.format ? m.format(p.value as number) : formatCompact(p.value as number)
+        return `<div style="font-size:12px"><b>${p.axisValue}</b><br/>${m.label}: <b>${val}</b></div>`
+      },
+    },
+    xAxis: {
+      type: 'category',
+      data: items.map(d => d.year),
+      axisLabel: { fontSize: 10, color: axisColor.value },
+      axisLine: { show: false },
+      axisTick: { show: false },
+    },
+    yAxis: {
+      type: 'value',
+      axisLabel: {
+        formatter: (v: number) => isSmallNumber ? formatRatio(v, 1) : formatCompact(v),
+        fontSize: 10,
+        color: axisColor.value,
+      },
+      splitLine: { lineStyle: { color: splitColor.value } },
+    },
+    series: [
+      {
+        type: 'bar',
+        data: items.map(d => d[m.key]),
+        itemStyle: { color: m.color, borderRadius: [3, 3, 0, 0] },
+        barWidth: '60%',
+      },
+    ],
+    animation: true,
+    animationDuration: 400,
+  }
+}
 </script>

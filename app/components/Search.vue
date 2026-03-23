@@ -6,7 +6,11 @@
     :placeholder="$t('search.placeholder')"
     :loading="status === 'pending'"
     size="lg"
-    :ui="{ item: 'py-3 px-4 gap-3', itemLabelBase: 'text-base', itemLabelSuffix: 'text-sm' }"
+    :ui="{
+      item: 'py-3 px-4 gap-3',
+      itemLabelBase: 'text-base',
+      itemLabelSuffix: 'text-sm',
+    }"
   >
     <template #item-leading="{ item }">
       <StockLogo
@@ -21,9 +25,7 @@
 import { refDebounced } from '@vueuse/core'
 
 const { t } = useI18n()
-const {
-  public: { apiBase },
-} = useRuntimeConfig()
+const { $api } = useNuxtApp()
 
 const searchTerm = ref('')
 const searchTermDebounced = refDebounced(searchTerm, 300)
@@ -33,12 +35,19 @@ const {
   status,
   refresh,
 } = useLazyFetch('/stocks/search', {
-  baseURL: apiBase,
+  $fetch: $api as typeof $fetch,
   key: 'command-palette-stocks-search',
   params: { query: searchTermDebounced, limit: 10 },
   immediate: false,
   watch: false,
-  transform: (data: { id: string, name: string, ticker: string, logoUrl: string | null }[]) => {
+  transform: (
+    data: {
+      id: string
+      name: string
+      ticker: string
+      logoUrl: string | null
+    }[],
+  ) => {
     return (
       data?.map(stock => ({
         id: stock.id,

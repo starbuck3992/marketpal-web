@@ -8,49 +8,39 @@
     v-else-if="data?.length"
     class="space-y-4 pt-4"
   >
-    <div class="flex items-center justify-end">
-      <ViewToggle v-model="viewMode" />
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <ScrollPills v-if="viewMode === 'chart'">
+        <ViewToggle
+          v-model="activeCategory"
+          :items="categoryItems"
+        />
+        <ViewToggle
+          v-model="range"
+          :items="rangeItems"
+        />
+      </ScrollPills>
+      <div v-else />
+      <ViewToggle
+        v-model="viewMode"
+        class="self-end sm:self-auto shrink-0"
+      />
     </div>
 
     <template v-if="viewMode === 'chart'">
-      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-        <ChartCard
-          v-model="rangeBalance"
-          :title="$t('stockDetail.charts.assetsVsLiabilities')"
-          :ranges="finance.chartRanges"
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div
+          v-for="m in filteredMetrics"
+          :key="m.key"
+          class="bg-elevated rounded-xl p-4"
         >
-          <BarChart
-            :data="balanceSliced"
-            :height="240"
-            :categories="balanceCategories"
-            :y-axis="['totalAssets', 'totalLiabilities']"
-            :x-formatter="balanceXFmt"
-            :hide-legend="false"
-            :hide-y-axis="false"
-            :y-formatter="(v: number) => formatCompact(v)"
-            :radius="barDefaults.radius"
-            :bar-padding="barDefaults.barPadding"
-            :duration="600"
+          <h3 class="text-sm font-medium text-muted mb-2">
+            {{ m.label }}
+          </h3>
+          <DeferredChart
+            :option="buildOption(m)"
+            height="180px"
           />
-        </ChartCard>
-        <ChartCard
-          v-model="rangeDebtEquity"
-          :title="$t('stockDetail.charts.debtToEquity')"
-          :ranges="finance.chartRanges"
-        >
-          <AreaChart
-            :data="debtEquitySliced"
-            :height="240"
-            :categories="debtEquityCategories"
-            :x-formatter="debtEquityXFmt"
-            :hide-legend="false"
-            :hide-y-axis="false"
-            :curve-type="CurveType.MonotoneX"
-            :gradient-stops="areaGradient"
-            :line-width="2"
-            :duration="600"
-          />
-        </ChartCard>
+        </div>
       </div>
     </template>
     <template v-else>
@@ -67,7 +57,6 @@
 </template>
 
 <script setup lang="ts">
-import { CurveType } from 'vue-chrts'
 import type { FinancialPeriod } from '~/types'
 
 const props = defineProps<{ symbol: string, period: FinancialPeriod }>()
@@ -79,31 +68,108 @@ const {
   error,
   status,
   refresh,
-  balanceChartData,
-  debtEquityChartData,
+  chartData,
   tableData,
   yearColumns,
 } = useBalanceData(symbolRef, periodRef)
-const { colors, areaGradient, barDefaults } = useChartTheme()
+const { colors, axisLabel: axisColor, splitLine: splitColor } = useChartTheme()
 const { finance } = useAppConfig()
-const { formatCompact } = useFormatters()
-
-const balanceCategories = {
-  totalAssets: { name: 'Total Assets', color: colors.primary },
-  totalLiabilities: { name: 'Total Liabilities', color: colors.negative },
-}
-const debtEquityCategories = {
-  debtToEquity: { name: 'Debt/Equity', color: colors.neutral },
-}
+const { formatCompact, formatRatio } = useFormatters()
+const { t } = useI18n()
 
 const viewMode = ref<'chart' | 'table'>('chart')
-const rangeBalance = ref(finance.defaultChartRange)
-const rangeDebtEquity = ref(finance.defaultChartRange)
+const range = ref<string>(finance.defaultChartRange)
+const activeCategory = ref('assets')
 
-const balanceSliced = computed(() => balanceChartData.value.slice(-parseInt(rangeBalance.value)))
-const debtEquitySliced = computed(() =>
-  debtEquityChartData.value.slice(-parseInt(rangeDebtEquity.value)),
+const sliced = computed(() => chartData.value.slice(-parseInt(range.value)))
+
+const categoryItems = [
+  { label: t('stockDetail.categories.assetsEquity'), value: 'assets' },
+  { label: t('stockDetail.categories.debt'), value: 'debt' },
+  { label: t('stockDetail.categories.all'), value: 'all' },
+]
+
+const rangeItems = finance.chartRanges.map((r: string) => ({ label: r, value: r }))
+
+type CategoryKey = 'all' | 'assets' | 'debt'
+type MetricKey = keyof Omit<(typeof chartData)['value'][number], 'year'>
+
+interface MetricConfig {
+  key: MetricKey
+  label: string
+  color: string
+  category: CategoryKey
+  chartType?: 'bar' | 'line'
+  format?: (v: number) => string
+}
+
+const metrics: MetricConfig[] = [
+  { key: 'totalAssets', label: 'Total Assets', color: colors.primary, category: 'assets' },
+  { key: 'shareholderEquity', label: 'Shareholder Equity', color: colors.secondary, category: 'assets' },
+  { key: 'cashAndEquivalents', label: 'Cash & Equivalents', color: colors.tertiary, category: 'assets' },
+  { key: 'totalLiabilities', label: 'Total Liabilities', color: colors.negative, category: 'debt' },
+  { key: 'totalDebt', label: 'Total Debt', color: colors.neutral, category: 'debt' },
+  { key: 'netDebt', label: 'Net Debt', color: colors.primaryLight, category: 'debt' },
+  { key: 'debtToEquity', label: 'Debt/Equity', color: colors.neutral, category: 'debt', chartType: 'line', format: (v: number) => formatRatio(v) },
+]
+
+const filteredMetrics = computed(() =>
+  activeCategory.value === 'all'
+    ? metrics
+    : metrics.filter(m => m.category === activeCategory.value),
 )
-const balanceXFmt = computed(() => (i: number) => balanceSliced.value[i]?.year ?? '')
-const debtEquityXFmt = computed(() => (i: number) => debtEquitySliced.value[i]?.year ?? '')
+
+function buildOption(m: MetricConfig): ECOption {
+  const items = sliced.value
+  const isRatio = m.key === 'debtToEquity'
+  const isLine = m.chartType === 'line'
+  return {
+    grid: { left: isRatio ? 40 : 50, right: 8, top: 8, bottom: 24 },
+    tooltip: {
+      trigger: 'axis',
+      formatter: (params: unknown) => {
+        const p = (Array.isArray(params) ? params[0] : params) as Record<string, unknown>
+        const val = m.format ? m.format(p.value as number) : formatCompact(p.value as number)
+        return `<div style="font-size:12px"><b>${p.axisValue}</b><br/>${m.label}: <b>${val}</b></div>`
+      },
+    },
+    xAxis: {
+      type: 'category',
+      data: items.map(d => d.year),
+      axisLabel: { fontSize: 10, color: axisColor.value },
+      axisLine: { show: false },
+      axisTick: { show: false },
+    },
+    yAxis: {
+      type: 'value',
+      axisLabel: {
+        formatter: (v: number) => isRatio ? formatRatio(v, 1) : formatCompact(v),
+        fontSize: 10,
+        color: axisColor.value,
+      },
+      splitLine: { lineStyle: { color: splitColor.value } },
+    },
+    series: [
+      isLine
+        ? {
+            type: 'line' as const,
+            data: items.map(d => d[m.key]),
+            smooth: true,
+            symbol: 'circle',
+            symbolSize: 4,
+            lineStyle: { color: m.color, width: 2 },
+            itemStyle: { color: m.color },
+            areaStyle: { color: m.color, opacity: 0.1 },
+          }
+        : {
+            type: 'bar' as const,
+            data: items.map(d => d[m.key]),
+            itemStyle: { color: m.color, borderRadius: [3, 3, 0, 0] },
+            barWidth: '60%',
+          },
+    ],
+    animation: true,
+    animationDuration: 400,
+  }
+}
 </script>

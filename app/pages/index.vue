@@ -95,7 +95,7 @@
       <!-- Discord CTA -->
       <UButton
         size="xl"
-        class="landing-discord-btn mb-10 px-8 py-3 text-base font-semibold sm:mb-14 sm:px-10 sm:py-4 sm:text-lg lg:mb-16"
+        class="landing-discord-btn mb-10 px-8 py-3 text-base font-semibold sm:mb-14 sm:px-10 sm:py-4 sm:text-lg lg:mb-16 cursor-pointer"
         icon="i-simple-icons-discord"
         @click="loginDiscord()"
       >

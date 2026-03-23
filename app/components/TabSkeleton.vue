@@ -1,7 +1,10 @@
 <template>
   <div class="space-y-4 pt-4">
     <div class="flex items-center justify-end">
-      <USkeleton class="h-7 w-20 rounded-md" />
+      <div class="flex items-center gap-1 bg-elevated rounded-md p-0.5">
+        <USkeleton class="h-6 w-14 rounded" />
+        <USkeleton class="h-6 w-16 rounded" />
+      </div>
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4">

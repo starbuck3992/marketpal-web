@@ -1,16 +1,18 @@
 <template>
   <div>
-    <div class="flex items-center gap-2 mb-3">
+    <div
+      class="flex items-center gap-2 mb-3"
+      :class="{ 'lg:hidden': hideTitleOnLg }"
+    >
       <UIcon
         name="i-lucide-newspaper"
         class="size-4 text-muted"
       />
       <h3 class="text-sm font-medium text-muted">
-        {{ $t('stockDetail.sidebar.latestNews') }}
+        {{ $t("stockDetail.sidebar.latestNews") }}
       </h3>
     </div>
 
-    <!-- Skeleton -->
     <div
       v-if="status === 'pending'"
       class="space-y-0 divide-y divide-muted"
@@ -29,29 +31,26 @@
       </div>
     </div>
 
-    <!-- Error -->
     <div
       v-else-if="error"
       class="text-sm text-muted py-4"
     >
       <p class="text-error-500">
-        {{ $t('error.description') }}
+        {{ $t("error.description") }}
       </p>
       <button
         class="text-xs text-primary-500 hover:text-primary-600 mt-1 cursor-pointer"
         @click="refresh()"
       >
-        {{ $t('error.retry') }}
+        {{ $t("error.retry") }}
       </button>
     </div>
 
-    <!-- Empty -->
     <EmptyState
       v-else-if="!data?.length"
       icon="i-lucide-newspaper"
     />
 
-    <!-- News list -->
     <div
       v-else
       class="space-y-0 divide-y divide-muted"
@@ -68,16 +67,17 @@
 <script setup lang="ts">
 import type { StockNews } from '~/types/api-models'
 
-const props = defineProps<{
-  symbol: string
-}>()
-
-const config = useRuntimeConfig()
-
-const { data, error, status, refresh } = useLazyFetch<StockNews[]>(
-  () => `/stocks/${props.symbol}/news?limit=5`,
+const props = withDefaults(
+  defineProps<{
+    symbol: string
+    hideTitleOnLg?: boolean
+  }>(),
   {
-    baseURL: config.public.apiBase,
+    hideTitleOnLg: false,
   },
+)
+
+const { data, error, status, refresh } = useAPI<StockNews[]>(
+  () => `/stocks/${props.symbol}/news?limit=5`,
 )
 </script>

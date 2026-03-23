@@ -5,7 +5,7 @@ export default defineNuxtRouteMiddleware(async to => {
     await authStore.initAuth()
   }
 
-  const publicRoutes = ['/', '/auth/callback']
+  const publicRoutes = ['/', '/auth/callback', '/maintenance']
   const isPublicRoute = publicRoutes.includes(to.path)
 
   // Redirect logged in user to home

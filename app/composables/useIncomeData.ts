@@ -3,22 +3,25 @@ import type { FinancialPeriod } from '~/types'
 
 export function useIncomeData(symbol: Ref<string>, period: Ref<FinancialPeriod>) {
   const { data, error, status, refresh, sorted, xLabel, yearColumns, buildTableRows }
-    = useFinancialFetch<IncomeStatement>('income-statements', symbol, period)
+    = useFinancialFetch<IncomeStatement>('income-statements', symbol, period, ref('USD'), { server: true })
 
-  const revenueChartData = computed(() =>
-    sorted.value.map(statement => ({
-      year: xLabel(statement),
-      revenue: statement.revenue,
-      netIncome: statement.netIncome,
+  const chartData = computed(() =>
+    sorted.value.map(s => ({
+      year: xLabel(s),
+      revenue: s.revenue,
+      costOfRevenue: s.costOfRevenue,
+      grossProfit: s.grossProfit,
+      operatingExpenses: s.operatingExpenses,
+      operatingIncome: s.operatingIncome,
+      netIncome: s.netIncome,
+      epsDiluted: s.epsDiluted,
+      ebitda: s.ebitda,
+      sharesOutstanding: s.weightedAverageShsOutDil,
+      rdExpense: s.researchAndDevelopmentExpenses,
     })),
   )
 
-  const epsChartData = computed(() =>
-    sorted.value.map(statement => ({ year: xLabel(statement), epsDiluted: statement.epsDiluted })),
-  )
-
-  const epsFormat = (value: number) => (value != null ? value.toFixed(2) : '--')
-  const pctFormat = (value: number) => (value ? value.toFixed(1) + '%' : '--')
+  const { formatRatio, formatPercent } = useFormatters()
 
   const financialsTableData = buildTableRows([
     { label: 'Revenue', value: statement => Number(statement.revenue) },
@@ -30,7 +33,7 @@ export function useIncomeData(symbol: Ref<string>, period: Ref<FinancialPeriod>)
     {
       label: 'EPS (Diluted)',
       value: statement => Number(statement.epsDiluted),
-      format: value => epsFormat(value),
+      format: value => formatRatio(value),
     },
     { label: 'EBITDA', value: statement => Number(statement.ebitda) },
     { label: 'Shares Outstanding', value: statement => Number(statement.weightedAverageShsOutDil) },
@@ -51,18 +54,18 @@ export function useIncomeData(symbol: Ref<string>, period: Ref<FinancialPeriod>)
       label: 'Gross Margin',
       value: statement =>
         statement.revenue ? (statement.grossProfit / statement.revenue) * 100 : 0,
-      format: value => pctFormat(value),
+      format: value => formatPercent(value),
     },
     {
       label: 'Operating Margin',
       value: statement =>
         statement.revenue ? (statement.operatingIncome / statement.revenue) * 100 : 0,
-      format: value => pctFormat(value),
+      format: value => formatPercent(value),
     },
     {
       label: 'Net Margin',
       value: statement => (statement.revenue ? (statement.netIncome / statement.revenue) * 100 : 0),
-      format: value => pctFormat(value),
+      format: value => formatPercent(value),
     },
   ])
 
@@ -71,8 +74,7 @@ export function useIncomeData(symbol: Ref<string>, period: Ref<FinancialPeriod>)
     error,
     status,
     refresh,
-    revenueChartData,
-    epsChartData,
+    chartData,
     financialsTableData,
     marginChartData,
     marginsTableData,

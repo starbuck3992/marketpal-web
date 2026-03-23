@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "nuxt build",
-    "dev": "nuxt dev",
+    "dev": "nuxt dev --dotenv .env.local",
     "preview": "nuxt preview",
     "postinstall": "nuxt prepare",
     "lint": "eslint .",
@@ -23,8 +23,8 @@
     "@pinia/nuxt": "^0.11.3",
     "luxon": "^3.7.2",
     "nuxt": "^4.1.3",
-    "nuxt-charts": "^2.1.3",
     "nuxt-clarity-analytics": "^0.0.9",
+    "nuxt-echarts": "^1.0.1",
     "pinia": "^3.0.4",
     "pinia-plugin-persistedstate": "^4.7.1",
     "tailwindcss": "^4.1.18",

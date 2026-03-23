@@ -6,11 +6,15 @@ export function useCashFlowData(symbol: Ref<string>, period: Ref<FinancialPeriod
     = useFinancialFetch<CashFlowStatement>('cash-flow-statements', symbol, period)
 
   const chartData = computed(() =>
-    sorted.value.map(statement => ({
-      year: xLabel(statement),
-      operating: statement.netCashProvidedByOperatingActivities,
-      investing: statement.netCashProvidedByInvestingActivities,
-      financing: statement.netCashProvidedByFinancingActivities,
+    sorted.value.map(s => ({
+      year: xLabel(s),
+      operatingCF: s.operatingCashFlow,
+      investingCF: s.netCashProvidedByInvestingActivities,
+      financingCF: s.netCashProvidedByFinancingActivities,
+      freeCashFlow: s.freeCashFlow,
+      capex: s.capitalExpenditure,
+      dividendsPaid: s.commonDividendsPaid,
+      shareBuybacks: s.commonStockRepurchased,
     })),
   )
 

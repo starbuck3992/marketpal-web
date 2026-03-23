@@ -1,4 +1,7 @@
-import type { RevenueProductSegmentation, RevenueGeographicSegmentation } from '~/types/api-models'
+import type {
+  RevenueProductSegmentation,
+  RevenueGeographicSegmentation,
+} from '~/types/api-models'
 import type { FinancialPeriod } from '~/types'
 
 type SegData = RevenueProductSegmentation | RevenueGeographicSegmentation
@@ -16,19 +19,15 @@ function fetchSegmentation<T extends SegData>(
   symbol: Ref<string>,
   period: Ref<FinancialPeriod>,
 ) {
-  const config = useRuntimeConfig()
-  const apiPeriod = computed(() => (period.value === 'FY' ? 'annual' : 'quarter'))
+  const apiPeriod = computed(() =>
+    period.value === 'FY' ? 'annual' : 'quarter',
+  )
   const fetchLimit = computed(() => (period.value === 'quarter' ? 20 : 10))
-  const key = computed(() => `${endpoint}-${symbol.value}-${apiPeriod.value}`)
 
-  const { data, error, status, refresh } = useLazyFetch<T[]>(
-    () => `/stocks/${symbol.value}/${endpoint}?period=${apiPeriod.value}&limit=${fetchLimit.value}`,
-    {
-      baseURL: config.public.apiBase,
-      server: false,
-      key: key.value,
-      getCachedData: (k, nuxtApp) => nuxtApp.payload.data[k] ?? nuxtApp.static.data[k],
-    },
+  const { data, error, status, refresh } = useLazyAPI<T[]>(
+    () =>
+      `/stocks/${symbol.value}/${endpoint}?period=${apiPeriod.value}&limit=${fetchLimit.value}`,
+    { server: false },
   )
 
   const sorted = computed(() => (data.value ?? []).toReversed())
@@ -75,7 +74,8 @@ export function toPctStacked(data: Record<string, unknown>[], keys: string[]) {
   return data.map(row => {
     const total = keys.reduce((sum, k) => sum + (Number(row[k]) || 0), 0)
     const pctRow: Record<string, unknown> = { year: row.year }
-    for (const k of keys) pctRow[k] = total ? (Number(row[k]) / total) * 100 : 0
+    for (const k of keys)
+      pctRow[k] = total ? (Number(row[k]) / total) * 100 : 0
     return pctRow
   })
 }
@@ -104,14 +104,19 @@ export function useSegmentationData(
   )
 
   const status = computed(() => {
-    if (product.status.value === 'pending' || geo.status.value === 'pending') return 'pending'
-    if (product.status.value === 'idle' || geo.status.value === 'idle') return 'idle'
-    if (product.status.value === 'error' || geo.status.value === 'error') return 'error'
+    if (product.status.value === 'pending' || geo.status.value === 'pending')
+      return 'pending'
+    if (product.status.value === 'idle' || geo.status.value === 'idle')
+      return 'idle'
+    if (product.status.value === 'error' || geo.status.value === 'error')
+      return 'error'
     return 'success'
   })
   const error = computed(() => product.error.value || geo.error.value)
   const refresh = () => Promise.all([product.refresh(), geo.refresh()])
-  const hasData = computed(() => product.sorted.value.length > 0 || geo.sorted.value.length > 0)
+  const hasData = computed(
+    () => product.sorted.value.length > 0 || geo.sorted.value.length > 0,
+  )
 
   const currency = computed(
     () =>
@@ -140,5 +145,13 @@ export function useSegmentationData(
     }
   })
 
-  return { status, error, refresh, hasData, currency, product: productData, geo: geoData }
+  return {
+    status,
+    error,
+    refresh,
+    hasData,
+    currency,
+    product: productData,
+    geo: geoData,
+  }
 }

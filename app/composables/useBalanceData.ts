@@ -5,24 +5,22 @@ export function useBalanceData(symbol: Ref<string>, period: Ref<FinancialPeriod>
   const { data, error, status, refresh, sorted, xLabel, yearColumns, buildTableRows }
     = useFinancialFetch<BalanceSheet>('balance-sheets', symbol, period)
 
-  const balanceChartData = computed(() =>
-    sorted.value.map(statement => ({
-      year: xLabel(statement),
-      totalAssets: statement.totalAssets,
-      totalLiabilities: statement.totalLiabilities,
-    })),
-  )
-
-  const debtEquityChartData = computed(() =>
-    sorted.value.map(statement => ({
-      year: xLabel(statement),
-      debtToEquity: statement.totalStockholdersEquity
-        ? Math.round((statement.totalDebt / statement.totalStockholdersEquity) * 100) / 100
+  const chartData = computed(() =>
+    sorted.value.map(s => ({
+      year: xLabel(s),
+      totalAssets: s.totalAssets,
+      totalLiabilities: s.totalLiabilities,
+      shareholderEquity: s.totalStockholdersEquity,
+      cashAndEquivalents: s.cashAndCashEquivalents,
+      totalDebt: s.totalDebt,
+      netDebt: s.netDebt,
+      debtToEquity: s.totalStockholdersEquity
+        ? Math.round((s.totalDebt / s.totalStockholdersEquity) * 100) / 100
         : 0,
     })),
   )
 
-  const ratioFormat = (value: number) => (value ? value.toFixed(2) : '--')
+  const { formatRatio } = useFormatters()
 
   const tableData = buildTableRows([
     { label: 'Total Assets', value: statement => Number(statement.totalAssets) },
@@ -37,7 +35,7 @@ export function useBalanceData(symbol: Ref<string>, period: Ref<FinancialPeriod>
         statement.totalStockholdersEquity
           ? statement.totalDebt / statement.totalStockholdersEquity
           : 0,
-      format: (value: number) => ratioFormat(value),
+      format: (value: number) => formatRatio(value),
     },
   ])
 
@@ -46,8 +44,7 @@ export function useBalanceData(symbol: Ref<string>, period: Ref<FinancialPeriod>
     error,
     status,
     refresh,
-    balanceChartData,
-    debtEquityChartData,
+    chartData,
     tableData,
     yearColumns,
   }

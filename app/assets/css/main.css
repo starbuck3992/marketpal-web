@@ -105,3 +105,9 @@
     display: none;
   }
 }
+
+.tab-list-fade {
+  mask-image: linear-gradient(to right, black calc(100% - 32px), transparent);
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 32px), transparent);
+}
+

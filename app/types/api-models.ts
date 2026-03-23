@@ -289,6 +289,35 @@ export interface RevenueGeographicSegmentation {
   segments: Record<string, number>
 }
 
+// GET /stocks/{ticker}/historical-price?from={from}&to={to}
+export interface HistoricalPrice {
+  date: string
+  price: number
+  volume: number
+}
+
+// GET /stocks/{ticker}/analyst-estimates?period={period}&limit={limit}
+export interface AnalystEstimate {
+  date: string
+  period: string
+  fiscalYear: number
+  revenueLow: number
+  revenueHigh: number
+  revenueAvg: number
+  ebitdaLow: number
+  ebitdaHigh: number
+  ebitdaAvg: number
+  ebitLow: number
+  ebitHigh: number
+  ebitAvg: number
+  netIncomeLow: number
+  netIncomeHigh: number
+  netIncomeAvg: number
+  epsAvg: number
+  epsHigh: number
+  epsLow: number
+}
+
 // GET /stocks/{ticker}/insider-trading?limit={limit}&page={page}
 export interface InsiderTrade {
   filingDate: string

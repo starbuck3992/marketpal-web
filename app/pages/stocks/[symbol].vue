@@ -18,8 +18,9 @@
     <template v-else-if="stock">
       <StockHeading :stock="stock" />
 
+      <hr class="border-muted mt-6">
+
       <div class="flex flex-col lg:flex-row gap-6 mt-6">
-        <!-- Main content -->
         <div class="min-w-0 flex-1">
           <UTabs
             v-model="activeTab"
@@ -28,7 +29,7 @@
             class="w-full"
             :ui="{
               trigger: 'cursor-pointer shrink-0',
-              list: 'overflow-x-auto scrollbar-hide flex-nowrap',
+              list: 'overflow-x-auto scrollbar-hide flex-nowrap tab-list-fade',
             }"
           >
             <template #financials>
@@ -74,6 +75,13 @@
               />
             </template>
 
+            <template #estimates>
+              <StockEstimatesTab
+                :symbol="symbol"
+                :period="period"
+              />
+            </template>
+
             <template #insiders>
               <StockInsidersTab
                 :symbol="symbol"
@@ -83,10 +91,27 @@
           </UTabs>
         </div>
 
-        <!-- Sidebar: news + press releases -->
-        <aside class="lg:w-80 xl:w-88 shrink-0 lg:border-l lg:border-muted lg:pl-6">
+        <aside
+          class="lg:w-80 xl:w-88 shrink-0 lg:border-l lg:border-muted lg:pl-6"
+        >
           <div class="lg:sticky lg:top-4">
-            <StockLatestNews :symbol="symbol" />
+            <div
+              class="hidden lg:flex items-center h-9 border-b border-muted mb-3"
+            >
+              <h3
+                class="text-sm font-medium text-muted flex items-center gap-2"
+              >
+                <UIcon
+                  name="i-lucide-newspaper"
+                  class="size-4"
+                />
+                {{ $t("stockDetail.sidebar.latestNews") }}
+              </h3>
+            </div>
+            <StockLatestNews
+              :symbol="symbol"
+              :hide-title-on-lg="true"
+            />
             <StockPressReleases :symbol="symbol" />
           </div>
         </aside>
@@ -101,9 +126,6 @@ import type { StockDetail } from '~/types/api-models'
 
 const route = useRoute()
 const symbol = computed(() => (route.params.symbol as string).toUpperCase())
-const {
-  public: { apiBase },
-} = useRuntimeConfig()
 const { finance } = useAppConfig()
 const { t } = useI18n()
 const { formatPrice, formatCompact } = useFormatters()
@@ -116,9 +138,7 @@ const {
   error,
   status,
   refresh,
-} = useFetch<StockDetail>(() => `/stocks/${symbol.value}`, {
-  baseURL: apiBase,
-})
+} = useAPI<StockDetail>(() => `/stocks/${symbol.value}`)
 
 const tabs = [
   {
@@ -158,6 +178,12 @@ const tabs = [
     value: 'segmentation',
   },
   {
+    label: t('stockDetail.tabs.estimates'),
+    icon: 'i-lucide-trending-up',
+    slot: 'estimates',
+    value: 'estimates',
+  },
+  {
     label: t('stockDetail.tabs.insiders'),
     icon: 'i-lucide-user-check',
     slot: 'insiders',
@@ -166,7 +192,8 @@ const tabs = [
 ]
 
 useSeoMeta({
-  title: () => (stock.value ? `${stock.value.name} (${stock.value.ticker})` : symbol.value),
+  title: () =>
+    stock.value ? `${stock.value.name} (${stock.value.ticker})` : symbol.value,
   description: () =>
     stock.value
       ? t('stockDetail.meta.description', {
@@ -183,7 +210,8 @@ useSeoMeta({
       ? `${stock.value.name} (${stock.value.ticker}) — ${formatPrice(stock.value.price, stock.value.currency)}`
       : symbol.value,
   ogDescription: () =>
-    stock.value?.description ?? t('stockDetail.meta.fallbackDescription', { symbol: symbol.value }),
+    stock.value?.description
+    ?? t('stockDetail.meta.fallbackDescription', { symbol: symbol.value }),
   ogImage: () => stock.value?.logoUrl ?? undefined,
 })
 </script>
