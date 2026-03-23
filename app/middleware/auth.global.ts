@@ -1,9 +1,8 @@
-export default defineNuxtRouteMiddleware(async to => {
+export default defineNuxtRouteMiddleware(async (to) => {
   const authStore = useAuthStore()
 
   if (!authStore.isInitialized) {
-    const headers = import.meta.server ? useRequestHeaders(['cookie']) : {}
-    await authStore.initAuth(headers)
+    await authStore.initAuth()
   }
 
   const publicRoutes = ['/', '/auth/callback', '/maintenance']

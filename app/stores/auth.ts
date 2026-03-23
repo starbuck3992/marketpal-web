@@ -8,8 +8,12 @@ export const useAuthStore = defineStore('auth', () => {
   const isAuthenticated = computed(() => !!user.value)
   const isInitialized = ref(false)
 
-  async function initAuth(headers: HeadersInit = {}) {
+  async function initAuth() {
     try {
+      const headers: HeadersInit = import.meta.server
+        ? useRequestHeaders(['cookie'])
+        : {}
+
       const data = await $fetch<CurrentUser>('/auth/me', {
         baseURL: apiBase,
         headers,
@@ -50,6 +54,7 @@ export const useAuthStore = defineStore('auth', () => {
       navigateTo('/', { replace: true })
     }
   }
+
   return {
     user,
     isAuthenticated,
