@@ -13,9 +13,11 @@ export default defineNuxtPlugin(() => {
     onResponseError({ response }) {
       if (response.status === 401) {
         const auth = useAuthStore()
-        auth.user = null
-        auth.isInitialized = true
-        navigateTo('/', { replace: true })
+        if (auth.isAuthenticated) {
+          auth.user = null
+          auth.isInitialized = true
+          navigateTo('/', { replace: true })
+        }
       }
     },
   })

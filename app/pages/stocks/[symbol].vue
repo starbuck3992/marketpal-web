@@ -25,6 +25,7 @@
           <UTabs
             v-model="activeTab"
             :items="tabs"
+            :unmount-on-hide="false"
             variant="link"
             class="w-full"
             :ui="{
@@ -41,6 +42,7 @@
 
             <template #metrics>
               <StockKeyMetricsTab
+                v-if="activatedTabs.has('metrics')"
                 :symbol="symbol"
                 :stock-currency="stock.currency"
               />
@@ -48,6 +50,7 @@
 
             <template #margins>
               <StockMarginsTab
+                v-if="activatedTabs.has('margins')"
                 :symbol="symbol"
                 :period="period"
               />
@@ -55,6 +58,7 @@
 
             <template #balance>
               <StockBalanceSheetTab
+                v-if="activatedTabs.has('balance')"
                 :symbol="symbol"
                 :period="period"
               />
@@ -62,6 +66,7 @@
 
             <template #cashflow>
               <StockCashFlowTab
+                v-if="activatedTabs.has('cashflow')"
                 :symbol="symbol"
                 :period="period"
               />
@@ -69,6 +74,7 @@
 
             <template #segmentation>
               <StockSegmentationTab
+                v-if="activatedTabs.has('segmentation')"
                 :symbol="symbol"
                 :stock-currency="stock.currency"
                 :period="period"
@@ -77,6 +83,7 @@
 
             <template #estimates>
               <StockEstimatesTab
+                v-if="activatedTabs.has('estimates')"
                 :symbol="symbol"
                 :period="period"
               />
@@ -84,6 +91,7 @@
 
             <template #insiders>
               <StockInsidersTab
+                v-if="activatedTabs.has('insiders')"
                 :symbol="symbol"
                 :currency="stock.currency"
               />
@@ -132,6 +140,8 @@ const { formatPrice, formatCompact } = useFormatters()
 
 const period = ref<FinancialPeriod>(finance.defaultPeriod)
 const activeTab = ref('financials')
+const activatedTabs = ref(new Set(['financials']))
+watch(activeTab, tab => activatedTabs.value.add(tab))
 
 const {
   data: stock,

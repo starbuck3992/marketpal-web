@@ -21,7 +21,7 @@ export function useHistoricalPrice(
   })
 
   if (!shouldFetch.value) {
-    watch(shouldFetch, val => {
+    watch(shouldFetch, (val) => {
       if (val) refresh()
     }, { once: true })
   }

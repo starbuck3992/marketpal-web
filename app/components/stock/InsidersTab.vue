@@ -14,6 +14,17 @@
           <UIcon name="i-lucide-arrow-down" class="size-3" />
           {{ sellLabel }}
         </span>
+        <span
+          v-for="tt in txTypeSummary"
+          :key="tt.type"
+          class="inline-flex items-center gap-1 rounded-full bg-accented px-2.5 py-1 text-xs font-medium text-muted"
+        >
+          <UIcon
+            :name="tt.icon"
+            class="size-3"
+          />
+          {{ tt.count }} {{ tt.label }}
+        </span>
       </div>
       <ViewToggle v-model="viewMode" class="self-end sm:self-auto shrink-0" />
     </div>
@@ -56,6 +67,16 @@
                 class="size-3"
               />
               {{ isBuy(row.original) ? $t('stockDetail.insiders.buy') : $t('stockDetail.insiders.sell') }}
+            </span>
+          </template>
+
+          <template #txType-cell="{ row }">
+            <span class="inline-flex items-center gap-1 text-xs text-muted whitespace-nowrap">
+              <UIcon
+                :name="getTxType(row.original.transactionType).icon"
+                class="size-3"
+              />
+              {{ getTxType(row.original.transactionType).label }}
             </span>
           </template>
 
@@ -114,6 +135,27 @@ const { colors, axisLabel: axisColor, splitLine: splitColor, tooltipMuted } = us
 
 function isBuy(tr: InsiderTrade) {
   return tr.acquisitionOrDisposition === 'A'
+}
+
+interface TxTypeConfig {
+  label: string
+  icon: string
+}
+
+const txTypeMap: Record<string, TxTypeConfig> = {
+  'P-Purchase': { label: t('stockDetail.insiders.txPurchase'), icon: 'i-lucide-shopping-cart' },
+  'S-Sale': { label: t('stockDetail.insiders.txSale'), icon: 'i-lucide-banknote' },
+  'A-Award': { label: t('stockDetail.insiders.txAward'), icon: 'i-lucide-award' },
+  'G-Gift': { label: t('stockDetail.insiders.txGift'), icon: 'i-lucide-gift' },
+  'M-Exempt': { label: t('stockDetail.insiders.txExercise'), icon: 'i-lucide-zap' },
+  'F-Tax': { label: t('stockDetail.insiders.txTax'), icon: 'i-lucide-receipt' },
+  'C-Conversion': { label: t('stockDetail.insiders.txConversion'), icon: 'i-lucide-repeat' },
+  'X-Exercise': { label: t('stockDetail.insiders.txExercise'), icon: 'i-lucide-zap' },
+  'W-Will': { label: t('stockDetail.insiders.txWill'), icon: 'i-lucide-scroll-text' },
+}
+
+function getTxType(raw: string): TxTypeConfig {
+  return txTypeMap[raw] ?? { label: raw || t('stockDetail.insiders.txOther'), icon: 'i-lucide-circle-dot' }
 }
 
 const viewMode = ref<'chart' | 'table'>('chart')
@@ -307,6 +349,18 @@ const sellLabel = computed(
     `${sellCount.value} ${czPlural(sellCount.value, t('stockDetail.insiders.sellSingular'), t('stockDetail.insiders.sellFew'), t('stockDetail.insiders.sellMany'))}`,
 )
 
+const txTypeSummary = computed(() => {
+  const counts: Record<string, number> = {}
+  for (const tr of data.value ?? []) {
+    const type = tr.transactionType
+    if (type && type !== 'P-Purchase' && type !== 'S-Sale')
+      counts[type] = (counts[type] ?? 0) + 1
+  }
+  return Object.entries(counts)
+    .map(([type, count]) => ({ type, count, ...getTxType(type) }))
+    .sort((a, b) => b.count - a.count)
+})
+
 function sortableHeader(label: string, align: 'left' | 'right' = 'left') {
   return ({ column }: { column: Column<InsiderTrade, unknown> }) =>
     h(SortableHeader, { column, label, align })
@@ -331,6 +385,12 @@ const columns = [
     header: sortableHeader(t('stockDetail.insiders.type')),
     id: 'type',
     enableSorting: true,
+  },
+  {
+    accessorKey: 'transactionType',
+    header: t('stockDetail.insiders.transactionType'),
+    id: 'txType',
+    enableSorting: false,
   },
   {
     accessorKey: 'securitiesTransacted',

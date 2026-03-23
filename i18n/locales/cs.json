@@ -75,11 +75,21 @@
       "date": "Datum",
       "insider": "Insider",
       "type": "Typ",
+      "transactionType": "Druh",
       "shares": "Akcie",
       "price": "Cena",
       "value": "Hodnota",
       "filing": "Filing",
-      "chartTitle": "Insider Trading"
+      "chartTitle": "Insider Trading",
+      "txPurchase": "Nákup",
+      "txSale": "Prodej",
+      "txAward": "Award",
+      "txGift": "Gift",
+      "txExercise": "Exercise",
+      "txTax": "Tax",
+      "txConversion": "Conversion",
+      "txWill": "Will",
+      "txOther": "Ostatní"
     },
     "metrics": {
       "valuation": "Valuace",
