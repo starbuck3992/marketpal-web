@@ -9,13 +9,11 @@ steps:
       - '-t'
       - '${_REGISTRY}/${_WEB_SERVICE}/${_REGISTRY_PACKAGE}:latest'
       - '.'
-
   - name: 'gcr.io/cloud-builders/docker'
     args:
       - 'push'
       - '--all-tags'
       - '${_REGISTRY}/${_WEB_SERVICE}/${_REGISTRY_PACKAGE}'
-
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
     entrypoint: 'gcloud'
     args:
@@ -40,17 +38,29 @@ steps:
       - '--max-instances'
       - '10'
       - '--set-env-vars'
-      - 'NUXT_PUBLIC_API_BASE=${_API_BASE},NUXT_PUBLIC_DISCORD_CLIENT_ID=${_DISCORD_CLIENT_ID},NUXT_PUBLIC_DISCORD_REDIRECT_URI=${_DISCORD_REDIRECT_URI},NUXT_PUBLIC_MAINTENANCE_MODE=${_MAINTENANCE_MODE}'
+      - 'NUXT_PUBLIC_API_BASE=$$NUXT_PUBLIC_API_BASE,NUXT_PUBLIC_DISCORD_CLIENT_ID=$$NUXT_PUBLIC_DISCORD_CLIENT_ID,NUXT_PUBLIC_DISCORD_REDIRECT_URI=$$NUXT_PUBLIC_DISCORD_REDIRECT_URI,NUXT_PUBLIC_MAINTENANCE_MODE=$$NUXT_PUBLIC_MAINTENANCE_MODE'
+    secretEnv:
+      - 'NUXT_PUBLIC_API_BASE'
+      - 'NUXT_PUBLIC_DISCORD_CLIENT_ID'
+      - 'NUXT_PUBLIC_DISCORD_REDIRECT_URI'
+      - 'NUXT_PUBLIC_MAINTENANCE_MODE'
+
+availableSecrets:
+  secretManager:
+    - versionName: projects/marketpal-dev/secrets/NUXT_PUBLIC_API_BASE/versions/latest
+      env: 'NUXT_PUBLIC_API_BASE'
+    - versionName: projects/marketpal-dev/secrets/NUXT_PUBLIC_DISCORD_CLIENT_ID/versions/latest
+      env: 'NUXT_PUBLIC_DISCORD_CLIENT_ID'
+    - versionName: projects/marketpal-dev/secrets/NUXT_PUBLIC_DISCORD_REDIRECT_URI/versions/latest
+      env: 'NUXT_PUBLIC_DISCORD_REDIRECT_URI'
+    - versionName: projects/marketpal-dev/secrets/NUXT_PUBLIC_MAINTENANCE_MODE/versions/latest
+      env: 'NUXT_PUBLIC_MAINTENANCE_MODE'
 
 substitutions:
   _REGION: us-central1
   _REGISTRY: us-central1-docker.pkg.dev/marketpal-dev
   _WEB_SERVICE: marketpal-web
   _REGISTRY_PACKAGE: web
-  _API_BASE: https://api.marketpal.io
-  _DISCORD_CLIENT_ID: '1482363050223862102'
-  _DISCORD_REDIRECT_URI: https://marketpal.io/auth/callback
-  _MAINTENANCE_MODE: 'false'
 
 options:
   logging: CLOUD_LOGGING_ONLY
