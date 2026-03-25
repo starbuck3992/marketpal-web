@@ -15,30 +15,21 @@ steps:
       - '--all-tags'
       - '${_REGISTRY}/${_WEB_SERVICE}/${_REGISTRY_PACKAGE}'
   - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
-    entrypoint: 'gcloud'
+    entrypoint: 'bash'
     args:
-      - 'run'
-      - 'deploy'
-      - '${_WEB_SERVICE}'
-      - '--image'
-      - '${_REGISTRY}/${_WEB_SERVICE}/${_REGISTRY_PACKAGE}:${SHORT_SHA}'
-      - '--platform'
-      - 'managed'
-      - '--region'
-      - '${_REGION}'
-      - '--allow-unauthenticated'
-      - '--port'
-      - '80'
-      - '--memory'
-      - '512Mi'
-      - '--cpu'
-      - '1'
-      - '--min-instances'
-      - '0'
-      - '--max-instances'
-      - '10'
-      - '--set-env-vars'
-      - 'NUXT_PUBLIC_API_BASE=$$NUXT_PUBLIC_API_BASE,NUXT_PUBLIC_DISCORD_CLIENT_ID=$$NUXT_PUBLIC_DISCORD_CLIENT_ID,NUXT_PUBLIC_DISCORD_REDIRECT_URI=$$NUXT_PUBLIC_DISCORD_REDIRECT_URI'
+      - '-c'
+      - |
+        gcloud run deploy ${_WEB_SERVICE} \
+          --image ${_REGISTRY}/${_WEB_SERVICE}/${_REGISTRY_PACKAGE}:${SHORT_SHA} \
+          --platform managed \
+          --region ${_REGION} \
+          --allow-unauthenticated \
+          --port 80 \
+          --memory 512Mi \
+          --cpu 1 \
+          --min-instances 0 \
+          --max-instances 10 \
+          --update-env-vars "NUXT_PUBLIC_API_BASE=$$NUXT_PUBLIC_API_BASE,NUXT_PUBLIC_DISCORD_CLIENT_ID=$$NUXT_PUBLIC_DISCORD_CLIENT_ID,NUXT_PUBLIC_DISCORD_REDIRECT_URI=$$NUXT_PUBLIC_DISCORD_REDIRECT_URI"
     secretEnv:
       - 'NUXT_PUBLIC_API_BASE'
       - 'NUXT_PUBLIC_DISCORD_CLIENT_ID'
