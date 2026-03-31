@@ -11,14 +11,18 @@
     </div>
 
     <!-- Pulse waves emanating from center -->
-    <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+    <div
+      class="pointer-events-none absolute inset-0 flex items-center justify-center"
+    >
       <div class="landing-pulse-ring landing-pulse-ring--1" />
       <div class="landing-pulse-ring landing-pulse-ring--2" />
       <div class="landing-pulse-ring landing-pulse-ring--3" />
     </div>
 
     <!-- Orbital system -->
-    <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
+    <div
+      class="pointer-events-none absolute inset-0 flex items-center justify-center"
+    >
       <div class="landing-orbit landing-orbit--1">
         <span class="landing-orbit-dot" />
       </div>
@@ -52,19 +56,21 @@
             width="160"
             height="160"
             class="relative z-2 h-24 w-24 drop-shadow-[0_0_40px_rgba(27,74,174,0.5)] sm:h-28 sm:w-28 lg:h-36 lg:w-36 xl:h-40 xl:w-40"
-          >
+          />
           <img
             src="/images/chytra-opice.jpg"
             alt="Chytrá Opice"
             width="160"
             height="160"
             class="relative z-1 -ml-5 h-20 w-20 rounded-full object-cover ring-3 ring-primary-950 drop-shadow-[0_0_30px_rgba(27,74,174,0.3)] sm:-ml-6 sm:h-24 sm:w-24 lg:-ml-8 lg:h-30 lg:w-30 xl:h-34 xl:w-34"
-          >
+          />
         </div>
       </div>
 
       <!-- Brand name -->
-      <h1 class="mb-4 text-4xl font-bold tracking-tight sm:mb-5 sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl">
+      <h1
+        class="mb-4 text-4xl font-bold tracking-tight sm:mb-5 sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl"
+      >
         MarketPal
       </h1>
 
@@ -78,9 +84,11 @@
           width="32"
           height="32"
           class="h-5 w-5 rounded-full object-cover sm:h-6 sm:w-6"
+        />
+        <span
+          class="text-xs font-medium tracking-wide text-primary-200/60 sm:text-sm lg:text-base"
         >
-        <span class="text-xs font-medium tracking-wide text-primary-200/60 sm:text-sm lg:text-base">
-          {{ $t('landing.partnership') }}
+          {{ $t("landing.partnership") }}
         </span>
       </div>
 
@@ -88,33 +96,41 @@
       <div class="landing-line mb-6 sm:mb-8 lg:mb-10" />
 
       <!-- Tagline -->
-      <h2 class="mb-10 text-lg font-medium tracking-tight text-primary-200/60 sm:mb-14 sm:text-xl lg:mb-16 lg:text-2xl">
-        {{ $t('landing.tagline') }}
+      <h2
+        class="mb-4 text-lg font-medium tracking-tight text-primary-200/60 sm:mb-14 sm:text-xl lg:mb-16 lg:text-2xl"
+      >
+        {{ $t("landing.tagline") }}
       </h2>
 
       <!-- Discord CTA -->
       <UButton
         size="xl"
-        class="landing-discord-btn mb-10 px-8 py-3 text-base font-semibold sm:mb-14 sm:px-10 sm:py-4 sm:text-lg lg:mb-16 cursor-pointer"
+        class="landing-discord-btn px-8 py-3 text-base font-semibold sm:mb-14 sm:px-10 sm:py-4 sm:text-lg lg:mb-16 cursor-pointer opacity-0 fixed left-0 top-0 w-10"
         icon="i-simple-icons-discord"
         @click="loginDiscord()"
       >
-        {{ $t('landing.discordCta') }}
+        {{ $t("landing.discordCta") }}
       </UButton>
+
+      <h1
+        class="mb-4 text-xl font-bold tracking-tight sm:mb-10 lg:mb-16 sm:text-xl md:text-2xl lg:text-3xl"
+      >
+        Spouštíme brzy!
+      </h1>
 
       <!-- Divider -->
       <div class="mx-auto mb-4 h-px w-48 bg-primary-500/15 sm:w-56" />
 
       <!-- Patreon fallback -->
       <p class="text-center text-sm text-primary-200/35">
-        {{ $t('landing.noDiscord') }}
+        <span class="hidden">{{ $t("landing.noDiscord") }}</span>
         <a
-          href="https://www.patreon.com"
+          href="https://www.patreon.com/cw/ChytraOpice"
           target="_blank"
           rel="noopener noreferrer"
           class="text-primary-400/60 underline underline-offset-2 transition-colors hover:text-primary-300"
         >
-          {{ $t('landing.joinPatreon') }}
+          {{ $t("landing.joinPatreon") }}
         </a>
       </p>
     </main>
@@ -130,30 +146,30 @@
 
 <script setup lang="ts">
 definePageMeta({
-  layout: 'landing',
-})
+  layout: "landing",
+});
 
-const authStore = useAuthStore()
-const { discordOAuthUrl } = useAuthConfig()
+const authStore = useAuthStore();
+const { discordOAuthUrl } = useAuthConfig();
 
 const onLoginSuccess = async () => {
-  await authStore.refreshUser()
-  navigateTo('/home', { replace: true })
-}
+  await authStore.refreshUser();
+  navigateTo("/home", { replace: true });
+};
 
-const onLoginError = () => { }
+const onLoginError = () => {};
 
 const { openPopup: loginDiscord } = usePopup(
   discordOAuthUrl.value,
   onLoginSuccess,
   onLoginError,
-  'discord-oauth',
-)
+  "discord-oauth",
+);
 
 useHead({
-  title: 'MarketPal — Již brzy',
-  meta: [{ name: 'theme-color', content: '#040D1A' }],
-})
+  title: "MarketPal — Již brzy",
+  meta: [{ name: "theme-color", content: "#040D1A" }],
+});
 </script>
 
 <style scoped>
@@ -284,8 +300,7 @@ useHead({
   opacity: 0;
   left: calc(5% + (var(--p) * 4.7%) + (var(--p) * var(--p) * 0.1%));
   top: calc(8% + (var(--p) * 3.9%) + (var(--p) * var(--p) * 0.15%));
-  animation:
-    particle-drift calc(6s + var(--p) * 0.4s) ease-in-out infinite;
+  animation: particle-drift calc(6s + var(--p) * 0.4s) ease-in-out infinite;
   animation-delay: calc(var(--p) * 0.7s);
 }
 
@@ -309,7 +324,11 @@ useHead({
   position: absolute;
   inset: -20px;
   border-radius: 50%;
-  background: radial-gradient(circle, rgba(27, 74, 174, 0.35) 0%, transparent 70%);
+  background: radial-gradient(
+    circle,
+    rgba(27, 74, 174, 0.35) 0%,
+    transparent 70%
+  );
   animation: glow-pulse 4s ease-in-out infinite;
 }
 
@@ -317,26 +336,36 @@ useHead({
 .landing-line {
   height: 2px;
   width: 0;
-  background: linear-gradient(90deg, transparent, var(--color-primary-500), transparent);
+  background: linear-gradient(
+    90deg,
+    transparent,
+    var(--color-primary-500),
+    transparent
+  );
   animation: line-expand 2s ease-out 0.3s forwards;
 }
 
 /* ===== Discord button ===== */
 .landing-discord-btn {
-  --color-primary-500: #5865F2;
-  --color-primary-600: #4752C4;
-  box-shadow: 0 0 30px 4px rgba(88, 101, 242, 0.3), 0 0 80px 8px rgba(88, 101, 242, 0.1);
-  transition: box-shadow 0.3s ease, transform 0.3s ease;
+  --color-primary-500: #5865f2;
+  --color-primary-600: #4752c4;
+  box-shadow:
+    0 0 30px 4px rgba(88, 101, 242, 0.3),
+    0 0 80px 8px rgba(88, 101, 242, 0.1);
+  transition:
+    box-shadow 0.3s ease,
+    transform 0.3s ease;
 }
 
 .landing-discord-btn:hover {
-  box-shadow: 0 0 40px 8px rgba(88, 101, 242, 0.45), 0 0 100px 12px rgba(88, 101, 242, 0.15);
+  box-shadow:
+    0 0 40px 8px rgba(88, 101, 242, 0.45),
+    0 0 100px 12px rgba(88, 101, 242, 0.15);
   transform: translateY(-1px);
 }
 
 /* ===== Keyframes ===== */
 @keyframes orb-float {
-
   0%,
   100% {
     transform: translate(0, 0) scale(1);
@@ -399,8 +428,8 @@ useHead({
 
   50% {
     opacity: 0.3;
-    transform: translate(calc((50vw - 100%) * 0.3),
-        calc((50vh - 100%) * 0.3)) scale(1);
+    transform: translate(calc((50vw - 100%) * 0.3), calc((50vh - 100%) * 0.3))
+      scale(1);
   }
 
   85% {
@@ -409,13 +438,12 @@ useHead({
 
   100% {
     opacity: 0;
-    transform: translate(calc((50vw - 100%) * 0.6),
-        calc((50vh - 100%) * 0.6)) scale(0.3);
+    transform: translate(calc((50vw - 100%) * 0.6), calc((50vh - 100%) * 0.6))
+      scale(0.3);
   }
 }
 
 @keyframes logo-float {
-
   0%,
   100% {
     transform: translateY(0);
@@ -427,7 +455,6 @@ useHead({
 }
 
 @keyframes glow-pulse {
-
   0%,
   100% {
     opacity: 0.5;
