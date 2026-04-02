@@ -5,8 +5,8 @@ export function useFormatters() {
 
   const loc = computed(() => locale.value.replace('_', '-'))
 
-  function formatPrice(price: number | null, currency = 'USD') {
-    if (price == null) return '--'
+  function formatPrice(price: number | null, currency?: string) {
+    if (price == null || !currency) return '--'
     return new Intl.NumberFormat(loc.value, { style: 'currency', currency }).format(Number(price))
   }
 

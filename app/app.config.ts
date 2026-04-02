@@ -12,6 +12,7 @@ export default defineAppConfig({
     callbackPath: 'auth/callback',
   },
   finance: {
+    periods: ['FY', 'quarter'] as const,
     defaultPeriod: 'FY',
     chartRanges: ['3Y', '5Y', '10Y'] as const,
     defaultChartRange: '5Y',

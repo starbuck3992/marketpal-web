@@ -30,22 +30,24 @@ function fetchSegmentation<T extends SegData>(
     { server: false },
   )
 
-  const sorted = computed(() => (data.value ?? []).toReversed())
+  const sorted = computed(() => [...(data.value ?? [])].reverse())
   return { data, error, status, refresh, sorted }
 }
 
 function buildSegmentRows(items: SegData[]): SegmentRow[] {
   if (items.length === 0) return []
-  const latest = items[items.length - 1]!.segments
-  const prev = items.length >= 2 ? items[items.length - 2]!.segments : null
+  const latestItem = items[items.length - 1]
+  const prevItem = items.length >= 2 ? items[items.length - 2] : undefined
+  if (!latestItem) return []
+  const latest = latestItem.segments
+  const prev = prevItem?.segments ?? null
   const total = Object.values(latest).reduce((a, b) => a + b, 0)
 
-  // Build history lookup once: { segmentName: { 2020: 123, 2021: 456 } }
   const history: Record<string, Record<number, number>> = {}
   for (const item of items) {
     for (const [name, value] of Object.entries(item.segments)) {
       history[name] ??= {}
-      history[name][item.fiscalYear] = value
+      history[name]![item.fiscalYear] = value
     }
   }
 
@@ -54,7 +56,7 @@ function buildSegmentRows(items: SegData[]): SegmentRow[] {
       name,
       value,
       pct: total ? (value / total) * 100 : 0,
-      yoy: prev?.[name] ? ((value - prev[name]) / prev[name]) * 100 : 0,
+      yoy: prev?.[name] ? ((value - prev[name]!) / prev[name]!) * 100 : 0,
       byYear: history[name] ?? {},
     }))
     .sort((a, b) => b.value - a.value)
@@ -80,11 +82,27 @@ export function toPctStacked(data: Record<string, unknown>[], keys: string[]) {
   })
 }
 
+export function toGrowthData(data: Record<string, unknown>[], keys: string[]) {
+  return data.map((row, i) => {
+    const growthRow: Record<string, unknown> = { year: row.year }
+    if (i > 0) {
+      const prev = data[i - 1]!
+      for (const k of keys) {
+        const cur = Number(row[k]) || 0
+        const prv = Number(prev[k]) || 0
+        growthRow[k] = prv ? ((cur - prv) / Math.abs(prv)) * 100 : null
+      }
+    }
+    return growthRow
+  })
+}
+
 export interface SegmentDataSet {
   keys: string[]
   years: number[]
   rows: SegmentRow[]
   stackedData: Record<string, unknown>[]
+  growthData: Record<string, unknown>[]
 }
 
 export function useSegmentationData(
@@ -127,21 +145,27 @@ export function useSegmentationData(
 
   const productData = computed<SegmentDataSet>(() => {
     const items = product.sorted.value
+    const keys = collectKeys(items)
+    const stacked = toStackedData(items)
     return {
-      keys: collectKeys(items),
+      keys,
       years: items.map(d => d.fiscalYear),
       rows: buildSegmentRows(items),
-      stackedData: toStackedData(items),
+      stackedData: stacked,
+      growthData: toGrowthData(stacked, keys),
     }
   })
 
   const geoData = computed<SegmentDataSet>(() => {
     const items = geo.sorted.value
+    const keys = collectKeys(items)
+    const stacked = toStackedData(items)
     return {
-      keys: collectKeys(items),
+      keys,
       years: items.map(d => d.fiscalYear),
       rows: buildSegmentRows(items),
-      stackedData: toStackedData(items),
+      stackedData: stacked,
+      growthData: toGrowthData(stacked, keys),
     }
   })
 

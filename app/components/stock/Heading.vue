@@ -33,62 +33,26 @@
     </div>
 
     <div class="flex flex-wrap gap-2 mt-3">
-      <div class="flex items-center gap-1.5 bg-elevated rounded-xl px-3 py-2 text-xs text-muted">
-        <UIcon name="i-lucide-bar-chart-3" class="size-3.5 text-dimmed" />
-        <span class="font-medium text-muted">{{ formatCompact(stock.marketCap, stock.currency) }}</span>
-      </div>
-      <div
-        v-if="stock.sector"
-        class="flex items-center gap-1.5 bg-elevated rounded-xl px-3 py-2 text-xs text-muted"
+      <component
+        :is="badge.href ? 'a' : 'div'"
+        v-for="badge in badges"
+        :key="badge.icon"
+        :href="badge.href || undefined"
+        :target="badge.href ? '_blank' : undefined"
+        :class="[
+          'items-center gap-1.5 bg-elevated rounded-xl px-3 py-2 text-xs',
+          badge.href ? '' : 'text-muted',
+          badge.breakpoint === 'sm' ? 'hidden sm:flex' : badge.breakpoint === 'md' ? 'hidden md:flex' : 'flex',
+        ]"
       >
-        <UIcon name="i-lucide-layers" class="size-3.5 text-dimmed" />
-        {{ stock.sector }}
-      </div>
-      <div
-        v-if="stock.country"
-        class="flex items-center gap-1.5 bg-elevated rounded-xl px-3 py-2 text-xs text-muted"
-      >
-        <UIcon :name="`circle-flags:${stock.country.toLowerCase()}`" class="size-3.5" />
-        {{ stock.country }}
-      </div>
-      <div
-        v-if="stock.industry"
-        class="hidden sm:flex items-center gap-1.5 bg-elevated rounded-xl px-3 py-2 text-xs text-muted"
-      >
-        <UIcon name="i-lucide-factory" class="size-3.5 text-dimmed" />
-        {{ stock.industry }}
-      </div>
-      <div
-        v-if="stock.ceo"
-        class="hidden sm:flex items-center gap-1.5 bg-elevated rounded-xl px-3 py-2 text-xs text-muted"
-      >
-        <UIcon name="i-lucide-user" class="size-3.5 text-dimmed" />
-        {{ stock.ceo }}
-      </div>
-      <div
-        v-if="stock.employees"
-        class="hidden md:flex items-center gap-1.5 bg-elevated rounded-xl px-3 py-2 text-xs text-muted"
-      >
-        <UIcon name="i-lucide-users" class="size-3.5 text-dimmed" />
-        {{ formatInteger(stock.employees) }}
-      </div>
-      <div
-        v-if="stock.website"
-        class="hidden md:flex items-center gap-1.5 bg-elevated rounded-xl px-3 py-2 text-xs"
-      >
-        <UIcon name="i-lucide-link" class="size-3.5 text-dimmed" />
-        <a
-          :href="stock.website"
-          target="_blank"
-          class="text-primary-500 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-300 hover:underline"
-        >
-          {{ stock.website }}
-        </a>
-      </div>
-      <div class="hidden sm:flex items-center gap-1.5 bg-elevated rounded-xl px-3 py-2 text-xs text-muted">
-        <UIcon name="i-lucide-landmark" class="size-3.5 text-dimmed" />
-        {{ stock.exchangeFullName }}
-      </div>
+        <UIcon :name="badge.icon" :class="['size-3.5', badge.flag ? '' : 'text-dimmed']" />
+        <template v-if="badge.href">
+          <span class="text-primary-500 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-300 hover:underline">
+            {{ badge.label }}
+          </span>
+        </template>
+        <span v-else :class="{ 'font-medium text-muted': badge.bold }">{{ badge.label }}</span>
+      </component>
     </div>
 
     <div class="mt-4">
@@ -142,6 +106,49 @@ const { formatPrice, formatChange, formatPct, formatCompact, formatInteger } = u
 const { colors, axisLabel: axisColor, splitLine: splitColor } = useChartTheme()
 const isPositive = computed(() => (props.stock.change ?? 0) >= 0)
 const showFullDescription = ref(false)
+
+interface Badge {
+  icon: string
+  label: string
+  href?: string
+  flag?: boolean
+  bold?: boolean
+  breakpoint?: 'sm' | 'md'
+}
+
+const badges = computed<Badge[]>(() => {
+  const s = props.stock
+  const items: Badge[] = []
+
+  items.push({
+    icon: 'i-lucide-bar-chart-3',
+    label: formatCompact(s.marketCap, s.currency),
+    bold: true,
+  })
+  if (s.sector) {
+    items.push({ icon: 'i-lucide-layers', label: s.sector })
+  }
+  if (s.country) {
+    items.push({ icon: `circle-flags:${s.country.toLowerCase()}`, label: s.country, flag: true })
+  }
+  if (s.industry) {
+    items.push({ icon: 'i-lucide-factory', label: s.industry, breakpoint: 'sm' })
+  }
+  if (s.ceo) {
+    items.push({ icon: 'i-lucide-user', label: s.ceo, breakpoint: 'sm' })
+  }
+  if (s.employees) {
+    items.push({ icon: 'i-lucide-users', label: formatInteger(s.employees), breakpoint: 'md' })
+  }
+  if (s.website) {
+    items.push({ icon: 'i-lucide-link', label: s.website, href: s.website, breakpoint: 'md' })
+  }
+  if (s.exchangeFullName) {
+    items.push({ icon: 'i-lucide-landmark', label: s.exchangeFullName, breakpoint: 'sm' })
+  }
+
+  return items
+})
 
 const priceRange = ref('1M')
 const priceRangeItems = [

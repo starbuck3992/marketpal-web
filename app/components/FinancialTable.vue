@@ -102,7 +102,8 @@ function setPopoverRange(metric: string, range: string) {
 }
 
 function slicedChartData(data: { year: string, value: number }[], metric: string) {
-  return data.slice(-parseInt(getPopoverRange(metric)))
+  const range = getPopoverRange(metric)
+  return data.slice(-parseInt(range.replace(/\D/g, ''), 10))
 }
 
 function popoverChartOption(chartData: { year: string, value: number }[], metric: string): ECOption {

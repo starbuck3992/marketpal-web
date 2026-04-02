@@ -33,14 +33,10 @@
 
 <script setup lang="ts">
 import type { StockNews, PressRelease } from '~/types/api-models'
-import { DateTime } from 'luxon'
 
 defineProps<{
   item: StockNews | PressRelease
 }>()
 
-function formatTimeAgo(dateStr: string): string {
-  // TODO make it dynamic locale based on user selection
-  return DateTime.fromISO(dateStr).setLocale('cs').toRelative() || ''
-}
+const { formatTimeAgo } = useTimeAgo()
 </script>

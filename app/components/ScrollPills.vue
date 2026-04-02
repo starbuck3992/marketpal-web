@@ -57,10 +57,18 @@ function scrollBy(px: number) {
   scrollRef.value?.scrollBy({ left: px, behavior: 'smooth' })
 }
 
+let resizeObserver: ResizeObserver | null = null
+
 onMounted(() => {
   update()
   if (scrollRef.value) {
-    new ResizeObserver(update).observe(scrollRef.value)
+    resizeObserver = new ResizeObserver(update)
+    resizeObserver.observe(scrollRef.value)
   }
+})
+
+onBeforeUnmount(() => {
+  resizeObserver?.disconnect()
+  resizeObserver = null
 })
 </script>

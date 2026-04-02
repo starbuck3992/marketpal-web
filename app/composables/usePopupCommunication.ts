@@ -9,24 +9,10 @@ export const usePopupCommunication = () => {
       if (window.opener && !window.opener.closed) {
         const message: PopupMessage<T> = {
           status,
-          data: JSON.parse(JSON.stringify(additionalData)),
+          data: additionalData,
         }
 
         window.opener.postMessage(message, window.location.origin)
-
-        // Wait for message to be processed
-        await new Promise<void>(resolve => {
-          let attempts = 0
-          const checkDelivery = () => {
-            attempts++
-            if (attempts < 5) {
-              requestAnimationFrame(checkDelivery)
-            } else {
-              resolve()
-            }
-          }
-          checkDelivery()
-        })
       }
     } catch (err) {
       console.warn('Failed to send message to parent window:', err)

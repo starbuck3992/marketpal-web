@@ -15,11 +15,11 @@ export function useFinancialFetch<T extends HasPeriodAndYear>(
   endpoint: string,
   symbol: Ref<string>,
   period: Ref<FinancialPeriod>,
-  stockCurrency: Ref<string> = ref('USD'),
+  stockCurrency: Ref<string> = ref(''),
   options: { server?: boolean } = {},
 ) {
   const { formatCompact } = useFormatters()
-  const fetchLimit = computed(() => (period.value === 'quarter' ? 20 : 10))
+  const fetchLimit = computed(() => (period.value === 'quarter' ? 40 : 10))
 
   const { data, error, status, refresh } = useLazyAPI<T[]>(
     () =>
@@ -29,7 +29,7 @@ export function useFinancialFetch<T extends HasPeriodAndYear>(
     },
   )
 
-  const sorted = computed(() => (data.value ?? []).toReversed())
+  const sorted = computed(() => [...(data.value ?? [])].reverse())
 
   function xLabel(statement: HasPeriodAndYear) {
     if (period.value === 'quarter')
@@ -37,11 +37,13 @@ export function useFinancialFetch<T extends HasPeriodAndYear>(
     return String(statement.fiscalYear)
   }
 
-  const currency = computed(
-    () =>
-      ((sorted.value[0] as Record<string, unknown>)
-        ?.reportedCurrency as string) ?? stockCurrency.value,
-  )
+  const currency = computed(() => {
+    const first = sorted.value[0]
+    if (first && 'reportedCurrency' in first && typeof (first as Record<string, unknown>).reportedCurrency === 'string') {
+      return (first as Record<string, unknown>).reportedCurrency as string
+    }
+    return stockCurrency.value
+  })
 
   const yearColumns = computed(() => {
     const labels = sorted.value.map(statement => xLabel(statement))

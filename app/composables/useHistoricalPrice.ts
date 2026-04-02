@@ -11,23 +11,17 @@ export function useHistoricalPrice(
     () => `/stocks/${symbol.value}/historical-price?from=${from.value}&to=${to.value}`,
     {
       server: false,
-      immediate: shouldFetch.value,
+      immediate: false,
       watch: false,
     },
   )
 
   watch([symbol, from, to], () => {
     if (shouldFetch.value) refresh()
-  })
-
-  if (!shouldFetch.value) {
-    watch(shouldFetch, (val) => {
-      if (val) refresh()
-    }, { once: true })
-  }
+  }, { immediate: true })
 
   const sorted = computed(() =>
-    (data.value ?? []).toSorted((a, b) => a.date.localeCompare(b.date)),
+    [...(data.value ?? [])].sort((a, b) => a.date.localeCompare(b.date)),
   )
 
   return { data, sorted, error, status, refresh }

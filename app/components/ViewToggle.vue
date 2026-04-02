@@ -4,7 +4,7 @@
       v-for="item in resolvedItems"
       :key="item.value"
       class="text-[11px] font-medium px-2 py-1 rounded cursor-pointer flex items-center gap-1 whitespace-nowrap shrink-0"
-      :class="modelValue === item.value ? 'bg-(--ui-bg) text-highlighted shadow-sm' : 'text-muted'"
+      :class="modelValue === item.value ? 'bg-elevated text-highlighted shadow-sm' : 'text-muted'"
       @click="$emit('update:modelValue', item.value)"
     >
       <UIcon

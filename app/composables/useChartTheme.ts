@@ -11,12 +11,18 @@ export function useChartTheme() {
     primaryLight: '#B4CDEA',
   } as const
 
+  const segmentColors = [
+    colors.primary, colors.secondary, colors.tertiary, colors.negative,
+    colors.neutral, colors.primaryLight, '#A8D8EA', '#E0C4A8',
+  ] as const
+
   const axisLabel = computed(() => (isDark.value ? '#aaa' : '#999'))
   const splitLine = computed(() => (isDark.value ? 'rgba(128,128,128,0.25)' : 'rgba(128,128,128,0.15)'))
   const tooltipMuted = computed(() => (isDark.value ? '#bbb' : '#999'))
 
   return {
     colors,
+    segmentColors,
     axisLabel,
     splitLine,
     tooltipMuted,

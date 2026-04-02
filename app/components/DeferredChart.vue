@@ -19,10 +19,12 @@
 </template>
 
 <script setup lang="ts">
-const props = defineProps<{
+const props = withDefaults(defineProps<{
   option: ECOption
   height?: string
-}>()
+}>(), {
+  height: '280px',
+})
 
 const containerRef = ref<HTMLElement | null>(null)
 const visible = ref(false)

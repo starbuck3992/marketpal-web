@@ -1,9 +1,13 @@
 import type { IncomeStatement } from '~/types/api-models'
 import type { FinancialPeriod } from '~/types'
 
+function margin(numerator: number, denominator: number): number {
+  return denominator ? (numerator / denominator) * 100 : 0
+}
+
 export function useIncomeData(symbol: Ref<string>, period: Ref<FinancialPeriod>) {
   const { data, error, status, refresh, sorted, xLabel, yearColumns, buildTableRows }
-    = useFinancialFetch<IncomeStatement>('income-statements', symbol, period, ref('USD'), { server: true })
+    = useFinancialFetch<IncomeStatement>('income-statements', symbol, period)
 
   const chartData = computed(() =>
     sorted.value.map(s => ({
@@ -43,28 +47,26 @@ export function useIncomeData(symbol: Ref<string>, period: Ref<FinancialPeriod>)
   const marginChartData = computed(() =>
     sorted.value.map(statement => ({
       year: xLabel(statement),
-      gross: statement.revenue ? (statement.grossProfit / statement.revenue) * 100 : 0,
-      operating: statement.revenue ? (statement.operatingIncome / statement.revenue) * 100 : 0,
-      net: statement.revenue ? (statement.netIncome / statement.revenue) * 100 : 0,
+      gross: margin(statement.grossProfit, statement.revenue),
+      operating: margin(statement.operatingIncome, statement.revenue),
+      net: margin(statement.netIncome, statement.revenue),
     })),
   )
 
   const marginsTableData = buildTableRows([
     {
       label: 'Gross Margin',
-      value: statement =>
-        statement.revenue ? (statement.grossProfit / statement.revenue) * 100 : 0,
+      value: statement => margin(statement.grossProfit, statement.revenue),
       format: value => formatPercent(value),
     },
     {
       label: 'Operating Margin',
-      value: statement =>
-        statement.revenue ? (statement.operatingIncome / statement.revenue) * 100 : 0,
+      value: statement => margin(statement.operatingIncome, statement.revenue),
       format: value => formatPercent(value),
     },
     {
       label: 'Net Margin',
-      value: statement => (statement.revenue ? (statement.netIncome / statement.revenue) * 100 : 0),
+      value: statement => margin(statement.netIncome, statement.revenue),
       format: value => formatPercent(value),
     },
   ])

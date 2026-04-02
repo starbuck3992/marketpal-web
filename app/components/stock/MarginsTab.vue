@@ -1,49 +1,56 @@
 <template>
-  <TabSkeleton v-if="status === 'idle' || status === 'pending'" />
+  <TabSkeleton v-if="!hasLoaded && (status === 'idle' || status === 'pending')" />
   <ErrorState v-else-if="error" :retry="refresh" />
-  <div v-else-if="data?.length" class="space-y-4 pt-4">
+  <div v-else class="space-y-4 pt-4">
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-      <ScrollPills v-if="viewMode === 'chart'">
-        <ViewToggle v-model="range" :items="rangeItems" />
+      <ScrollPills>
+        <ViewToggle v-model="period" :items="periodItems" />
+        <ViewToggle v-if="viewMode === 'chart'" v-model="range" :items="rangeItems" />
       </ScrollPills>
-      <div v-else />
       <ViewToggle v-model="viewMode" class="self-end sm:self-auto shrink-0" />
     </div>
 
-    <template v-if="viewMode === 'chart'">
-      <div class="bg-elevated rounded-xl p-4">
-        <h3 class="text-sm font-medium text-muted mb-2">
-          {{ $t('stockDetail.charts.marginTrends') }}
-        </h3>
-        <DeferredChart :option="chartOption" height="280px" />
-      </div>
+    <div v-if="status === 'pending'" class="flex items-center justify-center py-16">
+      <UIcon name="i-lucide-loader-2" class="size-5 animate-spin text-dimmed" />
+    </div>
+    <template v-else-if="data?.length">
+      <template v-if="viewMode === 'chart'">
+        <div class="bg-elevated rounded-xl p-4">
+          <h3 class="text-sm font-medium text-muted mb-2">
+            {{ $t('stockDetail.charts.marginTrends') }}
+          </h3>
+          <DeferredChart :option="chartOption" height="280px" />
+        </div>
+      </template>
+      <template v-else>
+        <FinancialTable :data="marginsTableData" :columns="yearColumns" />
+      </template>
     </template>
-    <template v-else>
-      <FinancialTable :data="marginsTableData" :columns="yearColumns" />
-    </template>
+    <EmptyState v-else icon="i-lucide-percent" />
   </div>
-  <EmptyState v-else icon="i-lucide-percent" />
 </template>
 
 <script setup lang="ts">
 import type { FinancialPeriod } from '~/types'
 
-const props = defineProps<{ symbol: string, period: FinancialPeriod }>()
+const props = defineProps<{ symbol: string }>()
+const { finance } = useAppConfig()
+const period = ref<FinancialPeriod>(finance.defaultPeriod)
+const periodItems = usePeriodItems()
 
 const symbolRef = toRef(props, 'symbol')
-const periodRef = toRef(props, 'period')
+const periodRef = period
 const { data, error, status, refresh, marginChartData, marginsTableData, yearColumns }
   = useIncomeData(symbolRef, periodRef)
 const { colors, axisLabel: axisColor, splitLine: splitColor } = useChartTheme()
-const { finance } = useAppConfig()
 const { formatPercent } = useFormatters()
 
+const hasLoaded = useHasLoaded(status)
+
 const viewMode = ref<'chart' | 'table'>('chart')
-const range = ref<string>(finance.defaultChartRange)
+const { range, rangeItems, sliceCount } = useChartRange(periodRef)
 
-const rangeItems = finance.chartRanges.map((r: string) => ({ label: r, value: r }))
-
-const chartSliced = computed(() => marginChartData.value.slice(-parseInt(range.value)))
+const chartSliced = computed(() => marginChartData.value.slice(-sliceCount.value))
 
 const marginSeries = [
   { key: 'gross' as const, name: 'Gross Margin', color: colors.secondary },

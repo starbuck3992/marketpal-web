@@ -1,34 +1,34 @@
 <template>
-  <TabSkeleton v-if="status === 'idle' || status === 'pending'" />
+  <TabSkeleton v-if="!hasLoaded && (status === 'idle' || status === 'pending')" />
   <ErrorState
     v-else-if="error"
     :retry="refresh"
   />
-  <ClientOnly v-else-if="hasData">
-    <div class="space-y-4 pt-4">
-      <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-        <ScrollPills v-if="activeView === 'chart'">
-          <ViewToggle
-            v-model="activeTab"
-            :items="segTabs"
-          />
-          <ViewToggle
-            v-model="chartRange"
-            :items="rangeItems"
-          />
-        </ScrollPills>
+  <div v-else class="space-y-4 pt-4">
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+      <ScrollPills>
+        <ViewToggle v-model="period" :items="periodItems" />
         <ViewToggle
-          v-else
           v-model="activeTab"
           :items="segTabs"
         />
         <ViewToggle
-          v-model="activeView"
-          class="self-end sm:self-auto shrink-0"
+          v-if="activeView === 'chart'"
+          v-model="chartRange"
+          :items="rangeItems"
         />
-      </div>
+      </ScrollPills>
+      <ViewToggle
+        v-model="activeView"
+        class="self-end sm:self-auto shrink-0"
+      />
+    </div>
 
-      <div v-if="activeView === 'chart'">
+    <div v-if="status === 'pending'" class="flex items-center justify-center py-16">
+      <UIcon name="i-lucide-loader-2" class="size-5 animate-spin text-dimmed" />
+    </div>
+    <ClientOnly v-else-if="hasData">
+      <div v-if="activeView === 'chart'" class="space-y-4">
         <div class="bg-elevated rounded-xl p-4">
           <h3 class="text-sm font-medium text-muted mb-2">
             {{ chartTitle }}
@@ -36,6 +36,15 @@
           <DeferredChart
             :option="chartOption"
             height="320px"
+          />
+        </div>
+        <div class="bg-elevated rounded-xl p-4">
+          <h3 class="text-sm font-medium text-muted mb-2">
+            {{ growthChartTitle }}
+          </h3>
+          <DeferredChart
+            :option="growthChartOption"
+            height="280px"
           />
         </div>
       </div>
@@ -63,31 +72,29 @@
           </span>
         </template>
       </UTable>
-    </div>
-  </ClientOnly>
-  <EmptyState
-    v-else
-    icon="i-lucide-pie-chart"
-  />
+    </ClientOnly>
+    <EmptyState
+      v-else
+      icon="i-lucide-pie-chart"
+    />
+  </div>
 </template>
 
 <script setup lang="ts">
 import type { FinancialPeriod } from '~/types'
 
-const props = defineProps<{ symbol: string, stockCurrency: string, period: FinancialPeriod }>()
+const props = defineProps<{ symbol: string, stockCurrency: string }>()
+const { finance } = useAppConfig()
+const period = ref<FinancialPeriod>(finance.defaultPeriod)
+const periodItems = usePeriodItems()
 
 const { t } = useI18n()
 const { formatCompact, formatPercent } = useFormatters()
-const { colors, axisLabel: axisColor, splitLine: splitColor } = useChartTheme()
-const { finance } = useAppConfig()
 
 const { status, error, refresh, hasData, currency, product: productData, geo: geoData }
-  = useSegmentationData(toRef(props, 'symbol'), toRef(props, 'stockCurrency'), toRef(props, 'period'))
+  = useSegmentationData(toRef(props, 'symbol'), toRef(props, 'stockCurrency'), period)
 
-const segmentColors = [
-  colors.primary, colors.secondary, colors.tertiary, colors.negative,
-  colors.neutral, colors.primaryLight, '#A8D8EA', '#E0C4A8',
-]
+const hasLoaded = useHasLoaded(status)
 
 const segTabs = [
   { label: t('stockDetail.segmentation.product'), value: 'product' as const },
@@ -95,14 +102,13 @@ const segTabs = [
 ]
 const activeTab = ref<'product' | 'geo'>('product')
 const activeView = ref<'chart' | 'table'>('chart')
-const chartRange = ref<string>(finance.defaultChartRange)
-const rangeItems = finance.chartRanges.map((r: string) => ({ label: r, value: r }))
+const { range: chartRange, rangeItems, sliceCount } = useChartRange(period)
 
 const current = computed(() => (activeTab.value === 'product' ? productData.value : geoData.value))
 const currentKeys = computed(() => current.value.keys)
 const currentYears = computed(() => current.value.years)
 const currentRows = computed(() => current.value.rows)
-const chartSliced = computed(() => current.value.stackedData.slice(-parseInt(chartRange.value)))
+const chartSliced = computed(() => current.value.stackedData.slice(-sliceCount.value))
 
 const segTableColumns = computed(() => [
   { accessorKey: 'segment', header: t('stockDetail.segmentation.segment'), id: 'segment' },
@@ -145,53 +151,28 @@ const chartTitle = computed(() => {
   const type = activeTab.value === 'product'
     ? t('stockDetail.segmentation.product')
     : t('stockDetail.segmentation.geographic')
-  const period = props.period === 'FY'
+  const periodLabel = period.value === 'FY'
     ? t('stockDetail.period.annual')
     : t('stockDetail.period.quarterly')
-  return t('stockDetail.segmentation.chartTitle', { type, period })
+  return t('stockDetail.segmentation.chartTitle', { type, period: periodLabel })
 })
 
-const chartOption = computed<ECOption>(() => ({
-  grid: { left: 60, right: 16, top: 32, bottom: 32 },
-  legend: {
-    top: 0,
-    textStyle: { fontSize: 11, color: axisColor.value },
-    type: 'scroll',
-  },
-  tooltip: {
-    trigger: 'axis',
-    formatter: (params: unknown) => {
-      const items = Array.isArray(params) ? params as Record<string, unknown>[] : [params as Record<string, unknown>]
-      const year = (items[0]?.axisValue as string) ?? ''
-      const rows = items
-        .map(p => `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${p.color};margin-right:6px"></span>${p.seriesName}: <b>${formatCompact(p.value as number, currency.value)}</b>`)
-        .join('<br/>')
-      return `<div style="font-size:12px"><b>${year}</b><br/>${rows}</div>`
-    },
-  },
-  xAxis: {
-    type: 'category',
-    data: chartSliced.value.map(d => String(d.year ?? '')),
-    axisLabel: { fontSize: 11, color: axisColor.value },
-    axisLine: { show: false },
-    axisTick: { show: false },
-  },
-  yAxis: {
-    type: 'value',
-    axisLabel: { formatter: (v: number) => formatCompact(v), fontSize: 11, color: axisColor.value },
-    splitLine: { lineStyle: { color: splitColor.value } },
-  },
-  series: currentKeys.value.map((key, i) => ({
-    name: key,
-    type: 'bar' as const,
-    stack: 'total',
-    data: chartSliced.value.map(d => Number(d[key]) || 0),
-    itemStyle: {
-      color: segmentColors[i % segmentColors.length],
-      borderRadius: i === currentKeys.value.length - 1 ? [4, 4, 0, 0] : [0, 0, 0, 0],
-    },
-  })),
-  animation: true,
-  animationDuration: 600,
-}))
+const growthSliced = computed(() => current.value.growthData.slice(-sliceCount.value))
+
+const growthChartTitle = computed(() => {
+  const type = activeTab.value === 'product'
+    ? t('stockDetail.segmentation.product')
+    : t('stockDetail.segmentation.geographic')
+  const periodLabel = period.value === 'FY'
+    ? t('stockDetail.period.annual')
+    : t('stockDetail.period.quarterly')
+  return t('stockDetail.segmentation.growthTitle', { type, period: periodLabel })
+})
+
+const { stackedChartOption: chartOption, growthChartOption } = useSegmentationChart({
+  keys: currentKeys,
+  stackedData: chartSliced,
+  growthData: growthSliced,
+  currency,
+})
 </script>

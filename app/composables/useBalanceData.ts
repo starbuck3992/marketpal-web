@@ -15,7 +15,7 @@ export function useBalanceData(symbol: Ref<string>, period: Ref<FinancialPeriod>
       totalDebt: s.totalDebt,
       netDebt: s.netDebt,
       debtToEquity: s.totalStockholdersEquity
-        ? Math.round((s.totalDebt / s.totalStockholdersEquity) * 100) / 100
+        ? s.totalDebt / s.totalStockholdersEquity
         : 0,
     })),
   )
