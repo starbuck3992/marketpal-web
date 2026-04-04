@@ -8,49 +8,56 @@ export default defineNuxtConfig({
       },
       charset: 'utf-8',
       viewport: 'width=device-width, initial-scale=1',
-      title: 'MarketPal - AI-Powered Portfolio Intelligence',
+      title: 'MarketPal x Chytrá Opice – Průvodce světem investic',
       titleTemplate: '%s | MarketPal',
       meta: [
         {
           name: 'description',
-          content: 'A Market Feed That Knows Your Portfolio.',
+          content: 'Tvůj průvodce světem investic. Analýza akcií, finanční data, konsenzus analytiků a insider trading – nejlepší nástroj pro aktivní investory.',
         },
         { name: 'author', content: 'MarketPal' },
         { name: 'theme-color', content: '#1B4AAE' },
+        { name: 'robots', content: 'index, follow' },
 
         // Open Graph
         { property: 'og:type', content: 'website' },
+        { property: 'og:locale', content: 'cs_CZ' },
         {
           property: 'og:title',
-          content: 'MarketPal - AI-Powered Portfolio Intelligence',
+          content: 'MarketPal x Chytrá Opice – Průvodce světem investic',
         },
         {
           property: 'og:description',
-          content: 'A Market Feed That Knows Your Portfolio.',
+          content: 'Tvůj průvodce světem investic. Analýza akcií, finanční data, konsenzus analytiků a insider trading – nejlepší nástroj pro aktivní investory.',
         },
         { property: 'og:site_name', content: 'MarketPal' },
+        { property: 'og:image', content: 'https://marketpal.io/og-image.png' },
+        { property: 'og:image:width', content: '1200' },
+        { property: 'og:image:height', content: '630' },
+        { property: 'og:url', content: 'https://marketpal.io' },
 
         // Twitter
         { name: 'twitter:card', content: 'summary_large_image' },
         {
           name: 'twitter:title',
-          content: 'MarketPal - AI-Powered Portfolio Intelligence',
+          content: 'MarketPal x Chytrá Opice – Průvodce světem investic',
         },
         {
           name: 'twitter:description',
-          content: 'A Market Feed That Knows Your Portfolio.',
+          content: 'Tvůj průvodce světem investic. Analýza akcií, finanční data, konsenzus analytiků a insider trading – nejlepší nástroj pro aktivní investory.',
         },
+        { name: 'twitter:image', content: 'https://marketpal.io/og-image.png' },
 
-        // Mobile
+        // Mobile / PWA
         { name: 'mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-capable', content: 'yes' },
         { name: 'apple-mobile-web-app-status-bar-style', content: 'default' },
         { name: 'apple-mobile-web-app-title', content: 'MarketPal' },
       ],
       link: [
-        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico' },
-        { rel: 'icon', type: 'image/png', sizes: '32x32', href: '/favicon-32x32.png' },
-        { rel: 'icon', type: 'image/png', sizes: '16x16', href: '/favicon-16x16.png' },
+        { rel: 'icon', type: 'image/svg+xml', href: '/favicon.svg' },
+        { rel: 'icon', type: 'image/x-icon', href: '/favicon.ico', sizes: 'any' },
+        { rel: 'icon', type: 'image/png', sizes: '96x96', href: '/favicon-96x96.png' },
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
         { rel: 'manifest', href: '/site.webmanifest' },
       ],
