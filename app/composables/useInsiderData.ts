@@ -1,15 +1,26 @@
 import { DateTime } from 'luxon'
 import type { InsiderTrade } from '~/types/api-models'
 
-const TRADE_HISTORY_MONTHS = 12
 const PRICE_PADDING_DAYS = 30
+
+export const INSIDER_RANGE_ITEMS = [
+  { label: '1M', value: '1M' },
+  { label: '3M', value: '3M' },
+  { label: '1Y', value: '1Y' },
+]
+
+export const INSIDER_RANGE_OFFSETS: Record<string, () => DateTime> = {
+  '1M': () => DateTime.now().minus({ months: 1 }),
+  '3M': () => DateTime.now().minus({ months: 3 }),
+  '1Y': () => DateTime.now().minus({ years: 1 }),
+}
 
 export interface TxTypeConfig {
   label: string
   icon: string
 }
 
-export function useInsiderData(symbol: Ref<string>, currency: Ref<string>) {
+export function useInsiderData(symbol: Ref<string>, currency: Ref<string>, range: Ref<string>) {
   const { t } = useI18n()
   const { formatPrice, formatCompact, formatInteger, formatDate, formatPercent, czPlural }
     = useFormatters()
@@ -44,17 +55,19 @@ export function useInsiderData(symbol: Ref<string>, currency: Ref<string>) {
     return (tr.securitiesTransacted / before) * 100
   }
 
-  const tradeTo = DateTime.now().toISODate()!
-  const tradeFrom = DateTime.now().minus({ months: TRADE_HISTORY_MONTHS }).toISODate()!
+  const tradeTo = computed(() => DateTime.now().toISODate()!)
+  const tradeFrom = computed(() =>
+    (INSIDER_RANGE_OFFSETS[range.value]?.() ?? DateTime.now().minus({ months: 3 })).toISODate()!,
+  )
 
   const { data, error, status, refresh } = useLazyAPI<InsiderTrade[]>(
-    () => `/stocks/${symbol.value}/insider-trading?from=${tradeFrom}&to=${tradeTo}`,
+    () => `/stocks/${symbol.value}/insider-trading?from=${tradeFrom.value}&to=${tradeTo.value}`,
     { server: false },
   )
   const hasLoaded = useHasLoaded(status)
 
-  const priceFrom = ref(DateTime.fromISO(tradeFrom).minus({ days: PRICE_PADDING_DAYS }).toISODate()!)
-  const priceTo = ref(DateTime.fromISO(tradeTo).plus({ days: PRICE_PADDING_DAYS }).toISODate()!)
+  const priceFrom = computed(() => DateTime.fromISO(tradeFrom.value).minus({ days: PRICE_PADDING_DAYS }).toISODate()!)
+  const priceTo = computed(() => DateTime.fromISO(tradeTo.value).plus({ days: PRICE_PADDING_DAYS }).toISODate()!)
   const { sorted: historicalPrices, status: priceStatus }
     = useHistoricalPrice(symbol, priceFrom, priceTo)
 
