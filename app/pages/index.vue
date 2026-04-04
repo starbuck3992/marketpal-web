@@ -167,8 +167,9 @@ const { openPopup: loginDiscord } = usePopup(
 );
 
 useHead({
-  title: "MarketPal — Již brzy",
-  meta: [{ name: "theme-color", content: "#040D1A" }],
+  title: 'MarketPal x Chytrá Opice – Průvodce světem investic',
+  titleTemplate: '',
+  meta: [{ name: 'theme-color', content: '#040D1A' }],
 });
 </script>
 

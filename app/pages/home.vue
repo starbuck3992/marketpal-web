@@ -50,7 +50,9 @@
 const popularStocks = usePopularStocks()
 
 useSeoMeta({
-  title: 'MarketPal',
-  description: 'MarketPal — Stock research and analysis platform',
+  title: 'Akcie',
+  description: 'Prozkoumej akcie, finanční data a analýzy na jednom místě.',
+  ogTitle: 'Akcie | MarketPal',
+  ogDescription: 'Prozkoumej akcie, finanční data a analýzy na jednom místě.',
 })
 </script>
