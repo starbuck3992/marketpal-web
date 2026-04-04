@@ -37,7 +37,7 @@
     <div v-if="status === 'pending'" class="flex items-center justify-center py-16">
       <UIcon name="i-lucide-loader-2" class="size-5 animate-spin text-dimmed" />
     </div>
-    <template v-else-if="data?.length">
+    <template v-else>
       <template v-if="viewMode === 'chart'">
         <ChartCard :title="t('stockDetail.insiders.chartTitle')">
           <div v-if="priceStatus === 'pending' || priceStatus === 'idle'" class="h-[320px]">
@@ -146,7 +146,6 @@
         </div>
       </template>
     </template>
-    <EmptyState v-else icon="i-lucide-user-check" />
   </div>
 </template>
 
