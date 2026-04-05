@@ -11,18 +11,14 @@
     </div>
 
     <!-- Pulse waves emanating from center -->
-    <div
-      class="pointer-events-none absolute inset-0 flex items-center justify-center"
-    >
+    <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
       <div class="landing-pulse-ring landing-pulse-ring--1" />
       <div class="landing-pulse-ring landing-pulse-ring--2" />
       <div class="landing-pulse-ring landing-pulse-ring--3" />
     </div>
 
     <!-- Orbital system -->
-    <div
-      class="pointer-events-none absolute inset-0 flex items-center justify-center"
-    >
+    <div class="pointer-events-none absolute inset-0 flex items-center justify-center">
       <div class="landing-orbit landing-orbit--1">
         <span class="landing-orbit-dot" />
       </div>
@@ -56,21 +52,19 @@
             width="160"
             height="160"
             class="relative z-2 h-24 w-24 drop-shadow-[0_0_40px_rgba(27,74,174,0.5)] sm:h-28 sm:w-28 lg:h-36 lg:w-36 xl:h-40 xl:w-40"
-          />
+          >
           <img
             src="/images/chytra-opice.jpg"
             alt="Chytrá Opice"
             width="160"
             height="160"
             class="relative z-1 -ml-5 h-20 w-20 rounded-full object-cover ring-3 ring-primary-950 drop-shadow-[0_0_30px_rgba(27,74,174,0.3)] sm:-ml-6 sm:h-24 sm:w-24 lg:-ml-8 lg:h-30 lg:w-30 xl:h-34 xl:w-34"
-          />
+          >
         </div>
       </div>
 
       <!-- Brand name -->
-      <h1
-        class="mb-4 text-4xl font-bold tracking-tight sm:mb-5 sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl"
-      >
+      <h1 class="mb-4 text-4xl font-bold tracking-tight sm:mb-5 sm:text-5xl md:text-6xl lg:text-7xl xl:text-8xl">
         MarketPal
       </h1>
 
@@ -84,10 +78,8 @@
           width="32"
           height="32"
           class="h-5 w-5 rounded-full object-cover sm:h-6 sm:w-6"
-        />
-        <span
-          class="text-xs font-medium tracking-wide text-primary-200/60 sm:text-sm lg:text-base"
         >
+        <span class="text-xs font-medium tracking-wide text-primary-200/60 sm:text-sm lg:text-base">
           {{ $t("landing.partnership") }}
         </span>
       </div>
@@ -96,24 +88,32 @@
       <div class="landing-line mb-6 sm:mb-8 lg:mb-10" />
 
       <!-- Tagline -->
-      <h2
-        class="mb-4 text-lg font-medium tracking-tight text-primary-200/60 sm:mb-14 sm:text-xl lg:mb-16 lg:text-2xl"
-      >
+      <h2 class="mb-4 text-lg font-medium tracking-tight text-primary-200/60 sm:mb-14 sm:text-xl lg:mb-16 lg:text-2xl">
         {{ $t("landing.tagline") }}
       </h2>
 
       <!-- Discord CTA -->
       <UButton
         size="xl"
-        class="landing-discord-btn mb-10 px-8 py-3 text-base font-semibold sm:mb-14 sm:px-10 sm:py-4 sm:text-lg lg:mb-16 cursor-pointer"
+        class="landing-discord-btn px-8 py-3 text-base font-semibold sm:px-10 sm:py-4 sm:text-lg cursor-pointer"
+        :class="loginError ? 'mb-8 sm:mb-10' : 'mb-10 sm:mb-14 lg:mb-16'"
         icon="i-simple-icons-discord"
         @click="loginDiscord()"
       >
         {{ $t("landing.discordCta") }}
       </UButton>
+      <p
+        v-show="loginError"
+        class="mb-2 text-sm text-error-400"
+      >
+        {{ loginError }}
+      </p>
 
       <!-- Divider -->
-      <div class="mx-auto mb-4 h-px w-48 bg-primary-500/15 sm:w-56" />
+      <div
+        v-show="!loginError"
+        class="mx-auto mb-4 h-px w-48 bg-primary-500/15 sm:w-56"
+      />
 
       <!-- Patreon fallback -->
       <p class="text-center text-sm text-primary-200/35">
@@ -122,7 +122,7 @@
           href="https://www.patreon.com/cw/ChytraOpice"
           target="_blank"
           rel="noopener noreferrer"
-          class="text-primary-400/60 underline underline-offset-2 transition-colors hover:text-primary-300"
+          class="font-semibold text-primary-300 underline underline-offset-2 transition-colors hover:text-primary-200"
         >
           {{ $t("landing.joinPatreon") }}
         </a>
@@ -140,31 +140,42 @@
 
 <script setup lang="ts">
 definePageMeta({
-  layout: "landing",
-});
+  layout: 'landing',
+})
 
-const authStore = useAuthStore();
-const { discordOAuthUrl } = useAuthConfig();
+const { t } = useI18n()
+const authStore = useAuthStore()
+const { discordOAuthUrl } = useAuthConfig()
+
+const loginError = ref<string | null>(null)
 
 const onLoginSuccess = async () => {
-  await authStore.refreshUser();
-  navigateTo("/home", { replace: true });
-};
+  loginError.value = null
+  await authStore.refreshUser()
+  navigateTo('/home', { replace: true })
+}
 
-const onLoginError = () => {};
+const onLoginError = () => {
+  loginError.value = t('landing.notPatreonMember')
+}
 
-const { openPopup: loginDiscord } = usePopup(
+const { openPopup } = usePopup(
   discordOAuthUrl.value,
   onLoginSuccess,
   onLoginError,
-  "discord-oauth",
-);
+  'discord-oauth',
+)
+
+const loginDiscord = () => {
+  loginError.value = null
+  openPopup()
+}
 
 useHead({
   title: 'MarketPal x Chytrá Opice – Průvodce světem investic',
   titleTemplate: '',
   meta: [{ name: 'theme-color', content: '#040D1A' }],
-});
+})
 </script>
 
 <style scoped>
@@ -319,11 +330,9 @@ useHead({
   position: absolute;
   inset: -20px;
   border-radius: 50%;
-  background: radial-gradient(
-    circle,
-    rgba(27, 74, 174, 0.35) 0%,
-    transparent 70%
-  );
+  background: radial-gradient(circle,
+      rgba(27, 74, 174, 0.35) 0%,
+      transparent 70%);
   animation: glow-pulse 4s ease-in-out infinite;
 }
 
@@ -331,12 +340,10 @@ useHead({
 .landing-line {
   height: 2px;
   width: 0;
-  background: linear-gradient(
-    90deg,
-    transparent,
-    var(--color-primary-500),
-    transparent
-  );
+  background: linear-gradient(90deg,
+      transparent,
+      var(--color-primary-500),
+      transparent);
   animation: line-expand 2s ease-out 0.3s forwards;
 }
 
@@ -361,6 +368,7 @@ useHead({
 
 /* ===== Keyframes ===== */
 @keyframes orb-float {
+
   0%,
   100% {
     transform: translate(0, 0) scale(1);
@@ -423,8 +431,7 @@ useHead({
 
   50% {
     opacity: 0.3;
-    transform: translate(calc((50vw - 100%) * 0.3), calc((50vh - 100%) * 0.3))
-      scale(1);
+    transform: translate(calc((50vw - 100%) * 0.3), calc((50vh - 100%) * 0.3)) scale(1);
   }
 
   85% {
@@ -433,12 +440,12 @@ useHead({
 
   100% {
     opacity: 0;
-    transform: translate(calc((50vw - 100%) * 0.6), calc((50vh - 100%) * 0.6))
-      scale(0.3);
+    transform: translate(calc((50vw - 100%) * 0.6), calc((50vh - 100%) * 0.6)) scale(0.3);
   }
 }
 
 @keyframes logo-float {
+
   0%,
   100% {
     transform: translateY(0);
@@ -450,6 +457,7 @@ useHead({
 }
 
 @keyframes glow-pulse {
+
   0%,
   100% {
     opacity: 0.5;
