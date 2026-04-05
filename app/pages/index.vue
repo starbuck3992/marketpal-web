@@ -105,18 +105,12 @@
       <!-- Discord CTA -->
       <UButton
         size="xl"
-        class="landing-discord-btn px-8 py-3 text-base font-semibold sm:mb-14 sm:px-10 sm:py-4 sm:text-lg lg:mb-16 cursor-pointer opacity-0 fixed left-0 top-0 w-10"
+        class="landing-discord-btn mb-10 px-8 py-3 text-base font-semibold sm:mb-14 sm:px-10 sm:py-4 sm:text-lg lg:mb-16 cursor-pointer"
         icon="i-simple-icons-discord"
         @click="loginDiscord()"
       >
         {{ $t("landing.discordCta") }}
       </UButton>
-
-      <h1
-        class="mb-4 text-xl font-bold tracking-tight sm:mb-10 lg:mb-16 sm:text-xl md:text-2xl lg:text-3xl"
-      >
-        Spouštíme brzy!
-      </h1>
 
       <!-- Divider -->
       <div class="mx-auto mb-4 h-px w-48 bg-primary-500/15 sm:w-56" />
