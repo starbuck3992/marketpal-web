@@ -98,18 +98,6 @@ const tabs = [
     value: 'financials',
   },
   {
-    label: t('stockDetail.tabs.keyMetrics'),
-    icon: 'i-lucide-gauge',
-    slot: 'metrics',
-    value: 'metrics',
-  },
-  {
-    label: t('stockDetail.tabs.margins'),
-    icon: 'i-lucide-percent',
-    slot: 'margins',
-    value: 'margins',
-  },
-  {
     label: t('stockDetail.tabs.balanceSheet'),
     icon: 'i-lucide-scale',
     slot: 'balance',
@@ -120,6 +108,18 @@ const tabs = [
     icon: 'i-lucide-banknote',
     slot: 'cashflow',
     value: 'cashflow',
+  },
+  {
+    label: t('stockDetail.tabs.keyMetrics'),
+    icon: 'i-lucide-gauge',
+    slot: 'metrics',
+    value: 'metrics',
+  },
+  {
+    label: t('stockDetail.tabs.margins'),
+    icon: 'i-lucide-percent',
+    slot: 'margins',
+    value: 'margins',
   },
   {
     label: t('stockDetail.tabs.segmentation'),

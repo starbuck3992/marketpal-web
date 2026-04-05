@@ -8,6 +8,7 @@ export function useChartRange(period?: Ref<FinancialPeriod>) {
   const QUARTERS_PER_YEAR = 4
 
   const sliceCount = computed(() => {
+    if (range.value === 'Max') return Infinity
     const years = parseInt(range.value)
     if (!period || period.value === 'FY') return years
     return years * QUARTERS_PER_YEAR
