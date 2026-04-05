@@ -77,7 +77,8 @@ const props = withDefaults(
   },
 )
 
-const { data, error, status, refresh } = useAPI<StockNews[]>(
+const { data, error, status, refresh } = useLazyAPI<StockNews[]>(
   () => `/stocks/${props.symbol}/news?limit=5`,
+  { server: false },
 )
 </script>

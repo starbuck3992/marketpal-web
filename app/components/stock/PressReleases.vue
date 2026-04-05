@@ -67,7 +67,8 @@ const props = defineProps<{
   symbol: string
 }>()
 
-const { data, error, status, refresh } = useAPI<PressRelease[]>(
+const { data, error, status, refresh } = useLazyAPI<PressRelease[]>(
   () => `/stocks/${props.symbol}/press-releases?limit=3`,
+  { server: false },
 )
 </script>

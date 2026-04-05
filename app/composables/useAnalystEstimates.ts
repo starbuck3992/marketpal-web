@@ -1,30 +1,27 @@
 import type { AnalystEstimate } from '~/types/api-models'
 import type { FinancialPeriod } from '~/types'
 
+const PERIOD_ORDER: Record<string, number> = { Q1: 1, Q2: 2, Q3: 3, Q4: 4, FY: 5 }
+
+export function estimateKey(e: { fiscalYear: number, period: string }) {
+  return `${e.fiscalYear}-${e.period}`
+}
+
 export function useAnalystEstimates(
   symbol: Ref<string>,
   period: Ref<FinancialPeriod>,
 ) {
-  const enabled = computed(() => period.value !== 'quarter')
-
   const { data, error, status, refresh } = useLazyAPI<AnalystEstimate[]>(
-    () => `/stocks/${symbol.value}/analyst-estimates?period=FY&limit=15`,
-    {
-      server: false,
-    },
+    () => `/stocks/${symbol.value}/analyst-estimates?period=${period.value}&limit=40`,
+    { server: false },
   )
 
   const sorted = computed(() =>
-    [...(data.value ?? [])].sort((a, b) => a.fiscalYear - b.fiscalYear),
+    [...(data.value ?? [])].sort((a, b) => {
+      if (a.fiscalYear !== b.fiscalYear) return a.fiscalYear - b.fiscalYear
+      return (PERIOD_ORDER[a.period] ?? 0) - (PERIOD_ORDER[b.period] ?? 0)
+    }),
   )
 
-  function futureEstimates(lastActualYear: number) {
-    return sorted.value.filter(e => e.fiscalYear > lastActualYear)
-  }
-
-  function historicalEstimates(lastActualYear: number) {
-    return sorted.value.filter(e => e.fiscalYear <= lastActualYear)
-  }
-
-  return { data, sorted, error, status, refresh, enabled, futureEstimates, historicalEstimates }
+  return { data, sorted, error, status, refresh }
 }

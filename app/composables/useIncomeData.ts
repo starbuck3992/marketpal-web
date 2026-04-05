@@ -12,6 +12,8 @@ export function useIncomeData(symbol: Ref<string>, period: Ref<FinancialPeriod>)
   const chartData = computed(() =>
     sorted.value.map(s => ({
       year: xLabel(s),
+      fiscalYear: s.fiscalYear,
+      period: s.period,
       revenue: s.revenue,
       costOfRevenue: s.costOfRevenue,
       grossProfit: s.grossProfit,

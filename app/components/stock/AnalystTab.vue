@@ -86,7 +86,7 @@
         </div>
       </div>
 
-      <div v-if="estimatesEnabled && estimateChartData.length">
+      <div v-if="estimateChartData.length">
         <h3 class="text-sm font-medium text-muted mb-3">
           {{ t('stockDetail.analyst.estimates') }}
         </h3>
@@ -128,7 +128,7 @@ const hasLoaded = useHasLoaded(incomeStatus)
 const { formatPrice, formatPct } = useFormatters()
 const { t } = useI18n()
 
-const { futureEstimates, historicalEstimates, enabled: estimatesEnabled, sorted: estimateChartData } = useAnalystEstimates(symbolRef, periodRef)
+const { sorted: estimateChartData } = useAnalystEstimates(symbolRef, periodRef)
 
 const priceTarget = usePriceTarget(symbolRef)
 const rating = useAnalystRating(symbolRef)
@@ -146,12 +146,11 @@ const {
   ratingData: () => rating.data.value,
   totalRatings: () => rating.totalRatings.value,
   chartData,
-  futureEstimates,
-  historicalEstimates,
+  sortedEstimates: estimateChartData,
 })
 
 const hasAnyData = computed(() => {
-  return (estimatesEnabled.value && estimateChartData.value.length > 0)
+  return estimateChartData.value.length > 0
     || priceTarget.data.value != null
     || rating.data.value != null
 })

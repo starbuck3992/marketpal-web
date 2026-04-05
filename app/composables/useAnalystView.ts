@@ -1,8 +1,9 @@
 import type { AnalystEstimate, GradesConsensus, PriceTargetConsensus } from '~/types/api-models'
+import { estimateKey } from '~/composables/useAnalystEstimates'
 
-const NUM_ACTUAL_YEARS = 5
 const GAUGE_PADDING_RATIO = 0.1
 const GAUGE_PADDING_FALLBACK = 1
+const PERIOD_ORDER: Record<string, number> = { Q1: 1, Q2: 2, Q3: 3, Q4: 4, FY: 5 }
 
 interface PriceTargetGauge {
   currentPricePosition: number
@@ -35,11 +36,18 @@ interface EstimateMetricConfig {
 
 interface ChartDataRow {
   year: string
+  fiscalYear: number
+  period: string
   revenue: number
   ebitda: number
   netIncome: number
   epsDiluted: number
   [k: string]: unknown
+}
+
+function estimateLabel(e: { fiscalYear: number, period: string }): string {
+  if (e.period === 'FY') return String(e.fiscalYear)
+  return `${e.period} '${String(e.fiscalYear).slice(-2)}`
 }
 
 export function useAnalystView(opts: {
@@ -49,8 +57,7 @@ export function useAnalystView(opts: {
   ratingData: () => GradesConsensus | null | undefined
   totalRatings: () => number
   chartData: Ref<ChartDataRow[]>
-  futureEstimates: (lastActualYear: number) => AnalystEstimate[]
-  historicalEstimates: (lastActualYear: number) => AnalystEstimate[]
+  sortedEstimates: Ref<AnalystEstimate[]>
 }) {
   const { colors, axisLabel: axisColor, splitLine: splitColor, tooltipMuted } = useChartTheme()
   const { formatCompact, formatRatio } = useFormatters()
@@ -116,15 +123,29 @@ export function useAnalystView(opts: {
   ]
 
   function prepareEstimateData(m: EstimateMetricConfig) {
-    const actuals = opts.chartData.value.slice(-NUM_ACTUAL_YEARS)
-    const lastActualYear = actuals.length ? parseInt(actuals[actuals.length - 1]!.year) : 0
-    const future = opts.futureEstimates(lastActualYear)
-    const historical = opts.historicalEstimates(lastActualYear)
-    const histByYear = new Map(historical.map(e => [e.fiscalYear, e]))
+    const rows = opts.chartData.value
+    const isQuarterly = rows.length > 0 && rows[0]!.period !== 'FY'
+    const numActuals = isQuarterly ? 12 : 5
+
+    const actuals = rows.slice(-numActuals)
+    const actualKeys = new Set(actuals.map(r => estimateKey(r)))
+    const lastActual = actuals[actuals.length - 1]
+
+    const estimates = opts.sortedEstimates.value
+    const histByKey = new Map(
+      estimates.filter(e => actualKeys.has(estimateKey(e))).map(e => [estimateKey(e), e]),
+    )
+    const future = lastActual
+      ? estimates.filter((e) => {
+          if (e.fiscalYear > lastActual.fiscalYear) return true
+          if (e.fiscalYear < lastActual.fiscalYear) return false
+          return (PERIOD_ORDER[e.period] ?? 0) > (PERIOD_ORDER[lastActual.period] ?? 0)
+        })
+      : estimates
 
     const xLabels = [
       ...actuals.map(d => d.year),
-      ...future.map(e => `${e.fiscalYear}E`),
+      ...future.map(e => `${estimateLabel(e)} E`),
     ]
 
     const barData: (number | null)[] = [
@@ -134,7 +155,11 @@ export function useAnalystView(opts: {
 
     const lastActualVal = actuals.length ? actuals[actuals.length - 1]![m.key] as number : null
 
-    return { actuals, future, histByYear, xLabels, barData, lastActualVal }
+    // label → estimate lookup (used by tooltip)
+    const estByLabel = new Map<string, AnalystEstimate>()
+    for (const e of estimates) estByLabel.set(estimateLabel(e), e)
+
+    return { actuals, future, histByKey, estByLabel, xLabels, barData, lastActualVal }
   }
 
   function buildEstLine(
@@ -142,12 +167,12 @@ export function useAnalystView(opts: {
     suffix: string,
     actuals: ChartDataRow[],
     future: AnalystEstimate[],
-    histByYear: Map<number, AnalystEstimate>,
+    histByKey: Map<string, AnalystEstimate>,
     lastActualVal: number | null,
   ): (number | null)[] {
     const line: (number | null)[] = [
-      ...actuals.map(d => {
-        const est = histByYear.get(parseInt(d.year))
+      ...actuals.map((d) => {
+        const est = histByKey.get(estimateKey(d))
         return est ? (est as unknown as Record<string, number>)[`${m.field}${suffix}`] ?? null : null
       }),
       ...future.map(e => (e as unknown as Record<string, number>)[`${m.field}${suffix}`] ?? null),
@@ -160,8 +185,7 @@ export function useAnalystView(opts: {
 
   function buildTooltipFormatter(
     m: EstimateMetricConfig,
-    future: AnalystEstimate[],
-    histByYear: Map<number, AnalystEstimate>,
+    estByLabel: Map<string, AnalystEstimate>,
     formatValue: (v: number) => string,
   ) {
     return (params: unknown) => {
@@ -170,22 +194,22 @@ export function useAnalystView(opts: {
       if (!first) return ''
       const label = (first.axisValue as string) ?? ''
 
-      if (String(label).endsWith('E')) {
-        return formatFutureTooltip(m, label, future, formatValue)
+      if (String(label).endsWith(' E')) {
+        return formatFutureTooltip(m, label, estByLabel, formatValue)
       }
 
-      return formatActualTooltip(m, label, list, histByYear, formatValue)
+      return formatActualTooltip(m, label, list, estByLabel, formatValue)
     }
   }
 
   function formatFutureTooltip(
     m: EstimateMetricConfig,
     label: string,
-    future: AnalystEstimate[],
+    estByLabel: Map<string, AnalystEstimate>,
     formatValue: (v: number) => string,
   ): string {
-    const yearStr = String(label).replace('E', '')
-    const est = future.find(e => String(e.fiscalYear) === yearStr)
+    const key = label.replace(/ E$/, '')
+    const est = estByLabel.get(key)
     if (!est) return ''
 
     const rec = est as unknown as Record<string, number>
@@ -200,12 +224,12 @@ export function useAnalystView(opts: {
     m: EstimateMetricConfig,
     label: string,
     list: Record<string, unknown>[],
-    histByYear: Map<number, AnalystEstimate>,
+    estByLabel: Map<string, AnalystEstimate>,
     formatValue: (v: number) => string,
   ): string {
     const barItem = list.find(p => (p as Record<string, unknown>).seriesType === 'bar')
     const actualVal = (barItem?.value ?? null) as number | null
-    const histEst = histByYear.get(parseInt(String(label)))
+    const histEst = estByLabel.get(label)
 
     let html = `<div style="font-size:12px"><b>${label}</b>`
     if (actualVal != null) html += `<br/>${t('stockDetail.analyst.actual')}: <b>${formatValue(actualVal)}</b>`
@@ -286,13 +310,13 @@ export function useAnalystView(opts: {
   }
 
   function buildEstimateOption(m: EstimateMetricConfig): ECOption {
-    const { actuals, future, histByYear, xLabels, barData, lastActualVal } = prepareEstimateData(m)
+    const { actuals, future, histByKey, estByLabel, xLabels, barData, lastActualVal } = prepareEstimateData(m)
     const isSmallNumber = m.key === 'epsDiluted'
     const formatValue = (v: number) => m.format ? m.format(v) : formatCompact(v)
 
-    const estAvgLine = buildEstLine(m, 'Avg', actuals, future, histByYear, lastActualVal)
-    const estHighLine = buildEstLine(m, 'High', actuals, future, histByYear, lastActualVal)
-    const estLowLine = buildEstLine(m, 'Low', actuals, future, histByYear, lastActualVal)
+    const estAvgLine = buildEstLine(m, 'Avg', actuals, future, histByKey, lastActualVal)
+    const estHighLine = buildEstLine(m, 'High', actuals, future, histByKey, lastActualVal)
+    const estLowLine = buildEstLine(m, 'Low', actuals, future, histByKey, lastActualVal)
 
     return {
       grid: { left: isSmallNumber ? 45 : 60, right: 16, top: 28, bottom: 24 },
@@ -302,7 +326,7 @@ export function useAnalystView(opts: {
       },
       tooltip: {
         trigger: 'axis',
-        formatter: buildTooltipFormatter(m, future, histByYear, formatValue),
+        formatter: buildTooltipFormatter(m, estByLabel, formatValue),
       },
       xAxis: {
         type: 'category',

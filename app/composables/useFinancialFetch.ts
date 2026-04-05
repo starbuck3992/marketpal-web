@@ -16,7 +16,6 @@ export function useFinancialFetch<T extends HasPeriodAndYear>(
   symbol: Ref<string>,
   period: Ref<FinancialPeriod>,
   stockCurrency: Ref<string> = ref(''),
-  options: { server?: boolean } = {},
 ) {
   const { formatCompact } = useFormatters()
   const fetchLimit = computed(() => (period.value === 'quarter' ? 40 : 10))
@@ -24,9 +23,7 @@ export function useFinancialFetch<T extends HasPeriodAndYear>(
   const { data, error, status, refresh } = useLazyAPI<T[]>(
     () =>
       `/stocks/${symbol.value}/${endpoint}?period=${period.value}&limit=${fetchLimit.value}`,
-    {
-      server: options.server ?? false,
-    },
+    { server: false },
   )
 
   const sorted = computed(() => [...(data.value ?? [])].reverse())

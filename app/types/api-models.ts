@@ -231,6 +231,78 @@ export interface KeyMetricsTtm {
   netCurrentAssetValue: number | null
 }
 
+// GET /stocks/{ticker}/ratios-ttm
+export interface RatiosTtm {
+  // Profitability margins
+  grossProfitMargin: number | null
+  ebitMargin: number | null
+  ebitdaMargin: number | null
+  operatingProfitMargin: number | null
+  pretaxProfitMargin: number | null
+  continuousOperationsProfitMargin: number | null
+  netProfitMargin: number | null
+  bottomLineProfitMargin: number | null
+  // Efficiency / turnover
+  receivablesTurnover: number | null
+  payablesTurnover: number | null
+  inventoryTurnover: number | null
+  fixedAssetTurnover: number | null
+  assetTurnover: number | null
+  // Liquidity
+  currentRatio: number | null
+  quickRatio: number | null
+  solvencyRatio: number | null
+  cashRatio: number | null
+  // Valuation
+  priceToEarningsRatio: number | null
+  priceToEarningsGrowthRatio: number | null
+  forwardPriceToEarningsGrowthRatio: number | null
+  priceToBookRatio: number | null
+  priceToSalesRatio: number | null
+  priceToFreeCashFlowRatio: number | null
+  priceToOperatingCashFlowRatio: number | null
+  // Leverage
+  debtToAssetsRatio: number | null
+  debtToEquityRatio: number | null
+  debtToCapitalRatio: number | null
+  longTermDebtToCapitalRatio: number | null
+  financialLeverageRatio: number | null
+  // Cash flow
+  workingCapitalTurnoverRatio: number | null
+  operatingCashFlowRatio: number | null
+  operatingCashFlowSalesRatio: number | null
+  freeCashFlowOperatingCashFlowRatio: number | null
+  debtServiceCoverageRatio: number | null
+  interestCoverageRatio: number | null
+  shortTermOperatingCashFlowCoverageRatio: number | null
+  operatingCashFlowCoverageRatio: number | null
+  capitalExpenditureCoverageRatio: number | null
+  // Dividend
+  dividendPaidAndCapexCoverageRatio: number | null
+  dividendPayoutRatio: number | null
+  dividendYield: number | null
+  dividendPerShare: number | null
+  // Per-share
+  enterpriseValue: number | null
+  revenuePerShare: number | null
+  netIncomePerShare: number | null
+  interestDebtPerShare: number | null
+  cashPerShare: number | null
+  bookValuePerShare: number | null
+  tangibleBookValuePerShare: number | null
+  shareholdersEquityPerShare: number | null
+  operatingCashFlowPerShare: number | null
+  capexPerShare: number | null
+  freeCashFlowPerShare: number | null
+  // Other
+  netIncomePerEbt: number | null
+  ebtPerEbit: number | null
+  priceToFairValue: number | null
+  debtToMarketCap: number | null
+  effectiveTaxRate: number | null
+  enterpriseValueMultiple: number | null
+}
+
 // GET /stocks/{ticker}/revenue-product-segmentation?period={period}&limit={limit}
 export interface RevenueProductSegmentation {
   date: string

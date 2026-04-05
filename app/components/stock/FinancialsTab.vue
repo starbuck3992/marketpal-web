@@ -74,7 +74,7 @@ const categoryItems = [
 ]
 
 type CategoryKey = 'all' | 'revenueProfit' | 'earnings' | 'expenses'
-type MetricKey = keyof Omit<(typeof chartData)['value'][number], 'year'>
+type MetricKey = keyof Omit<(typeof chartData)['value'][number], 'year' | 'fiscalYear' | 'period'>
 
 interface MetricConfig {
   key: MetricKey
