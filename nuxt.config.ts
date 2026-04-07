@@ -150,6 +150,10 @@ export default defineNuxtConfig({
     },
   },
 
+  clarity: {
+    id: 'qucb3p8vyx',
+  },
+
   ssr: true,
 
   vite: {
