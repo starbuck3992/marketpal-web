@@ -133,7 +133,8 @@
       "geographic": "Regiony",
       "segment": "Segment",
       "chartTitle": "Tržby dle segmentu — {type} ({period})",
-      "other": "Ostatní"
+      "other": "Ostatní",
+      "totalRevenue": "Revenue"
     },
     "analyst": {
       "title": "Analyst Estimates",

@@ -54,6 +54,13 @@
           />
         </div>
 
+        <div class="bg-elevated rounded-xl p-4">
+          <DeferredChart
+            :option="sankeyOption"
+            height="300px"
+          />
+        </div>
+
         <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div
             v-for="seg in perSegmentCharts"
@@ -180,11 +187,22 @@ const chartTitle = computed(() => {
   return t('stockDetail.segmentation.chartTitle', { type, period: periodLabel })
 })
 
-const { stackedChartOption: chartOption, segmentChartOption } = useSegmentationChart({
+const {
+  stackedChartOption: chartOption,
+  segmentChartOption,
+  sankeyChartOption,
+} = useSegmentationChart({
   keys: currentKeys,
   stackedData: chartSliced,
   currency,
 })
+
+const sankeyOption = computed(() =>
+  sankeyChartOption(
+    currentRows.value,
+    t('stockDetail.segmentation.totalRevenue'),
+  ),
+)
 
 const rawSliced = computed(() => current.value.rawStacked.slice(-sliceCount.value))
 

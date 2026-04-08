@@ -135,5 +135,70 @@ export function useSegmentationChart(opts: {
     }
   }
 
-  return { stackedChartOption, segmentChartOption }
+  function sankeyChartOption(
+    rows: { name: string, value: number }[],
+    totalLabel: string,
+  ): ECOption {
+    const filtered = rows.filter(r => r.value > 0)
+    const total = filtered.reduce((sum, r) => sum + r.value, 0)
+
+    return {
+      tooltip: {
+        trigger: 'item',
+        formatter: (p: unknown) => {
+          const item = p as Record<string, unknown>
+          if (item.dataType === 'edge') {
+            const d = item.data as { value: number }
+            const val = formatCompact(d.value, opts.currency.value)
+            return `<div style="font-size:12px">${item.name}<br/><b>${val}</b></div>`
+          }
+          const d = item.data as { value?: number }
+          const val = d.value ?? total
+          return `<div style="font-size:12px"><b>${item.name}</b><br/>${formatCompact(val, opts.currency.value)}</div>`
+        },
+      },
+      series: [{
+        type: 'sankey',
+        layoutIterations: 0,
+        draggable: false,
+        nodeGap: 12,
+        nodeWidth: 20,
+        left: '15%',
+        right: '15%',
+        top: 8,
+        bottom: 8,
+        data: [
+          ...filtered.map((r, i) => ({
+            name: r.name,
+            itemStyle: {
+              color: segmentColors[i % segmentColors.length],
+            },
+          })),
+          {
+            name: totalLabel,
+            itemStyle: { color: axisColor.value },
+          },
+        ],
+        links: filtered.map((r, i) => ({
+          source: r.name,
+          target: totalLabel,
+          value: r.value,
+          lineStyle: {
+            color: segmentColors[i % segmentColors.length],
+            opacity: 0.3,
+          },
+        })),
+        label: {
+          show: true,
+          fontSize: 11,
+          color: axisColor.value,
+        },
+        emphasis: { focus: 'adjacency' },
+      }],
+      animation: true,
+      animationDuration: 600,
+    }
+  }
+
+  return { stackedChartOption, segmentChartOption, sankeyChartOption }
 }
