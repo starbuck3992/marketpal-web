@@ -19,7 +19,8 @@ export function useSegmentationChart(opts: {
       formatter: (params: unknown) => {
         const items = Array.isArray(params) ? params as Record<string, unknown>[] : [params as Record<string, unknown>]
         const year = (items[0]?.axisValue as string) ?? ''
-        const rows = items
+        const rows = [...items].reverse()
+          .filter(p => (p.value as number) !== 0)
           .map(p => `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${p.color};margin-right:6px"></span>${p.seriesName}: <b>${formatCompact(p.value as number, opts.currency.value)}</b>`)
           .join('<br/>')
         return `<div style="font-size:12px"><b>${year}</b><br/>${rows}</div>`
@@ -50,8 +51,8 @@ export function useSegmentationChart(opts: {
         show: true,
         position: 'inside' as const,
         formatter: (p: unknown) => {
-          const v = formatCompact((p as { value: number }).value, opts.currency.value)
-          return v === '0' ? '' : v
+          const val = (p as { value: number }).value
+          return val ? formatCompact(val, opts.currency.value) : ''
         },
         fontSize: 10,
         color: '#fff',
