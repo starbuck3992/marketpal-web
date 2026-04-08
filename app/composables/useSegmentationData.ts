@@ -72,31 +72,6 @@ function toStackedData(items: SegData[]) {
   return items.map(d => ({ year: String(d.fiscalYear), ...d.segments }))
 }
 
-export function toPctStacked(data: Record<string, unknown>[], keys: string[]) {
-  return data.map(row => {
-    const total = keys.reduce((sum, k) => sum + (Number(row[k]) || 0), 0)
-    const pctRow: Record<string, unknown> = { year: row.year }
-    for (const k of keys)
-      pctRow[k] = total ? (Number(row[k]) / total) * 100 : 0
-    return pctRow
-  })
-}
-
-export function toGrowthData(data: Record<string, unknown>[], keys: string[]) {
-  return data.map((row, i) => {
-    const growthRow: Record<string, unknown> = { year: row.year }
-    if (i > 0) {
-      const prev = data[i - 1]!
-      for (const k of keys) {
-        const cur = Number(row[k]) || 0
-        const prv = Number(prev[k]) || 0
-        growthRow[k] = prv ? ((cur - prv) / Math.abs(prv)) * 100 : null
-      }
-    }
-    return growthRow
-  })
-}
-
 const MAX_CHART_SEGMENTS = 4
 
 function groupSmallSegments(
@@ -127,10 +102,11 @@ function groupSmallSegments(
 
 export interface SegmentDataSet {
   keys: string[]
+  allKeys: string[]
   years: number[]
   rows: SegmentRow[]
   stackedData: Record<string, unknown>[]
-  growthData: Record<string, unknown>[]
+  rawStacked: Record<string, unknown>[]
 }
 
 export function useSegmentationData(
@@ -182,10 +158,11 @@ export function useSegmentationData(
     const { keys, data: stacked } = groupSmallSegments(rawStacked, allKeys, otherLabel.value)
     return {
       keys,
+      allKeys,
       years: items.map(d => d.fiscalYear),
       rows: buildSegmentRows(items),
       stackedData: stacked,
-      growthData: toGrowthData(stacked, keys),
+      rawStacked,
     }
   })
 
@@ -196,10 +173,11 @@ export function useSegmentationData(
     const { keys, data: stacked } = groupSmallSegments(rawStacked, allKeys, otherLabel.value)
     return {
       keys,
+      allKeys,
       years: items.map(d => d.fiscalYear),
       rows: buildSegmentRows(items),
       stackedData: stacked,
-      growthData: toGrowthData(stacked, keys),
+      rawStacked,
     }
   })
 

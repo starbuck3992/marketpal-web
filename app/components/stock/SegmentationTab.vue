@@ -4,10 +4,16 @@
     v-else-if="error"
     :retry="refresh"
   />
-  <div v-else class="space-y-4 pt-4">
+  <div
+    v-else
+    class="space-y-4 pt-4"
+  >
     <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
       <ScrollPills>
-        <ViewToggle v-model="period" :items="periodItems" />
+        <ViewToggle
+          v-model="period"
+          :items="periodItems"
+        />
         <ViewToggle
           v-model="activeTab"
           :items="segTabs"
@@ -24,11 +30,20 @@
       />
     </div>
 
-    <div v-if="status === 'pending'" class="flex items-center justify-center py-16">
-      <UIcon name="i-lucide-loader-2" class="size-5 animate-spin text-dimmed" />
+    <div
+      v-if="status === 'pending'"
+      class="flex items-center justify-center py-16"
+    >
+      <UIcon
+        name="i-lucide-loader-2"
+        class="size-5 animate-spin text-dimmed"
+      />
     </div>
     <ClientOnly v-else-if="hasData">
-      <div v-if="activeView === 'chart'" class="space-y-4">
+      <div
+        v-if="activeView === 'chart'"
+        class="space-y-4"
+      >
         <div class="bg-elevated rounded-xl p-4">
           <h3 class="text-sm font-medium text-muted mb-2">
             {{ chartTitle }}
@@ -38,14 +53,21 @@
             height="320px"
           />
         </div>
-        <div class="bg-elevated rounded-xl p-4">
-          <h3 class="text-sm font-medium text-muted mb-2">
-            {{ growthChartTitle }}
-          </h3>
-          <DeferredChart
-            :option="growthChartOption"
-            height="280px"
-          />
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+          <div
+            v-for="seg in perSegmentCharts"
+            :key="seg.name"
+            class="bg-elevated rounded-xl p-4"
+          >
+            <h3 class="text-sm font-medium text-muted mb-2">
+              {{ seg.name }}
+            </h3>
+            <DeferredChart
+              :option="seg.option"
+              height="200px"
+            />
+          </div>
         </div>
       </div>
 
@@ -90,6 +112,7 @@ const periodItems = usePeriodItems()
 
 const { t } = useI18n()
 const { formatCompact, formatPercent } = useFormatters()
+const { segmentColors } = useChartTheme()
 
 const { status, error, refresh, hasData, currency, product: productData, geo: geoData }
   = useSegmentationData(toRef(props, 'symbol'), toRef(props, 'stockCurrency'), period)
@@ -157,22 +180,23 @@ const chartTitle = computed(() => {
   return t('stockDetail.segmentation.chartTitle', { type, period: periodLabel })
 })
 
-const growthSliced = computed(() => current.value.growthData.slice(-sliceCount.value))
-
-const growthChartTitle = computed(() => {
-  const type = activeTab.value === 'product'
-    ? t('stockDetail.segmentation.product')
-    : t('stockDetail.segmentation.geographic')
-  const periodLabel = period.value === 'FY'
-    ? t('stockDetail.period.annual')
-    : t('stockDetail.period.quarterly')
-  return t('stockDetail.segmentation.growthTitle', { type, period: periodLabel })
-})
-
-const { stackedChartOption: chartOption, growthChartOption } = useSegmentationChart({
+const { stackedChartOption: chartOption, segmentChartOption } = useSegmentationChart({
   keys: currentKeys,
   stackedData: chartSliced,
-  growthData: growthSliced,
   currency,
+})
+
+const rawSliced = computed(() => current.value.rawStacked.slice(-sliceCount.value))
+
+const perSegmentCharts = computed(() => {
+  const years = rawSliced.value.map(d => String(d.year ?? ''))
+  return current.value.allKeys.map((key, i) => ({
+    name: key,
+    option: segmentChartOption(
+      years,
+      rawSliced.value.map(d => Number(d[key]) || 0),
+      segmentColors[i % segmentColors.length]!,
+    ),
+  }))
 })
 </script>
