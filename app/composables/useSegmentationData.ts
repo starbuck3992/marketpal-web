@@ -97,6 +97,34 @@ export function toGrowthData(data: Record<string, unknown>[], keys: string[]) {
   })
 }
 
+const MAX_CHART_SEGMENTS = 4
+
+function groupSmallSegments(
+  stacked: Record<string, unknown>[],
+  allKeys: string[],
+  otherLabel: string,
+): { keys: string[], data: Record<string, unknown>[] } {
+  if (allKeys.length <= MAX_CHART_SEGMENTS) return { keys: allKeys, data: stacked }
+
+  const totals = new Map<string, number>()
+  for (const key of allKeys) {
+    const sum = stacked.reduce((acc, row) => acc + (Number(row[key]) || 0), 0)
+    totals.set(key, sum)
+  }
+  const sorted = [...totals.entries()].sort((a, b) => b[1] - a[1])
+  const topKeys = sorted.slice(0, MAX_CHART_SEGMENTS).map(([k]) => k)
+  const otherKeys = sorted.slice(MAX_CHART_SEGMENTS).map(([k]) => k)
+
+  const grouped = stacked.map(row => {
+    const newRow: Record<string, unknown> = { year: row.year }
+    for (const k of topKeys) newRow[k] = row[k]
+    newRow[otherLabel] = otherKeys.reduce((sum, k) => sum + (Number(row[k]) || 0), 0)
+    return newRow
+  })
+
+  return { keys: [...topKeys, otherLabel], data: grouped }
+}
+
 export interface SegmentDataSet {
   keys: string[]
   years: number[]
@@ -110,6 +138,8 @@ export function useSegmentationData(
   stockCurrency: Ref<string>,
   period: Ref<FinancialPeriod>,
 ) {
+  const { t } = useI18n()
+
   const product = fetchSegmentation<RevenueProductSegmentation>(
     'revenue-product-segmentation',
     symbol,
@@ -143,10 +173,13 @@ export function useSegmentationData(
       ?? stockCurrency.value,
   )
 
+  const otherLabel = computed(() => t('stockDetail.segmentation.other'))
+
   const productData = computed<SegmentDataSet>(() => {
     const items = product.sorted.value
-    const keys = collectKeys(items)
-    const stacked = toStackedData(items)
+    const allKeys = collectKeys(items)
+    const rawStacked = toStackedData(items)
+    const { keys, data: stacked } = groupSmallSegments(rawStacked, allKeys, otherLabel.value)
     return {
       keys,
       years: items.map(d => d.fiscalYear),
@@ -158,8 +191,9 @@ export function useSegmentationData(
 
   const geoData = computed<SegmentDataSet>(() => {
     const items = geo.sorted.value
-    const keys = collectKeys(items)
-    const stacked = toStackedData(items)
+    const allKeys = collectKeys(items)
+    const rawStacked = toStackedData(items)
+    const { keys, data: stacked } = groupSmallSegments(rawStacked, allKeys, otherLabel.value)
     return {
       keys,
       years: items.map(d => d.fiscalYear),

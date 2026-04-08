@@ -133,7 +133,8 @@
       "geographic": "Regiony",
       "segment": "Segment",
       "chartTitle": "Tržby dle segmentu — {type} ({period})",
-      "growthTitle": "Růst segmentů YoY — {type} ({period})"
+      "growthTitle": "Růst segmentů YoY — {type} ({period})",
+      "other": "Ostatní"
     },
     "analyst": {
       "title": "Analyst Estimates",
