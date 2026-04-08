@@ -65,9 +65,12 @@
 import type { TableColumn } from '@nuxt/ui'
 import type { FinancialTableRow, FinancialTableColumn } from '~/types'
 
+import { rangeToSliceCount } from '~/composables/useChartRange'
+
 const props = defineProps<{
   data: FinancialTableRow[]
   columns: FinancialTableColumn[]
+  period?: import('~/types').FinancialPeriod
 }>()
 
 const { colors, axisLabel: axisColor, splitLine: splitColor } = useChartTheme()
@@ -102,8 +105,8 @@ function setPopoverRange(metric: string, range: string) {
 }
 
 function slicedChartData(data: { year: string, value: number }[], metric: string) {
-  const range = getPopoverRange(metric)
-  return data.slice(-parseInt(range.replace(/\D/g, ''), 10))
+  const count = rangeToSliceCount(getPopoverRange(metric), props.period)
+  return data.slice(-count)
 }
 
 function popoverChartOption(chartData: { year: string, value: number }[], metric: string): ECOption {

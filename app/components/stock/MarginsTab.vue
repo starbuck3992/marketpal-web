@@ -23,7 +23,11 @@
         </div>
       </template>
       <template v-else>
-        <FinancialTable :data="marginsTableData" :columns="yearColumns" />
+        <FinancialTable
+          :data="marginsTableData"
+          :columns="yearColumns"
+          :period="period"
+        />
       </template>
     </template>
     <EmptyState v-else icon="i-lucide-percent" />

@@ -53,6 +53,7 @@
         <FinancialTable
           :data="tableData"
           :columns="yearColumns"
+          :period="period"
         />
       </template>
     </template>

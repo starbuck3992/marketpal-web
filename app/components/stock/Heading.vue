@@ -56,7 +56,16 @@
     </div>
 
     <div class="mt-4">
-      <div class="flex items-center justify-end mb-2">
+      <div class="flex items-center justify-end gap-3 mb-2">
+        <span
+          v-if="periodChange != null && priceStatus === 'success'"
+          class="text-xs font-medium tabular-nums"
+          :class="periodChange >= 0
+            ? 'text-success-600 dark:text-success-400'
+            : 'text-error-600 dark:text-error-400'"
+        >
+          {{ formatPct(periodChange) }}
+        </span>
         <ViewToggle
           v-model="priceRange"
           :items="priceRangeItems"
@@ -175,6 +184,15 @@ const priceFrom = computed(() =>
 const priceTo = computed(() => DateTime.now().toISODate()!)
 
 const { sorted: priceSorted, status: priceStatus } = useHistoricalPrice(symbolRef, priceFrom, priceTo)
+
+const periodChange = computed(() => {
+  const pts = priceSorted.value
+  if (pts.length < 2) return null
+  const first = pts[0]!.price
+  if (!first) return null
+  const last = pts[pts.length - 1]!.price
+  return ((last - first) / first) * 100
+})
 
 const priceChartOption = computed<ECOption>(() => ({
   grid: { left: 50, right: 8, top: 8, bottom: 24 },

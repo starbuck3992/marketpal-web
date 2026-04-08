@@ -28,7 +28,11 @@
         </div>
       </template>
       <template v-else>
-        <FinancialTable :data="financialsTableData" :columns="yearColumns" />
+        <FinancialTable
+          :data="financialsTableData"
+          :columns="yearColumns"
+          :period="period"
+        />
       </template>
     </template>
     <EmptyState v-else icon="i-lucide-bar-chart-3" />
