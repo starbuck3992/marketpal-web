@@ -185,6 +185,56 @@ export interface CashFlowStatement {
   interestPaid: number
 }
 
+// GET /stocks/{ticker}/key-metrics?period={period}&limit={limit}
+export interface KeyMetrics {
+  date: string
+  fiscalYear: number
+  period: string
+  reportedCurrency: string
+  marketCap: number | null
+  enterpriseValue: number | null
+  evToSales: number | null
+  evToOperatingCashFlow: number | null
+  evToFreeCashFlow: number | null
+  evToEbitda: number | null
+  netDebtToEbitda: number | null
+  currentRatio: number | null
+  incomeQuality: number | null
+  grahamNumber: number | null
+  grahamNetNet: number | null
+  taxBurden: number | null
+  interestBurden: number | null
+  workingCapital: number | null
+  investedCapital: number | null
+  returnOnAssets: number | null
+  operatingReturnOnAssets: number | null
+  returnOnTangibleAssets: number | null
+  returnOnEquity: number | null
+  returnOnInvestedCapital: number | null
+  returnOnCapitalEmployed: number | null
+  earningsYield: number | null
+  freeCashFlowYield: number | null
+  capexToOperatingCashFlow: number | null
+  capexToDepreciation: number | null
+  capexToRevenue: number | null
+  sgaToRevenue: number | null
+  rndToRevenue: number | null
+  stockBasedCompensationToRevenue: number | null
+  intangiblesToTotalAssets: number | null
+  averageReceivables: number | null
+  averagePayables: number | null
+  averageInventory: number | null
+  daysOfSalesOutstanding: number | null
+  daysOfPayablesOutstanding: number | null
+  daysOfInventoryOutstanding: number | null
+  operatingCycle: number | null
+  cashConversionCycle: number | null
+  freeCashFlowToEquity: number | null
+  freeCashFlowToFirm: number | null
+  tangibleAssetValue: number | null
+  netCurrentAssetValue: number | null
+}
+
 // GET /stocks/{ticker}/key-metrics-ttm
 export interface KeyMetricsTtm {
   marketCap: number | null
@@ -229,6 +279,81 @@ export interface KeyMetricsTtm {
   freeCashFlowToFirm: number | null
   tangibleAssetValue: number | null
   netCurrentAssetValue: number | null
+}
+
+// GET /stocks/{ticker}/ratios?period={period}&limit={limit}
+export interface Ratios {
+  date: string
+  fiscalYear: number
+  period: string
+  reportedCurrency: string
+  // Profitability margins
+  grossProfitMargin: number | null
+  ebitMargin: number | null
+  ebitdaMargin: number | null
+  operatingProfitMargin: number | null
+  pretaxProfitMargin: number | null
+  continuousOperationsProfitMargin: number | null
+  netProfitMargin: number | null
+  bottomLineProfitMargin: number | null
+  // Efficiency / turnover
+  receivablesTurnover: number | null
+  payablesTurnover: number | null
+  inventoryTurnover: number | null
+  fixedAssetTurnover: number | null
+  assetTurnover: number | null
+  // Liquidity
+  currentRatio: number | null
+  quickRatio: number | null
+  solvencyRatio: number | null
+  cashRatio: number | null
+  // Valuation
+  priceToEarningsRatio: number | null
+  priceToEarningsGrowthRatio: number | null
+  forwardPriceToEarningsGrowthRatio: number | null
+  priceToBookRatio: number | null
+  priceToSalesRatio: number | null
+  priceToFreeCashFlowRatio: number | null
+  priceToOperatingCashFlowRatio: number | null
+  // Leverage
+  debtToAssetsRatio: number | null
+  debtToEquityRatio: number | null
+  debtToCapitalRatio: number | null
+  longTermDebtToCapitalRatio: number | null
+  financialLeverageRatio: number | null
+  // Cash flow
+  workingCapitalTurnoverRatio: number | null
+  operatingCashFlowRatio: number | null
+  operatingCashFlowSalesRatio: number | null
+  freeCashFlowOperatingCashFlowRatio: number | null
+  debtServiceCoverageRatio: number | null
+  interestCoverageRatio: number | null
+  shortTermOperatingCashFlowCoverageRatio: number | null
+  operatingCashFlowCoverageRatio: number | null
+  capitalExpenditureCoverageRatio: number | null
+  // Dividend
+  dividendPaidAndCapexCoverageRatio: number | null
+  dividendPayoutRatio: number | null
+  dividendYield: number | null
+  dividendYieldPercentage: number | null
+  // Per-share
+  revenuePerShare: number | null
+  netIncomePerShare: number | null
+  interestDebtPerShare: number | null
+  cashPerShare: number | null
+  bookValuePerShare: number | null
+  tangibleBookValuePerShare: number | null
+  shareholdersEquityPerShare: number | null
+  operatingCashFlowPerShare: number | null
+  capexPerShare: number | null
+  freeCashFlowPerShare: number | null
+  // Other
+  netIncomePerEbt: number | null
+  ebtPerEbit: number | null
+  priceToFairValue: number | null
+  debtToMarketCap: number | null
+  effectiveTaxRate: number | null
+  enterpriseValueMultiple: number | null
 }
 
 // GET /stocks/{ticker}/ratios-ttm
