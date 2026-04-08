@@ -11,7 +11,7 @@ export interface SegmentRow {
   value: number
   pct: number
   yoy: number
-  byYear: Record<number, number>
+  byYear: Record<string, number>
 }
 
 function fetchSegmentation<T extends SegData>(
@@ -34,7 +34,7 @@ function fetchSegmentation<T extends SegData>(
   return { data, error, status, refresh, sorted }
 }
 
-function buildSegmentRows(items: SegData[]): SegmentRow[] {
+function buildSegmentRows(items: SegData[], period: FinancialPeriod): SegmentRow[] {
   if (items.length === 0) return []
   const latestItem = items[items.length - 1]
   const prevItem = items.length >= 2 ? items[items.length - 2] : undefined
@@ -43,11 +43,12 @@ function buildSegmentRows(items: SegData[]): SegmentRow[] {
   const prev = prevItem?.segments ?? null
   const total = Object.values(latest).reduce((a, b) => a + b, 0)
 
-  const history: Record<string, Record<number, number>> = {}
+  const history: Record<string, Record<string, number>> = {}
   for (const item of items) {
+    const label = xLabel(item, period)
     for (const [name, value] of Object.entries(item.segments)) {
       history[name] ??= {}
-      history[name]![item.fiscalYear] = value
+      history[name]![label] = value
     }
   }
 
@@ -68,8 +69,14 @@ function collectKeys(items: SegData[]): string[] {
   return Array.from(set)
 }
 
-function toStackedData(items: SegData[]) {
-  return items.map(d => ({ year: String(d.fiscalYear), ...d.segments }))
+function toStackedData(items: SegData[], period: FinancialPeriod) {
+  return items.map(d => ({ year: xLabel(d, period), ...d.segments }))
+}
+
+function xLabel(d: SegData, period: FinancialPeriod) {
+  if (period === 'quarter')
+    return `${d.period} '${String(d.fiscalYear).slice(-2)}`
+  return String(d.fiscalYear)
 }
 
 const MAX_CHART_SEGMENTS = 4
@@ -103,7 +110,7 @@ function groupSmallSegments(
 export interface SegmentDataSet {
   keys: string[]
   allKeys: string[]
-  years: number[]
+  years: string[]
   rows: SegmentRow[]
   stackedData: Record<string, unknown>[]
   rawStacked: Record<string, unknown>[]
@@ -154,13 +161,13 @@ export function useSegmentationData(
   const productData = computed<SegmentDataSet>(() => {
     const items = product.sorted.value
     const allKeys = collectKeys(items)
-    const rawStacked = toStackedData(items)
+    const rawStacked = toStackedData(items, period.value)
     const { keys, data: stacked } = groupSmallSegments(rawStacked, allKeys, otherLabel.value)
     return {
       keys,
       allKeys,
-      years: items.map(d => d.fiscalYear),
-      rows: buildSegmentRows(items),
+      years: items.map(d => xLabel(d, period.value)),
+      rows: buildSegmentRows(items, period.value),
       stackedData: stacked,
       rawStacked,
     }
@@ -169,13 +176,13 @@ export function useSegmentationData(
   const geoData = computed<SegmentDataSet>(() => {
     const items = geo.sorted.value
     const allKeys = collectKeys(items)
-    const rawStacked = toStackedData(items)
+    const rawStacked = toStackedData(items, period.value)
     const { keys, data: stacked } = groupSmallSegments(rawStacked, allKeys, otherLabel.value)
     return {
       keys,
       allKeys,
-      years: items.map(d => d.fiscalYear),
-      rows: buildSegmentRows(items),
+      years: items.map(d => xLabel(d, period.value)),
+      rows: buildSegmentRows(items, period.value),
       stackedData: stacked,
       rawStacked,
     }
