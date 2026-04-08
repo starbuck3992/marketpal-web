@@ -142,16 +142,13 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    clarityId: 'qucb3p8vyx',
     public: {
       apiBase: '',
       discordClientId: '',
       discordRedirectUri: '',
       maintenanceMode: '',
     },
-  },
-
-  clarity: {
-    id: 'qucb3p8vyx',
   },
 
   ssr: true,
