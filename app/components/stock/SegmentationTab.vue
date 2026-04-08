@@ -136,9 +136,12 @@ const { range: chartRange, rangeItems, sliceCount } = useChartRange(period)
 
 const current = computed(() => (activeTab.value === 'product' ? productData.value : geoData.value))
 const currentKeys = computed(() => current.value.keys)
+const currentAllKeys = computed(() => current.value.allKeys)
 const currentYears = computed(() => current.value.years)
 const currentRows = computed(() => current.value.rows)
 const chartSliced = computed(() => current.value.stackedData.slice(-sliceCount.value))
+const rawSlicedForTooltip = computed(() => current.value.rawStacked.slice(-sliceCount.value))
+const otherLabel = computed(() => t('stockDetail.segmentation.other'))
 
 const segTableColumns = computed(() => [
   { accessorKey: 'segment', header: t('stockDetail.segmentation.segment'), id: 'segment' },
@@ -193,7 +196,10 @@ const {
   sankeyChartOption,
 } = useSegmentationChart({
   keys: currentKeys,
+  allKeys: currentAllKeys,
   stackedData: chartSliced,
+  rawStacked: rawSlicedForTooltip,
+  otherLabel,
   currency,
 })
 
@@ -204,17 +210,21 @@ const sankeyOption = computed(() =>
   ),
 )
 
-const rawSliced = computed(() => current.value.rawStacked.slice(-sliceCount.value))
-
 const perSegmentCharts = computed(() => {
-  const years = rawSliced.value.map(d => String(d.year ?? ''))
-  return current.value.allKeys.map((key, i) => ({
-    name: key,
-    option: segmentChartOption(
-      years,
-      rawSliced.value.map(d => Number(d[key]) || 0),
-      segmentColors[i % segmentColors.length]!,
-    ),
-  }))
+  const sliced = rawSlicedForTooltip.value
+  const years = sliced.map(d => String(d.year ?? ''))
+  const results: { name: string, option: ECOption }[] = []
+
+  for (const [i, key] of current.value.allKeys.entries()) {
+    const values = sliced.map(d => Number(d[key]) || 0)
+    if (values.some(v => v !== 0)) {
+      results.push({
+        name: key,
+        option: segmentChartOption(years, values, segmentColors[i % segmentColors.length]!),
+      })
+    }
+  }
+
+  return results
 })
 </script>

@@ -1,10 +1,24 @@
 export function useSegmentationChart(opts: {
   keys: Ref<string[]>
+  allKeys: Ref<string[]>
   stackedData: Ref<Record<string, unknown>[]>
+  rawStacked: Ref<Record<string, unknown>[]>
+  otherLabel: Ref<string>
   currency: Ref<string>
 }) {
   const { formatCompact } = useFormatters()
   const { segmentColors, axisLabel: axisColor, splitLine: splitColor } = useChartTheme()
+
+  const otherKeys = computed(() => {
+    const topSet = new Set(opts.keys.value)
+    return opts.allKeys.value.filter(k => !topSet.has(k))
+  })
+
+  const rawByYear = computed(() => {
+    const map = new Map<string, Record<string, unknown>>()
+    for (const row of opts.rawStacked.value) map.set(String(row.year), row)
+    return map
+  })
 
   const stackedChartOption = computed<ECOption>(() => ({
     grid: { left: 60, right: 16, top: 48, bottom: 32 },
@@ -21,12 +35,26 @@ export function useSegmentationChart(opts: {
           : [params as Record<string, unknown>]
         const year = (items[0]?.axisValue as string) ?? ''
         const dot = 'display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px'
+        const rawRow = rawByYear.value.get(year)
+
         const rows = [...items].reverse()
           .filter(p => (p.value as number) !== 0 && p.seriesName)
-          .map(p =>
-            `<span style="${dot};background:${p.color}"></span>`
-            + `${p.seriesName}: <b>${formatCompact(p.value as number, opts.currency.value)}</b>`,
-          )
+          .flatMap((p) => {
+            if (p.seriesName === opts.otherLabel.value && rawRow && otherKeys.value.length > 0) {
+              return otherKeys.value
+                .map(k => ({ name: k, value: Number(rawRow[k]) || 0 }))
+                .filter(s => s.value !== 0)
+                .sort((a, b) => b.value - a.value)
+                .map(s =>
+                  `<span style="${dot};background:${p.color};opacity:0.6"></span>`
+                  + `${s.name}: <b>${formatCompact(s.value, opts.currency.value)}</b>`,
+                )
+            }
+            return [
+              `<span style="${dot};background:${p.color}"></span>`
+              + `${p.seriesName}: <b>${formatCompact(p.value as number, opts.currency.value)}</b>`,
+            ]
+          })
           .join('<br/>')
         return `<div style="font-size:12px"><b>${year}</b><br/>${rows}</div>`
       },
