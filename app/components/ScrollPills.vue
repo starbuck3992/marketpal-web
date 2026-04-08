@@ -2,7 +2,7 @@
   <div class="relative min-w-0">
     <div
       v-if="showLeft"
-      class="absolute left-0 top-0 bottom-0 z-2 flex items-center pr-1"
+      class="absolute left-0 top-0 bottom-0 z-2 flex items-center pr-1 pointer-events-none"
       style="background: linear-gradient(to right, var(--ui-bg-elevated) 70%, transparent)"
     >
       <UButton
@@ -10,7 +10,7 @@
         variant="ghost"
         color="neutral"
         size="xs"
-        class="rounded-full"
+        class="rounded-full pointer-events-auto"
         @click="scrollBy(-120)"
       />
     </div>
@@ -25,7 +25,7 @@
 
     <div
       v-if="showRight"
-      class="absolute right-0 top-0 bottom-0 z-2 flex items-center pl-1"
+      class="absolute right-0 top-0 bottom-0 z-2 flex items-center pl-1 pointer-events-none"
       style="background: linear-gradient(to left, var(--ui-bg-elevated) 70%, transparent)"
     >
       <UButton
@@ -33,7 +33,7 @@
         variant="ghost"
         color="neutral"
         size="xs"
-        class="rounded-full"
+        class="rounded-full pointer-events-auto"
         @click="scrollBy(120)"
       />
     </div>

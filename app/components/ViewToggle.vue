@@ -1,5 +1,5 @@
 <template>
-  <div class="flex items-center gap-1 bg-elevated rounded-md p-0.5">
+  <div class="flex items-center gap-1 bg-elevated rounded-md p-0.5 shrink-0">
     <button
       v-for="item in resolvedItems"
       :key="item.value"

@@ -265,7 +265,7 @@ const chartOptionsMap = computed(() => {
   const slicedRatios = sortedRatios.value.slice(-sliceCount.value)
   const map = new Map<string, ECOption>()
 
-  for (const m of metrics) {
+  for (const m of filteredMetrics.value) {
     const source = m.source === 'metrics' ? slicedMetrics : slicedRatios
     const labels = source.map(d => xLabel(d))
     const values = source.map(d => (d as unknown as Record<string, unknown>)[m.key] as number | null)
