@@ -5,61 +5,76 @@
     :retry="refresh"
   />
   <div
-    v-else-if="data"
+    v-else
     class="space-y-4 pt-4"
   >
-    <div
-      class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
-    >
+    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
       <ScrollPills>
+        <ViewToggle v-model="period" :items="periodItems" />
         <ViewToggle
           v-model="activeCategory"
           :items="categoryItems"
         />
+        <ViewToggle
+          v-model="range"
+          :items="rangeItems"
+        />
       </ScrollPills>
     </div>
 
-    <div class="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-4 gap-3">
-      <div
-        v-for="m in renderedMetrics"
-        :key="m.key"
-        class="bg-elevated rounded-xl p-4"
-      >
-        <p class="text-xs text-dimmed truncate">
-          {{ m.label }}
-        </p>
-        <p
-          class="text-base font-semibold tabular-nums mt-1"
-          :class="m.colorClass"
-        >
-          {{ m.formatted }}
-        </p>
-      </div>
+    <div v-if="status === 'pending'" class="flex items-center justify-center py-16">
+      <UIcon name="i-lucide-loader-2" class="size-5 animate-spin text-dimmed" />
     </div>
+    <template v-else-if="data?.length">
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
+        <div
+          v-for="m in filteredMetrics"
+          :key="m.key"
+          class="bg-elevated rounded-xl p-4"
+        >
+          <h3 class="text-sm font-medium text-muted mb-2">
+            {{ m.label }}
+          </h3>
+          <DeferredChart
+            :option="chartOptionsMap.get(m.key)!"
+            height="180px"
+          />
+        </div>
+      </div>
+    </template>
+    <EmptyState
+      v-else
+      icon="i-lucide-gauge"
+    />
   </div>
-  <EmptyState
-    v-else
-    icon="i-lucide-gauge"
-  />
 </template>
 
 <script setup lang="ts">
-import type { KeyMetricsTtm, RatiosTtm } from '~/types/api-models'
+import type { KeyMetrics, Ratios } from '~/types/api-models'
+import type { FinancialPeriod } from '~/types'
 
 const props = defineProps<{ symbol: string, stockCurrency: string }>()
-const symbolRef = toRef(props, 'symbol')
-const { data, error, status, refresh } = useLazyAPI<KeyMetricsTtm>(
-  () => `/stocks/${symbolRef.value}/key-metrics-ttm`,
-  { server: false },
-)
-const { data: ratios } = useLazyAPI<RatiosTtm>(
-  () => `/stocks/${symbolRef.value}/ratios-ttm`,
-  { server: false },
-)
-const hasLoaded = useHasLoaded(status)
-const { t } = useI18n()
-const { formatCompact, formatRatio, formatPercent, formatDays, formatPrice } = useFormatters()
+const { finance } = useAppConfig()
+const period = ref<FinancialPeriod>(finance.defaultPeriod)
+const periodItems = usePeriodItems()
 
+const symbolRef = toRef(props, 'symbol')
+const {
+  data,
+  error,
+  status,
+  refresh,
+  sortedMetrics,
+  sortedRatios,
+  xLabel,
+} = useKeyMetricsData(symbolRef, period)
+
+const { colors, axisLabel: axisColor, splitLine: splitColor } = useChartTheme()
+const { formatCompact, formatRatio, formatPercent, formatDays, formatPrice } = useFormatters()
+const { t } = useI18n()
+
+const hasLoaded = useHasLoaded(status)
+const { range, rangeItems, sliceCount } = useChartRange(period)
 const activeCategory = ref('valuation')
 
 const categoryItems = [
@@ -89,172 +104,210 @@ type CategoryKey
     | 'absolute'
     | 'all'
 type FormatType = 'ratio' | 'pct' | 'compact' | 'days' | 'price'
-type ColorRule = 'higher-better' | 'lower-better' | 'none'
 type Source = 'metrics' | 'ratios'
 
 interface MetricConfig {
-  key: keyof KeyMetricsTtm | keyof RatiosTtm
+  key: keyof KeyMetrics | keyof Ratios
   source: Source
   label: string
   category: CategoryKey
   format: FormatType
-  color: ColorRule
-  thresholds?: [number, number] // [good, bad] boundaries
+  color: string
 }
 
 const metrics: MetricConfig[] = [
-  { key: 'priceToEarningsRatio', source: 'ratios', label: 'P/E', category: 'valuation', format: 'ratio', color: 'lower-better', thresholds: [20, 40] },
-  { key: 'priceToEarningsGrowthRatio', source: 'ratios', label: 'PEG', category: 'valuation', format: 'ratio', color: 'lower-better', thresholds: [1, 2] },
-  { key: 'forwardPriceToEarningsGrowthRatio', source: 'ratios', label: 'Forward PEG', category: 'valuation', format: 'ratio', color: 'lower-better', thresholds: [1, 2] },
-  { key: 'priceToBookRatio', source: 'ratios', label: 'P/B', category: 'valuation', format: 'ratio', color: 'lower-better', thresholds: [3, 6] },
-  { key: 'priceToSalesRatio', source: 'ratios', label: 'P/S', category: 'valuation', format: 'ratio', color: 'lower-better', thresholds: [5, 15] },
-  { key: 'priceToFreeCashFlowRatio', source: 'ratios', label: 'P/FCF', category: 'valuation', format: 'ratio', color: 'lower-better', thresholds: [20, 40] },
-  { key: 'priceToOperatingCashFlowRatio', source: 'ratios', label: 'P/OCF', category: 'valuation', format: 'ratio', color: 'lower-better', thresholds: [15, 30] },
-  { key: 'evToEbitda', source: 'metrics', label: 'EV/EBITDA', category: 'valuation', format: 'ratio', color: 'lower-better', thresholds: [15, 30] },
-  { key: 'evToSales', source: 'metrics', label: 'EV/Sales', category: 'valuation', format: 'ratio', color: 'lower-better', thresholds: [5, 15] },
-  { key: 'evToOperatingCashFlow', source: 'metrics', label: 'EV/OCF', category: 'valuation', format: 'ratio', color: 'lower-better', thresholds: [15, 30] },
-  { key: 'evToFreeCashFlow', source: 'metrics', label: 'EV/FCF', category: 'valuation', format: 'ratio', color: 'lower-better', thresholds: [20, 40] },
-  { key: 'enterpriseValueMultiple', source: 'ratios', label: 'EV Multiple', category: 'valuation', format: 'ratio', color: 'lower-better', thresholds: [15, 30] },
-  { key: 'netDebtToEbitda', source: 'metrics', label: 'Net Debt/EBITDA', category: 'valuation', format: 'ratio', color: 'lower-better', thresholds: [2, 4] },
-  { key: 'priceToFairValue', source: 'ratios', label: 'Price/Fair Value', category: 'valuation', format: 'ratio', color: 'lower-better', thresholds: [1, 1.5] },
-  { key: 'debtToMarketCap', source: 'ratios', label: 'Debt/Market Cap', category: 'valuation', format: 'ratio', color: 'lower-better', thresholds: [0.3, 0.6] },
+  // Valuation
+  { key: 'priceToEarningsRatio', source: 'ratios', label: 'P/E', category: 'valuation', format: 'ratio', color: colors.primary },
+  { key: 'priceToEarningsGrowthRatio', source: 'ratios', label: 'PEG', category: 'valuation', format: 'ratio', color: colors.secondary },
+  { key: 'forwardPriceToEarningsGrowthRatio', source: 'ratios', label: 'Forward PEG', category: 'valuation', format: 'ratio', color: colors.tertiary },
+  { key: 'priceToBookRatio', source: 'ratios', label: 'P/B', category: 'valuation', format: 'ratio', color: colors.neutral },
+  { key: 'priceToSalesRatio', source: 'ratios', label: 'P/S', category: 'valuation', format: 'ratio', color: colors.primaryLight },
+  { key: 'priceToFreeCashFlowRatio', source: 'ratios', label: 'P/FCF', category: 'valuation', format: 'ratio', color: colors.negative },
+  { key: 'priceToOperatingCashFlowRatio', source: 'ratios', label: 'P/OCF', category: 'valuation', format: 'ratio', color: colors.primary },
+  { key: 'evToEbitda', source: 'metrics', label: 'EV/EBITDA', category: 'valuation', format: 'ratio', color: colors.secondary },
+  { key: 'evToSales', source: 'metrics', label: 'EV/Sales', category: 'valuation', format: 'ratio', color: colors.tertiary },
+  { key: 'evToOperatingCashFlow', source: 'metrics', label: 'EV/OCF', category: 'valuation', format: 'ratio', color: colors.neutral },
+  { key: 'evToFreeCashFlow', source: 'metrics', label: 'EV/FCF', category: 'valuation', format: 'ratio', color: colors.primaryLight },
+  { key: 'enterpriseValueMultiple', source: 'ratios', label: 'EV Multiple', category: 'valuation', format: 'ratio', color: colors.negative },
+  { key: 'netDebtToEbitda', source: 'metrics', label: 'Net Debt/EBITDA', category: 'valuation', format: 'ratio', color: colors.primary },
+  { key: 'priceToFairValue', source: 'ratios', label: 'Price/Fair Value', category: 'valuation', format: 'ratio', color: colors.secondary },
+  { key: 'debtToMarketCap', source: 'ratios', label: 'Debt/Market Cap', category: 'valuation', format: 'ratio', color: colors.tertiary },
 
-  { key: 'grossProfitMargin', source: 'ratios', label: 'Gross Margin', category: 'margins', format: 'pct', color: 'higher-better', thresholds: [40, 20] },
-  { key: 'operatingProfitMargin', source: 'ratios', label: 'Operating Margin', category: 'margins', format: 'pct', color: 'higher-better', thresholds: [15, 5] },
-  { key: 'netProfitMargin', source: 'ratios', label: 'Net Margin', category: 'margins', format: 'pct', color: 'higher-better', thresholds: [10, 3] },
-  { key: 'ebitMargin', source: 'ratios', label: 'EBIT Margin', category: 'margins', format: 'pct', color: 'higher-better', thresholds: [15, 5] },
-  { key: 'ebitdaMargin', source: 'ratios', label: 'EBITDA Margin', category: 'margins', format: 'pct', color: 'higher-better', thresholds: [20, 8] },
-  { key: 'pretaxProfitMargin', source: 'ratios', label: 'Pretax Margin', category: 'margins', format: 'pct', color: 'higher-better', thresholds: [15, 5] },
-  { key: 'continuousOperationsProfitMargin', source: 'ratios', label: 'Continuous Ops Margin', category: 'margins', format: 'pct', color: 'higher-better', thresholds: [10, 3] },
-  { key: 'bottomLineProfitMargin', source: 'ratios', label: 'Bottom Line Margin', category: 'margins', format: 'pct', color: 'higher-better', thresholds: [10, 3] },
+  // Margins
+  { key: 'grossProfitMargin', source: 'ratios', label: 'Gross Margin', category: 'margins', format: 'pct', color: colors.primary },
+  { key: 'operatingProfitMargin', source: 'ratios', label: 'Operating Margin', category: 'margins', format: 'pct', color: colors.secondary },
+  { key: 'netProfitMargin', source: 'ratios', label: 'Net Margin', category: 'margins', format: 'pct', color: colors.tertiary },
+  { key: 'ebitMargin', source: 'ratios', label: 'EBIT Margin', category: 'margins', format: 'pct', color: colors.neutral },
+  { key: 'ebitdaMargin', source: 'ratios', label: 'EBITDA Margin', category: 'margins', format: 'pct', color: colors.primaryLight },
+  { key: 'pretaxProfitMargin', source: 'ratios', label: 'Pretax Margin', category: 'margins', format: 'pct', color: colors.negative },
+  { key: 'continuousOperationsProfitMargin', source: 'ratios', label: 'Continuous Ops Margin', category: 'margins', format: 'pct', color: colors.primary },
+  { key: 'bottomLineProfitMargin', source: 'ratios', label: 'Bottom Line Margin', category: 'margins', format: 'pct', color: colors.secondary },
 
-  { key: 'returnOnEquity', source: 'metrics', label: 'ROE', category: 'returns', format: 'pct', color: 'higher-better', thresholds: [15, 5] },
-  { key: 'returnOnInvestedCapital', source: 'metrics', label: 'ROIC', category: 'returns', format: 'pct', color: 'higher-better', thresholds: [12, 5] },
-  { key: 'returnOnAssets', source: 'metrics', label: 'ROA', category: 'returns', format: 'pct', color: 'higher-better', thresholds: [8, 3] },
-  { key: 'operatingReturnOnAssets', source: 'metrics', label: t('stockDetail.metrics.operatingRoa'), category: 'returns', format: 'pct', color: 'higher-better', thresholds: [10, 3] },
-  { key: 'returnOnTangibleAssets', source: 'metrics', label: t('stockDetail.metrics.rotangibleAssets'), category: 'returns', format: 'pct', color: 'higher-better', thresholds: [10, 3] },
-  { key: 'returnOnCapitalEmployed', source: 'metrics', label: 'ROCE', category: 'returns', format: 'pct', color: 'higher-better', thresholds: [12, 5] },
-  { key: 'incomeQuality', source: 'metrics', label: t('stockDetail.metrics.incomeQuality'), category: 'returns', format: 'ratio', color: 'higher-better', thresholds: [1, 0.5] },
+  // Returns
+  { key: 'returnOnEquity', source: 'metrics', label: 'ROE', category: 'returns', format: 'pct', color: colors.primary },
+  { key: 'returnOnInvestedCapital', source: 'metrics', label: 'ROIC', category: 'returns', format: 'pct', color: colors.secondary },
+  { key: 'returnOnAssets', source: 'metrics', label: 'ROA', category: 'returns', format: 'pct', color: colors.tertiary },
+  { key: 'operatingReturnOnAssets', source: 'metrics', label: t('stockDetail.metrics.operatingRoa'), category: 'returns', format: 'pct', color: colors.neutral },
+  { key: 'returnOnTangibleAssets', source: 'metrics', label: t('stockDetail.metrics.rotangibleAssets'), category: 'returns', format: 'pct', color: colors.primaryLight },
+  { key: 'returnOnCapitalEmployed', source: 'metrics', label: 'ROCE', category: 'returns', format: 'pct', color: colors.negative },
+  { key: 'incomeQuality', source: 'metrics', label: t('stockDetail.metrics.incomeQuality'), category: 'returns', format: 'ratio', color: colors.primary },
 
-  { key: 'earningsYield', source: 'metrics', label: t('stockDetail.metrics.earningsYield'), category: 'yield', format: 'pct', color: 'higher-better', thresholds: [5, 2] },
-  { key: 'freeCashFlowYield', source: 'metrics', label: t('stockDetail.metrics.fcfYield'), category: 'yield', format: 'pct', color: 'higher-better', thresholds: [5, 2] },
+  // Yields
+  { key: 'earningsYield', source: 'metrics', label: t('stockDetail.metrics.earningsYield'), category: 'yield', format: 'pct', color: colors.primary },
+  { key: 'freeCashFlowYield', source: 'metrics', label: t('stockDetail.metrics.fcfYield'), category: 'yield', format: 'pct', color: colors.secondary },
 
-  { key: 'dividendYield', source: 'ratios', label: 'Dividend Yield', category: 'dividend', format: 'pct', color: 'higher-better', thresholds: [3, 1] },
-  { key: 'dividendPayoutRatio', source: 'ratios', label: 'Payout Ratio', category: 'dividend', format: 'pct', color: 'none' },
-  { key: 'dividendPerShare', source: 'ratios', label: 'Dividend/Share', category: 'dividend', format: 'price', color: 'none' },
-  { key: 'dividendPaidAndCapexCoverageRatio', source: 'ratios', label: 'Div+Capex Coverage', category: 'dividend', format: 'ratio', color: 'higher-better', thresholds: [1.5, 1] },
+  // Dividend
+  { key: 'dividendYield', source: 'ratios', label: 'Dividend Yield', category: 'dividend', format: 'pct', color: colors.primary },
+  { key: 'dividendPayoutRatio', source: 'ratios', label: 'Payout Ratio', category: 'dividend', format: 'pct', color: colors.secondary },
+  { key: 'dividendPaidAndCapexCoverageRatio', source: 'ratios', label: 'Div+Capex Coverage', category: 'dividend', format: 'ratio', color: colors.tertiary },
 
-  { key: 'currentRatio', source: 'metrics', label: t('stockDetail.metrics.currentRatio'), category: 'leverage', format: 'ratio', color: 'higher-better', thresholds: [1.5, 1] },
-  { key: 'quickRatio', source: 'ratios', label: 'Quick Ratio', category: 'leverage', format: 'ratio', color: 'higher-better', thresholds: [1, 0.5] },
-  { key: 'cashRatio', source: 'ratios', label: 'Cash Ratio', category: 'leverage', format: 'ratio', color: 'higher-better', thresholds: [0.5, 0.2] },
-  { key: 'solvencyRatio', source: 'ratios', label: 'Solvency Ratio', category: 'leverage', format: 'ratio', color: 'higher-better', thresholds: [0.2, 0.1] },
-  { key: 'debtToEquityRatio', source: 'ratios', label: 'Debt/Equity', category: 'leverage', format: 'ratio', color: 'lower-better', thresholds: [1, 2] },
-  { key: 'debtToAssetsRatio', source: 'ratios', label: 'Debt/Assets', category: 'leverage', format: 'ratio', color: 'lower-better', thresholds: [0.4, 0.6] },
-  { key: 'debtToCapitalRatio', source: 'ratios', label: 'Debt/Capital', category: 'leverage', format: 'ratio', color: 'lower-better', thresholds: [0.4, 0.6] },
-  { key: 'longTermDebtToCapitalRatio', source: 'ratios', label: 'LT Debt/Capital', category: 'leverage', format: 'ratio', color: 'lower-better', thresholds: [0.4, 0.6] },
-  { key: 'financialLeverageRatio', source: 'ratios', label: 'Financial Leverage', category: 'leverage', format: 'ratio', color: 'lower-better', thresholds: [2, 4] },
-  { key: 'interestCoverageRatio', source: 'ratios', label: 'Interest Coverage', category: 'leverage', format: 'ratio', color: 'higher-better', thresholds: [5, 2] },
-  { key: 'debtServiceCoverageRatio', source: 'ratios', label: 'Debt Service Coverage', category: 'leverage', format: 'ratio', color: 'higher-better', thresholds: [1.5, 1] },
-  { key: 'effectiveTaxRate', source: 'ratios', label: 'Effective Tax Rate', category: 'leverage', format: 'pct', color: 'none' },
-  { key: 'taxBurden', source: 'metrics', label: t('stockDetail.metrics.taxBurden'), category: 'leverage', format: 'pct', color: 'none' },
-  { key: 'interestBurden', source: 'metrics', label: t('stockDetail.metrics.interestBurden'), category: 'leverage', format: 'pct', color: 'none' },
+  // Leverage
+  { key: 'currentRatio', source: 'metrics', label: t('stockDetail.metrics.currentRatio'), category: 'leverage', format: 'ratio', color: colors.primary },
+  { key: 'quickRatio', source: 'ratios', label: 'Quick Ratio', category: 'leverage', format: 'ratio', color: colors.secondary },
+  { key: 'cashRatio', source: 'ratios', label: 'Cash Ratio', category: 'leverage', format: 'ratio', color: colors.tertiary },
+  { key: 'solvencyRatio', source: 'ratios', label: 'Solvency Ratio', category: 'leverage', format: 'ratio', color: colors.neutral },
+  { key: 'debtToEquityRatio', source: 'ratios', label: 'Debt/Equity', category: 'leverage', format: 'ratio', color: colors.negative },
+  { key: 'debtToAssetsRatio', source: 'ratios', label: 'Debt/Assets', category: 'leverage', format: 'ratio', color: colors.primaryLight },
+  { key: 'debtToCapitalRatio', source: 'ratios', label: 'Debt/Capital', category: 'leverage', format: 'ratio', color: colors.primary },
+  { key: 'longTermDebtToCapitalRatio', source: 'ratios', label: 'LT Debt/Capital', category: 'leverage', format: 'ratio', color: colors.secondary },
+  { key: 'financialLeverageRatio', source: 'ratios', label: 'Financial Leverage', category: 'leverage', format: 'ratio', color: colors.tertiary },
+  { key: 'interestCoverageRatio', source: 'ratios', label: 'Interest Coverage', category: 'leverage', format: 'ratio', color: colors.neutral },
+  { key: 'debtServiceCoverageRatio', source: 'ratios', label: 'Debt Service Coverage', category: 'leverage', format: 'ratio', color: colors.negative },
+  { key: 'effectiveTaxRate', source: 'ratios', label: 'Effective Tax Rate', category: 'leverage', format: 'pct', color: colors.primaryLight },
+  { key: 'taxBurden', source: 'metrics', label: t('stockDetail.metrics.taxBurden'), category: 'leverage', format: 'pct', color: colors.primary },
+  { key: 'interestBurden', source: 'metrics', label: t('stockDetail.metrics.interestBurden'), category: 'leverage', format: 'pct', color: colors.secondary },
 
-  { key: 'assetTurnover', source: 'ratios', label: 'Asset Turnover', category: 'efficiency', format: 'ratio', color: 'higher-better', thresholds: [1, 0.5] },
-  { key: 'fixedAssetTurnover', source: 'ratios', label: 'Fixed Asset Turnover', category: 'efficiency', format: 'ratio', color: 'higher-better', thresholds: [2, 1] },
-  { key: 'receivablesTurnover', source: 'ratios', label: 'Receivables Turnover', category: 'efficiency', format: 'ratio', color: 'higher-better', thresholds: [8, 4] },
-  { key: 'payablesTurnover', source: 'ratios', label: 'Payables Turnover', category: 'efficiency', format: 'ratio', color: 'none' },
-  { key: 'inventoryTurnover', source: 'ratios', label: 'Inventory Turnover', category: 'efficiency', format: 'ratio', color: 'higher-better', thresholds: [6, 3] },
-  { key: 'workingCapitalTurnoverRatio', source: 'ratios', label: 'Working Capital Turnover', category: 'efficiency', format: 'ratio', color: 'higher-better', thresholds: [4, 2] },
-  { key: 'daysOfSalesOutstanding', source: 'metrics', label: 'DSO', category: 'efficiency', format: 'days', color: 'lower-better', thresholds: [40, 80] },
-  { key: 'daysOfPayablesOutstanding', source: 'metrics', label: 'DPO', category: 'efficiency', format: 'days', color: 'none' },
-  { key: 'daysOfInventoryOutstanding', source: 'metrics', label: t('stockDetail.metrics.inventoryDays'), category: 'efficiency', format: 'days', color: 'lower-better', thresholds: [60, 120] },
-  { key: 'operatingCycle', source: 'metrics', label: t('stockDetail.metrics.operatingCycle'), category: 'efficiency', format: 'days', color: 'lower-better', thresholds: [100, 200] },
-  { key: 'cashConversionCycle', source: 'metrics', label: t('stockDetail.metrics.cashConversionCycle'), category: 'efficiency', format: 'days', color: 'lower-better', thresholds: [60, 120] },
+  // Efficiency
+  { key: 'assetTurnover', source: 'ratios', label: 'Asset Turnover', category: 'efficiency', format: 'ratio', color: colors.primary },
+  { key: 'fixedAssetTurnover', source: 'ratios', label: 'Fixed Asset Turnover', category: 'efficiency', format: 'ratio', color: colors.secondary },
+  { key: 'receivablesTurnover', source: 'ratios', label: 'Receivables Turnover', category: 'efficiency', format: 'ratio', color: colors.tertiary },
+  { key: 'payablesTurnover', source: 'ratios', label: 'Payables Turnover', category: 'efficiency', format: 'ratio', color: colors.neutral },
+  { key: 'inventoryTurnover', source: 'ratios', label: 'Inventory Turnover', category: 'efficiency', format: 'ratio', color: colors.primaryLight },
+  { key: 'workingCapitalTurnoverRatio', source: 'ratios', label: 'Working Capital Turnover', category: 'efficiency', format: 'ratio', color: colors.negative },
+  { key: 'daysOfSalesOutstanding', source: 'metrics', label: 'DSO', category: 'efficiency', format: 'days', color: colors.primary },
+  { key: 'daysOfPayablesOutstanding', source: 'metrics', label: 'DPO', category: 'efficiency', format: 'days', color: colors.secondary },
+  { key: 'daysOfInventoryOutstanding', source: 'metrics', label: t('stockDetail.metrics.inventoryDays'), category: 'efficiency', format: 'days', color: colors.tertiary },
+  { key: 'operatingCycle', source: 'metrics', label: t('stockDetail.metrics.operatingCycle'), category: 'efficiency', format: 'days', color: colors.neutral },
+  { key: 'cashConversionCycle', source: 'metrics', label: t('stockDetail.metrics.cashConversionCycle'), category: 'efficiency', format: 'days', color: colors.primaryLight },
 
-  { key: 'capexToOperatingCashFlow', source: 'metrics', label: 'Capex/OCF', category: 'ratios', format: 'pct', color: 'lower-better', thresholds: [30, 60] },
-  { key: 'capexToRevenue', source: 'metrics', label: 'Capex/Revenue', category: 'ratios', format: 'pct', color: 'lower-better', thresholds: [10, 25] },
-  { key: 'capexToDepreciation', source: 'metrics', label: 'Capex/D&A', category: 'ratios', format: 'ratio', color: 'none' },
-  { key: 'sgaToRevenue', source: 'metrics', label: 'SGA/Revenue', category: 'ratios', format: 'pct', color: 'lower-better', thresholds: [30, 50] },
-  { key: 'rndToRevenue', source: 'metrics', label: 'R&D/Revenue', category: 'ratios', format: 'pct', color: 'none' },
-  { key: 'stockBasedCompensationToRevenue', source: 'metrics', label: 'SBC/Revenue', category: 'ratios', format: 'pct', color: 'lower-better', thresholds: [5, 15] },
-  { key: 'intangiblesToTotalAssets', source: 'metrics', label: t('stockDetail.metrics.intangiblesToAssets'), category: 'ratios', format: 'pct', color: 'none' },
-  { key: 'freeCashFlowToEquity', source: 'metrics', label: 'FCF/Equity', category: 'ratios', format: 'compact', color: 'none' },
-  { key: 'freeCashFlowToFirm', source: 'metrics', label: 'FCF/Firm', category: 'ratios', format: 'compact', color: 'none' },
-  { key: 'operatingCashFlowRatio', source: 'ratios', label: 'OCF Ratio', category: 'ratios', format: 'ratio', color: 'higher-better', thresholds: [1, 0.5] },
-  { key: 'operatingCashFlowSalesRatio', source: 'ratios', label: 'OCF/Sales', category: 'ratios', format: 'ratio', color: 'higher-better', thresholds: [0.15, 0.05] },
-  { key: 'freeCashFlowOperatingCashFlowRatio', source: 'ratios', label: 'FCF/OCF', category: 'ratios', format: 'ratio', color: 'higher-better', thresholds: [0.7, 0.3] },
-  { key: 'capitalExpenditureCoverageRatio', source: 'ratios', label: 'Capex Coverage', category: 'ratios', format: 'ratio', color: 'higher-better', thresholds: [2, 1] },
-  { key: 'operatingCashFlowCoverageRatio', source: 'ratios', label: 'OCF Coverage', category: 'ratios', format: 'ratio', color: 'higher-better', thresholds: [1, 0.5] },
-  { key: 'shortTermOperatingCashFlowCoverageRatio', source: 'ratios', label: 'ST OCF Coverage', category: 'ratios', format: 'ratio', color: 'higher-better', thresholds: [1, 0.5] },
-  { key: 'netIncomePerEbt', source: 'ratios', label: 'NI/EBT', category: 'ratios', format: 'ratio', color: 'none' },
-  { key: 'ebtPerEbit', source: 'ratios', label: 'EBT/EBIT', category: 'ratios', format: 'ratio', color: 'none' },
+  // Ratios
+  { key: 'capexToOperatingCashFlow', source: 'metrics', label: 'Capex/OCF', category: 'ratios', format: 'pct', color: colors.primary },
+  { key: 'capexToRevenue', source: 'metrics', label: 'Capex/Revenue', category: 'ratios', format: 'pct', color: colors.secondary },
+  { key: 'capexToDepreciation', source: 'metrics', label: 'Capex/D&A', category: 'ratios', format: 'ratio', color: colors.tertiary },
+  { key: 'sgaToRevenue', source: 'metrics', label: 'SGA/Revenue', category: 'ratios', format: 'pct', color: colors.neutral },
+  { key: 'rndToRevenue', source: 'metrics', label: 'R&D/Revenue', category: 'ratios', format: 'pct', color: colors.primaryLight },
+  { key: 'stockBasedCompensationToRevenue', source: 'metrics', label: 'SBC/Revenue', category: 'ratios', format: 'pct', color: colors.negative },
+  { key: 'intangiblesToTotalAssets', source: 'metrics', label: t('stockDetail.metrics.intangiblesToAssets'), category: 'ratios', format: 'pct', color: colors.primary },
+  { key: 'freeCashFlowToEquity', source: 'metrics', label: 'FCF/Equity', category: 'ratios', format: 'compact', color: colors.secondary },
+  { key: 'freeCashFlowToFirm', source: 'metrics', label: 'FCF/Firm', category: 'ratios', format: 'compact', color: colors.tertiary },
+  { key: 'operatingCashFlowRatio', source: 'ratios', label: 'OCF Ratio', category: 'ratios', format: 'ratio', color: colors.neutral },
+  { key: 'operatingCashFlowSalesRatio', source: 'ratios', label: 'OCF/Sales', category: 'ratios', format: 'ratio', color: colors.primaryLight },
+  { key: 'freeCashFlowOperatingCashFlowRatio', source: 'ratios', label: 'FCF/OCF', category: 'ratios', format: 'ratio', color: colors.negative },
+  { key: 'capitalExpenditureCoverageRatio', source: 'ratios', label: 'Capex Coverage', category: 'ratios', format: 'ratio', color: colors.primary },
+  { key: 'operatingCashFlowCoverageRatio', source: 'ratios', label: 'OCF Coverage', category: 'ratios', format: 'ratio', color: colors.secondary },
+  { key: 'shortTermOperatingCashFlowCoverageRatio', source: 'ratios', label: 'ST OCF Coverage', category: 'ratios', format: 'ratio', color: colors.tertiary },
+  { key: 'netIncomePerEbt', source: 'ratios', label: 'NI/EBT', category: 'ratios', format: 'ratio', color: colors.neutral },
+  { key: 'ebtPerEbit', source: 'ratios', label: 'EBT/EBIT', category: 'ratios', format: 'ratio', color: colors.primaryLight },
 
-  { key: 'revenuePerShare', source: 'ratios', label: 'Revenue/Share', category: 'perShare', format: 'price', color: 'none' },
-  { key: 'netIncomePerShare', source: 'ratios', label: 'EPS', category: 'perShare', format: 'price', color: 'none' },
-  { key: 'bookValuePerShare', source: 'ratios', label: 'Book Value/Share', category: 'perShare', format: 'price', color: 'none' },
-  { key: 'tangibleBookValuePerShare', source: 'ratios', label: 'Tangible BV/Share', category: 'perShare', format: 'price', color: 'none' },
-  { key: 'shareholdersEquityPerShare', source: 'ratios', label: 'Equity/Share', category: 'perShare', format: 'price', color: 'none' },
-  { key: 'cashPerShare', source: 'ratios', label: 'Cash/Share', category: 'perShare', format: 'price', color: 'none' },
-  { key: 'operatingCashFlowPerShare', source: 'ratios', label: 'OCF/Share', category: 'perShare', format: 'price', color: 'none' },
-  { key: 'freeCashFlowPerShare', source: 'ratios', label: 'FCF/Share', category: 'perShare', format: 'price', color: 'none' },
-  { key: 'capexPerShare', source: 'ratios', label: 'Capex/Share', category: 'perShare', format: 'price', color: 'none' },
-  { key: 'interestDebtPerShare', source: 'ratios', label: 'Interest Debt/Share', category: 'perShare', format: 'price', color: 'none' },
+  // Per-share
+  { key: 'revenuePerShare', source: 'ratios', label: 'Revenue/Share', category: 'perShare', format: 'price', color: colors.primary },
+  { key: 'netIncomePerShare', source: 'ratios', label: 'EPS', category: 'perShare', format: 'price', color: colors.secondary },
+  { key: 'bookValuePerShare', source: 'ratios', label: 'Book Value/Share', category: 'perShare', format: 'price', color: colors.tertiary },
+  { key: 'tangibleBookValuePerShare', source: 'ratios', label: 'Tangible BV/Share', category: 'perShare', format: 'price', color: colors.neutral },
+  { key: 'shareholdersEquityPerShare', source: 'ratios', label: 'Equity/Share', category: 'perShare', format: 'price', color: colors.primaryLight },
+  { key: 'cashPerShare', source: 'ratios', label: 'Cash/Share', category: 'perShare', format: 'price', color: colors.negative },
+  { key: 'operatingCashFlowPerShare', source: 'ratios', label: 'OCF/Share', category: 'perShare', format: 'price', color: colors.primary },
+  { key: 'freeCashFlowPerShare', source: 'ratios', label: 'FCF/Share', category: 'perShare', format: 'price', color: colors.secondary },
+  { key: 'capexPerShare', source: 'ratios', label: 'Capex/Share', category: 'perShare', format: 'price', color: colors.tertiary },
+  { key: 'interestDebtPerShare', source: 'ratios', label: 'Interest Debt/Share', category: 'perShare', format: 'price', color: colors.neutral },
 
-  { key: 'marketCap', source: 'metrics', label: t('stockDetail.metrics.marketCap'), category: 'absolute', format: 'compact', color: 'none' },
-  { key: 'enterpriseValue', source: 'metrics', label: 'Enterprise Value', category: 'absolute', format: 'compact', color: 'none' },
-  { key: 'workingCapital', source: 'metrics', label: t('stockDetail.metrics.workingCapital'), category: 'absolute', format: 'compact', color: 'none' },
-  { key: 'investedCapital', source: 'metrics', label: t('stockDetail.metrics.investedCapital'), category: 'absolute', format: 'compact', color: 'none' },
-  { key: 'tangibleAssetValue', source: 'metrics', label: t('stockDetail.metrics.tangibleAssetValue'), category: 'absolute', format: 'compact', color: 'none' },
-  { key: 'netCurrentAssetValue', source: 'metrics', label: t('stockDetail.metrics.ncav'), category: 'absolute', format: 'compact', color: 'none' },
-  { key: 'grahamNumber', source: 'metrics', label: 'Graham Number', category: 'absolute', format: 'compact', color: 'none' },
-  { key: 'grahamNetNet', source: 'metrics', label: 'Graham Net-Net', category: 'absolute', format: 'compact', color: 'none' },
+  // Absolute
+  { key: 'marketCap', source: 'metrics', label: t('stockDetail.metrics.marketCap'), category: 'absolute', format: 'compact', color: colors.primary },
+  { key: 'enterpriseValue', source: 'metrics', label: 'Enterprise Value', category: 'absolute', format: 'compact', color: colors.secondary },
+  { key: 'workingCapital', source: 'metrics', label: t('stockDetail.metrics.workingCapital'), category: 'absolute', format: 'compact', color: colors.tertiary },
+  { key: 'investedCapital', source: 'metrics', label: t('stockDetail.metrics.investedCapital'), category: 'absolute', format: 'compact', color: colors.neutral },
+  { key: 'tangibleAssetValue', source: 'metrics', label: t('stockDetail.metrics.tangibleAssetValue'), category: 'absolute', format: 'compact', color: colors.primaryLight },
+  { key: 'netCurrentAssetValue', source: 'metrics', label: t('stockDetail.metrics.ncav'), category: 'absolute', format: 'compact', color: colors.negative },
+  { key: 'grahamNumber', source: 'metrics', label: 'Graham Number', category: 'absolute', format: 'compact', color: colors.primary },
+  { key: 'grahamNetNet', source: 'metrics', label: 'Graham Net-Net', category: 'absolute', format: 'compact', color: colors.secondary },
 ]
 
-const renderedMetrics = computed(() => {
-  const d = data.value
-  const r = ratios.value
-  const filtered = activeCategory.value === 'all'
+const filteredMetrics = computed(() =>
+  activeCategory.value === 'all'
     ? metrics
-    : metrics.filter(m => m.category === activeCategory.value)
+    : metrics.filter(m => m.category === activeCategory.value),
+)
 
-  return filtered.map((m) => {
-    const src = m.source === 'ratios' ? r : d
-    const v = (src?.[m.key as keyof typeof src] ?? null) as number | null
+function formatValue(value: number, format: FormatType): string {
+  switch (format) {
+    case 'ratio': return formatRatio(value)
+    case 'pct': return formatPercent(Number(value) * 100, 2)
+    case 'compact': return formatCompact(value, props.stockCurrency)
+    case 'days': return formatDays(value)
+    case 'price': return formatPrice(value, props.stockCurrency)
+    default: return String(value)
+  }
+}
 
-    let formatted: string
-    if (v == null) {
-      formatted = '--'
-    } else {
-      switch (m.format) {
-        case 'ratio': formatted = formatRatio(v); break
-        case 'pct': formatted = formatPercent(Number(v) * 100, 2); break
-        case 'compact': formatted = formatCompact(v, props.stockCurrency); break
-        case 'days': formatted = formatDays(v); break
-        case 'price': formatted = formatPrice(v, props.stockCurrency); break
-        default: formatted = String(v)
-      }
-    }
+function formatAxisValue(value: number, format: FormatType): string {
+  switch (format) {
+    case 'ratio': return formatRatio(value, 1)
+    case 'pct': return formatPercent(Number(value) * 100, 0)
+    case 'compact': return formatCompact(value)
+    case 'days': return formatDays(value)
+    case 'price': return formatCompact(value)
+    default: return String(value)
+  }
+}
 
-    let colorClass: string
-    if (m.color === 'none' || !m.thresholds) {
-      colorClass = v == null ? 'text-muted' : 'text-highlighted'
-    } else if (v == null) {
-      colorClass = 'text-muted'
-    } else {
-      const raw = m.format === 'pct' ? Number(v) * 100 : Number(v)
-      const [good, bad] = m.thresholds
-      if (m.color === 'higher-better') {
-        colorClass = raw >= good ? 'text-success-600 dark:text-success-400'
-          : raw <= bad ? 'text-error-600 dark:text-error-400'
-            : 'text-highlighted'
-      } else {
-        colorClass = raw <= good ? 'text-success-600 dark:text-success-400'
-          : raw >= bad ? 'text-error-600 dark:text-error-400'
-            : 'text-highlighted'
-      }
-    }
+const chartOptionsMap = computed(() => {
+  const slicedMetrics = sortedMetrics.value.slice(-sliceCount.value)
+  const slicedRatios = sortedRatios.value.slice(-sliceCount.value)
+  const map = new Map<string, ECOption>()
 
-    return { key: m.key, label: m.label, formatted, colorClass }
-  })
+  for (const m of metrics) {
+    const source = m.source === 'metrics' ? slicedMetrics : slicedRatios
+    const labels = source.map(d => xLabel(d))
+    const values = source.map(d => (d as unknown as Record<string, unknown>)[m.key] as number | null)
+
+    map.set(m.key, {
+      grid: { left: 50, right: 8, top: 8, bottom: 24 },
+      tooltip: {
+        trigger: 'axis',
+        formatter: (params: unknown) => {
+          const p = (Array.isArray(params) ? params[0] : params) as Record<string, unknown>
+          const val = p.value != null ? formatValue(p.value as number, m.format) : '--'
+          return `<div style="font-size:12px"><b>${p.axisValue}</b><br/>${m.label}: <b>${val}</b></div>`
+        },
+      },
+      xAxis: {
+        type: 'category',
+        data: labels,
+        axisLabel: { fontSize: 10, color: axisColor.value },
+        axisLine: { show: false },
+        axisTick: { show: false },
+      },
+      yAxis: {
+        type: 'value',
+        axisLabel: {
+          formatter: (v: number) => formatAxisValue(v, m.format),
+          fontSize: 10,
+          color: axisColor.value,
+        },
+        splitLine: { lineStyle: { color: splitColor.value } },
+      },
+      series: [
+        {
+          type: 'bar' as const,
+          data: values,
+          itemStyle: { color: m.color, borderRadius: [3, 3, 0, 0] },
+          barWidth: '60%',
+        },
+      ],
+      animation: true,
+      animationDuration: 400,
+    })
+  }
+  return map
 })
 </script>
