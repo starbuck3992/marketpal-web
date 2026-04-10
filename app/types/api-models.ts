@@ -533,6 +533,18 @@ export interface GradesConsensus {
   consensus: string
 }
 
+// GET /earnings-calendar?from={from}&to={to}
+export interface EarningsCalendar {
+  ticker: string
+  stockName: string
+  date: string
+  epsActual: number | null
+  epsEstimated: number | null
+  revenueActual: number | null
+  revenueEstimated: number | null
+  announcementTime: string | null
+}
+
 // POST /auth/discord → response body
 export interface AuthResult {
   id: string

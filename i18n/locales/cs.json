@@ -1,6 +1,36 @@
 {
   "nav": {
-    "stocks": "Akcie"
+    "home": "Domů",
+    "stocks": "Akcie",
+    "calendar": "Kalendář"
+  },
+  "calendar": {
+    "title": "Earnings Calendar",
+    "subtitle": "Výsledky společností podle data",
+    "today": "Dnes",
+    "prev": "Předchozí",
+    "next": "Další",
+    "month": "Měsíc",
+    "week": "Týden",
+    "list": "Seznam",
+    "more": "+{n} další",
+    "noEarnings": "Žádné výsledky",
+    "moreOnDay": "Celkem {n} společností",
+    "details": {
+      "epsEstimated": "EPS odhad",
+      "epsActual": "EPS skutečnost",
+      "revenueEstimated": "Revenue odhad",
+      "revenueActual": "Revenue skutečnost",
+      "time": "Čas oznámení",
+      "beat": "Beat",
+      "miss": "Miss",
+      "inline": "V souladu"
+    },
+    "time": {
+      "bmo": "Před otevřením",
+      "amc": "Po uzavření",
+      "dmh": "Během dne"
+    }
   },
   "search": {
     "placeholder": "Hledat akcie...",
