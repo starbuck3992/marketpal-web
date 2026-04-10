@@ -61,6 +61,11 @@ export default defineNuxtConfig({
         { rel: 'apple-touch-icon', sizes: '180x180', href: '/apple-touch-icon.png' },
         { rel: 'manifest', href: '/site.webmanifest' },
       ],
+      script: [
+        {
+          innerHTML: `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "qucb3p8vyx");`,
+        },
+      ],
     },
   },
 
@@ -124,7 +129,6 @@ export default defineNuxtConfig({
     '@nuxt/eslint',
     '@pinia/nuxt',
     '@nuxtjs/i18n',
-    'nuxt-clarity-analytics',
     'nuxt-echarts',
   ],
 
@@ -142,7 +146,6 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
-    clarityId: 'qucb3p8vyx',
     public: {
       apiBase: '',
       discordClientId: '',
