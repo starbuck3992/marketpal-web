@@ -1,10 +1,6 @@
 import type { IncomeStatement } from '~/types/api-models'
 import type { FinancialPeriod } from '~/types'
 
-function margin(numerator: number, denominator: number): number {
-  return denominator ? (numerator / denominator) * 100 : 0
-}
-
 export function useIncomeData(symbol: Ref<string>, period: Ref<FinancialPeriod>) {
   const { data, error, status, refresh, sorted, xLabel, yearColumns, buildTableRows }
     = useFinancialFetch<IncomeStatement>('income-statements', symbol, period)
@@ -15,61 +11,63 @@ export function useIncomeData(symbol: Ref<string>, period: Ref<FinancialPeriod>)
       fiscalYear: s.fiscalYear,
       period: s.period,
       revenue: s.revenue,
+      revenueGrowth: s.revenueYoyGrowth,
       costOfRevenue: s.costOfRevenue,
+      costOfRevenueGrowth: s.costOfRevenueYoyGrowth,
       grossProfit: s.grossProfit,
+      grossProfitGrowth: s.grossProfitYoyGrowth,
       operatingExpenses: s.operatingExpenses,
+      operatingExpensesGrowth: s.operatingExpensesYoyGrowth,
       operatingIncome: s.operatingIncome,
+      operatingIncomeGrowth: s.operatingIncomeYoyGrowth,
       netIncome: s.netIncome,
+      netIncomeGrowth: s.netIncomeYoyGrowth,
       epsDiluted: s.epsDiluted,
+      epsDilutedGrowth: s.epsDilutedYoyGrowth,
       ebitda: s.ebitda,
+      ebitdaGrowth: s.ebitdaYoyGrowth,
       sharesOutstanding: s.weightedAverageShsOutDil,
+      sharesOutstandingGrowth: s.weightedAverageShsOutDilYoyGrowth,
       rdExpense: s.researchAndDevelopmentExpenses,
+      rdExpenseGrowth: s.researchAndDevelopmentExpensesYoyGrowth,
     })),
   )
 
-  const { formatRatio, formatPercent } = useFormatters()
+  const { formatRatio } = useFormatters()
 
   const financialsTableData = buildTableRows([
-    { label: 'Revenue', value: statement => Number(statement.revenue) },
-    { label: 'Cost of Revenue', value: statement => Number(statement.costOfRevenue) },
-    { label: 'Gross Profit', value: statement => Number(statement.grossProfit) },
-    { label: 'Operating Expenses', value: statement => Number(statement.operatingExpenses) },
-    { label: 'Operating Income', value: statement => Number(statement.operatingIncome) },
-    { label: 'Net Income', value: statement => Number(statement.netIncome) },
+    { label: 'Revenue', value: s => Number(s.revenue), growth: s => s.revenueYoyGrowth },
+    {
+      label: 'Cost of Revenue',
+      value: s => Number(s.costOfRevenue),
+      growth: s => s.costOfRevenueYoyGrowth,
+      inverted: true,
+    },
+    { label: 'Gross Profit', value: s => Number(s.grossProfit), growth: s => s.grossProfitYoyGrowth },
+    {
+      label: 'Operating Expenses',
+      value: s => Number(s.operatingExpenses),
+      growth: s => s.operatingExpensesYoyGrowth,
+    },
+    { label: 'Operating Income', value: s => Number(s.operatingIncome), growth: s => s.operatingIncomeYoyGrowth },
+    { label: 'Net Income', value: s => Number(s.netIncome), growth: s => s.netIncomeYoyGrowth },
     {
       label: 'EPS (Diluted)',
-      value: statement => Number(statement.epsDiluted),
+      value: s => Number(s.epsDiluted),
+      growth: s => s.epsDilutedYoyGrowth,
       format: value => formatRatio(value),
     },
-    { label: 'EBITDA', value: statement => Number(statement.ebitda) },
-    { label: 'Shares Outstanding', value: statement => Number(statement.weightedAverageShsOutDil) },
-    { label: 'R&D Expense', value: statement => Number(statement.researchAndDevelopmentExpenses) },
-  ])
-
-  const marginChartData = computed(() =>
-    sorted.value.map(statement => ({
-      year: xLabel(statement),
-      gross: margin(statement.grossProfit, statement.revenue),
-      operating: margin(statement.operatingIncome, statement.revenue),
-      net: margin(statement.netIncome, statement.revenue),
-    })),
-  )
-
-  const marginsTableData = buildTableRows([
+    { label: 'EBITDA', value: s => Number(s.ebitda), growth: s => s.ebitdaYoyGrowth },
     {
-      label: 'Gross Margin',
-      value: statement => margin(statement.grossProfit, statement.revenue),
-      format: value => formatPercent(value),
+      label: 'Shares Outstanding',
+      value: s => Number(s.weightedAverageShsOutDil),
+      growth: s => s.weightedAverageShsOutDilYoyGrowth,
+      inverted: true,
     },
     {
-      label: 'Operating Margin',
-      value: statement => margin(statement.operatingIncome, statement.revenue),
-      format: value => formatPercent(value),
-    },
-    {
-      label: 'Net Margin',
-      value: statement => margin(statement.netIncome, statement.revenue),
-      format: value => formatPercent(value),
+      label: 'R&D Expense',
+      value: s => Number(s.researchAndDevelopmentExpenses),
+      growth: s => s.researchAndDevelopmentExpensesYoyGrowth,
     },
   ])
 
@@ -80,8 +78,6 @@ export function useIncomeData(symbol: Ref<string>, period: Ref<FinancialPeriod>)
     refresh,
     chartData,
     financialsTableData,
-    marginChartData,
-    marginsTableData,
     yearColumns,
   }
 }

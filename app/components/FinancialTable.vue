@@ -62,6 +62,7 @@
 </template>
 
 <script setup lang="ts">
+import { h } from 'vue'
 import type { TableColumn } from '@nuxt/ui'
 import type { FinancialTableRow, FinancialTableColumn } from '~/types'
 
@@ -74,26 +75,57 @@ const props = defineProps<{
 }>()
 
 const { colors, axisLabel: axisColor, splitLine: splitColor } = useChartTheme()
-const { formatCompact } = useFormatters()
+const { formatCompact, formatPercent } = useFormatters()
 
 const tableColumns = computed<TableColumn<FinancialTableRow>[]>(() =>
-  props.columns.map((col, i) => ({
-    accessorKey: col.accessorKey,
-    header: col.header,
-    id: col.accessorKey,
-    ...(i > 0 && {
+  props.columns.map((col, i) => {
+    if (i === 0) {
+      return {
+        accessorKey: col.accessorKey,
+        header: col.header,
+        id: col.accessorKey,
+      }
+    }
+    return {
+      accessorKey: col.accessorKey,
+      header: col.header,
+      id: col.accessorKey,
       meta: {
         class: {
           th: 'text-right whitespace-nowrap',
           td: 'text-right tabular-nums text-toned whitespace-nowrap',
         },
       },
-    }),
-  })),
+      cell: ({ row }: { row: { original: FinancialTableRow } }) => {
+        const value = row.original[col.accessorKey] as string | undefined
+        const growth = row.original._growths?.[col.accessorKey]
+        const inverted = row.original._inverted === true
+
+        let growthText = '+0.0%'
+        let growthClass = 'invisible'
+        if (growth != null) {
+          const sign = growth > 0 ? '+' : ''
+          growthText = `${sign}${formatPercent(growth * 100, 1)}`
+          const positive = inverted ? growth < 0 : growth > 0
+          const negative = inverted ? growth > 0 : growth < 0
+          growthClass = positive
+            ? 'text-success-600 dark:text-success-400'
+            : negative
+              ? 'text-error-600 dark:text-error-400'
+              : 'text-dimmed'
+        }
+
+        return h('div', { class: 'flex flex-col items-end leading-tight' }, [
+          h('span', value ?? '--'),
+          h('span', { class: `text-[10px] font-normal ${growthClass}` }, growthText),
+        ])
+      },
+    }
+  }),
 )
 
 const { finance } = useAppConfig()
-const popoverRanges = finance.chartRanges.slice(0, 2)
+const popoverRanges = finance.chartRanges
 const popoverRangeMap = ref<Record<string, string>>({})
 
 function getPopoverRange(metric: string) {

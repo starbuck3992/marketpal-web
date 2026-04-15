@@ -9,6 +9,7 @@ export function useChartTheme() {
     negative: '#F2A8A8',
     neutral: '#F2CB7F',
     primaryLight: '#B4CDEA',
+    growth: '#FF9F43',
   } as const
 
   const segmentColors = [

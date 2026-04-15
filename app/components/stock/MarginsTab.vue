@@ -24,7 +24,7 @@
       </template>
       <template v-else>
         <FinancialTable
-          :data="marginsTableData"
+          :data="tableData"
           :columns="yearColumns"
           :period="period"
         />
@@ -44,8 +44,8 @@ const periodItems = usePeriodItems()
 
 const symbolRef = toRef(props, 'symbol')
 const periodRef = period
-const { data, error, status, refresh, marginChartData, marginsTableData, yearColumns }
-  = useIncomeData(symbolRef, periodRef)
+const { data, error, status, refresh, chartData, tableData, yearColumns }
+  = useMarginsData(symbolRef, periodRef)
 const { colors, axisLabel: axisColor, splitLine: splitColor } = useChartTheme()
 const { formatPercent } = useFormatters()
 
@@ -54,12 +54,12 @@ const hasLoaded = useHasLoaded(status)
 const viewMode = ref<'chart' | 'table'>('chart')
 const { range, rangeItems, sliceCount } = useChartRange(periodRef)
 
-const chartSliced = computed(() => marginChartData.value.slice(-sliceCount.value))
+const chartSliced = computed(() => chartData.value.slice(-sliceCount.value))
 
 const marginSeries = [
-  { key: 'gross' as const, name: 'Gross Margin', color: colors.secondary },
-  { key: 'operating' as const, name: 'Operating Margin', color: colors.primary },
-  { key: 'net' as const, name: 'Net Margin', color: colors.tertiary },
+  { key: 'gross' as const, growthKey: 'grossGrowth' as const, name: 'Gross Margin', color: colors.secondary },
+  { key: 'operating' as const, growthKey: 'operatingGrowth' as const, name: 'Operating Margin', color: colors.primary },
+  { key: 'net' as const, growthKey: 'netGrowth' as const, name: 'Net Margin', color: colors.tertiary },
 ]
 
 const chartOption = computed<ECOption>(() => ({
@@ -71,10 +71,23 @@ const chartOption = computed<ECOption>(() => ({
   tooltip: {
     trigger: 'axis',
     formatter: (params: unknown) => {
-      const items = Array.isArray(params) ? params as Record<string, unknown>[] : [params as Record<string, unknown>]
+      const items = Array.isArray(params)
+        ? params as Record<string, unknown>[]
+        : [params as Record<string, unknown>]
       const year = (items[0]?.axisValue as string) ?? ''
+      const dataIndex = items[0]?.dataIndex as number | undefined
+      const row = dataIndex != null ? chartSliced.value[dataIndex] : undefined
       const rows = items
-        .map(p => `<span style="display:inline-block;width:10px;height:10px;border-radius:50%;background:${p.color};margin-right:6px"></span>${p.seriesName}: <b>${formatPercent(p.value as number)}</b>`)
+        .map(p => {
+          const series = marginSeries.find(s => s.name === p.seriesName)
+          const growth = series && row ? row[series.growthKey] : null
+          const growthHtml = growth != null
+            ? ` <span style="color:${colors.growth}">(YoY: ${growth > 0 ? '+' : ''}${formatPercent(growth * 100, 1)})</span>`
+            : ''
+          return `<span style="display:inline-block;width:10px;height:10px;`
+            + `border-radius:50%;background:${p.color};margin-right:6px"></span>`
+            + `${p.seriesName}: <b>${formatPercent(p.value as number)}</b>${growthHtml}`
+        })
         .join('<br/>')
       return `<div style="font-size:12px"><b>${year}</b><br/>${rows}</div>`
     },

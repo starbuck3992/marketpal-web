@@ -8,6 +8,10 @@ interface HasPeriodAndYear {
 export interface MetricDef<T> {
   label: string
   value: (item: T) => number
+  growth?: (item: T) => number | null | undefined
+  // True for metrics where "more" is undesirable (debt, share dilution, costs).
+  // Flips success/error colouring on the YoY cell.
+  inverted?: boolean
   format?: (value: number, currency: string) => string
 }
 
@@ -18,7 +22,9 @@ export function useFinancialFetch<T extends HasPeriodAndYear>(
   stockCurrency: Ref<string> = ref(''),
 ) {
   const { formatCompact } = useFormatters()
-  const fetchLimit = computed(() => (period.value === 'quarter' ? 40 : 10))
+  // 5 visible years (or 20 quarters); BE imports 6 and consumes the oldest internally
+  // so YoY growth is populated even on the earliest visible row.
+  const fetchLimit = computed(() => (period.value === 'quarter' ? 20 : 5))
 
   const { data, error, status, refresh } = useLazyAPI<T[]>(
     () =>
@@ -59,6 +65,7 @@ export function useFinancialFetch<T extends HasPeriodAndYear>(
       return metrics.map(metric => {
         const row: FinancialTableRow = { metric: metric.label }
         const chartData: { year: string, value: number }[] = []
+        const growths: Record<string, number> = {}
         const formatter
           = metric.format
             ?? ((value: number, cur: string) => formatCompact(value, cur))
@@ -67,9 +74,15 @@ export function useFinancialFetch<T extends HasPeriodAndYear>(
           const value = metric.value(sorted.value[i]!)
           row[labels[i]!] = formatter(value, currency.value)
           chartData.push({ year: labels[i]!, value })
+          if (metric.growth) {
+            const g = metric.growth(sorted.value[i]!)
+            if (g != null) growths[labels[i]!] = g
+          }
         }
 
         row._chartData = chartData
+        if (Object.keys(growths).length > 0) row._growths = growths
+        if (metric.inverted) row._inverted = true
         return row
       })
     })

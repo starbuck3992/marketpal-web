@@ -79,7 +79,7 @@ const { data, error, status, refresh, chartData, tableData, yearColumns } = useC
   periodRef,
 )
 const { colors, axisLabel: axisColor, splitLine: splitColor } = useChartTheme()
-const { formatCompact } = useFormatters()
+const { formatCompact, formatPercent } = useFormatters()
 const { t } = useI18n()
 
 const hasLoaded = useHasLoaded(status)
@@ -98,7 +98,8 @@ const categoryItems = [
 ]
 
 type CategoryKey = 'all' | 'cashFlows' | 'capital' | 'returns'
-type MetricKey = keyof Omit<(typeof chartData)['value'][number], 'year'>
+type ChartRow = (typeof chartData)['value'][number]
+type MetricKey = Exclude<keyof ChartRow, 'year' | `${string}Growth`>
 
 interface MetricConfig {
   key: MetricKey
@@ -127,13 +128,95 @@ const chartOptionsMap = computed(() => {
   const items = sliced.value
   const map = new Map<string, ECOption>()
   for (const m of metrics) {
+    const values = items.map(d => d[m.key])
+    const growthKey = `${m.key}Growth` as keyof ChartRow
+    const growthValues = items.map(d => {
+      const v = d[growthKey] as number | null | undefined
+      return v != null ? Number((v * 100).toFixed(1)) : null
+    })
+    const hasGrowthData = growthValues.some(v => v != null)
+
+    const series: ECOption['series'] = hasGrowthData
+      ? [
+          {
+            type: 'bar',
+            data: values,
+            itemStyle: { color: m.color, borderRadius: [3, 3, 0, 0] },
+            barWidth: '60%',
+            yAxisIndex: 0,
+          },
+          {
+            type: 'line',
+            data: growthValues,
+            yAxisIndex: 1,
+            symbol: 'circle',
+            symbolSize: 4,
+            lineStyle: { color: colors.growth, width: 2 },
+            itemStyle: { color: colors.growth },
+            z: 10,
+          },
+        ]
+      : [
+          {
+            type: 'bar',
+            data: values,
+            itemStyle: { color: m.color, borderRadius: [3, 3, 0, 0] },
+            barWidth: '60%',
+          },
+        ]
+
+    const yAxis: ECOption['yAxis'] = hasGrowthData
+      ? [
+          {
+            type: 'value',
+            axisLabel: {
+              formatter: (v: number) => formatCompact(v),
+              fontSize: 10,
+              color: axisColor.value,
+            },
+            splitLine: { lineStyle: { color: splitColor.value } },
+          },
+          {
+            type: 'value',
+            position: 'right',
+            axisLabel: {
+              formatter: (v: number) => `${v > 0 ? '+' : ''}${formatPercent(v, 0)}`,
+              fontSize: 10,
+              color: colors.growth,
+            },
+            splitLine: { show: false },
+            axisLine: { show: true, lineStyle: { color: colors.growth } },
+          },
+        ]
+      : {
+          type: 'value',
+          axisLabel: {
+            formatter: (v: number) => formatCompact(v),
+            fontSize: 10,
+            color: axisColor.value,
+          },
+          splitLine: { lineStyle: { color: splitColor.value } },
+        }
+
     map.set(m.key, {
-      grid: { left: 50, right: 8, top: 8, bottom: 24 },
+      grid: { left: 50, right: hasGrowthData ? 55 : 8, top: 8, bottom: 24 },
       tooltip: {
         trigger: 'axis',
         formatter: (params: unknown) => {
-          const p = (Array.isArray(params) ? params[0] : params) as Record<string, unknown>
-          return `<div style="font-size:12px"><b>${p.axisValue}</b><br/>${m.label}: <b>${formatCompact(p.value as number)}</b></div>`
+          const itemsArr = Array.isArray(params) ? params : [params]
+          const p0 = itemsArr[0] as Record<string, unknown>
+          if (!p0) return ''
+          const val = p0.value != null ? formatCompact(p0.value as number) : '--'
+          let html = `<div style="font-size:12px"><b>${p0.axisValue}</b><br/>${m.label}: <b>${val}</b>`
+          if (itemsArr.length > 1) {
+            const p1 = itemsArr[1] as Record<string, unknown>
+            if (p1.value != null) {
+              const g = p1.value as number
+              html += `<br/><span style="color:${colors.growth}">YoY: <b>${g > 0 ? '+' : ''}${formatPercent(g, 1)}</b></span>`
+            }
+          }
+          html += '</div>'
+          return html
         },
       },
       xAxis: {
@@ -143,23 +226,8 @@ const chartOptionsMap = computed(() => {
         axisLine: { show: false },
         axisTick: { show: false },
       },
-      yAxis: {
-        type: 'value',
-        axisLabel: {
-          formatter: (v: number) => formatCompact(v),
-          fontSize: 10,
-          color: axisColor.value,
-        },
-        splitLine: { lineStyle: { color: splitColor.value } },
-      },
-      series: [
-        {
-          type: 'bar',
-          data: items.map(d => d[m.key]),
-          itemStyle: { color: m.color, borderRadius: [3, 3, 0, 0] },
-          barWidth: '60%',
-        },
-      ],
+      yAxis,
+      series,
       animation: true,
       animationDuration: 400,
     })

@@ -119,8 +119,7 @@ const metrics: MetricConfig[] = [
   // Valuation
   { key: 'priceToEarningsRatio', source: 'ratios', label: 'P/E', category: 'valuation', format: 'ratio', color: colors.primary },
   { key: 'priceToEarningsGrowthRatio', source: 'ratios', label: 'PEG', category: 'valuation', format: 'ratio', color: colors.secondary },
-  { key: 'forwardPriceToEarningsGrowthRatio', source: 'ratios', label: 'Forward PEG', category: 'valuation', format: 'ratio', color: colors.tertiary },
-  { key: 'priceToBookRatio', source: 'ratios', label: 'P/B', category: 'valuation', format: 'ratio', color: colors.neutral },
+  { key: 'priceToBookRatio', source: 'ratios', label: 'P/B', category: 'valuation', format: 'ratio', color: colors.tertiary },
   { key: 'priceToSalesRatio', source: 'ratios', label: 'P/S', category: 'valuation', format: 'ratio', color: colors.primaryLight },
   { key: 'priceToFreeCashFlowRatio', source: 'ratios', label: 'P/FCF', category: 'valuation', format: 'ratio', color: colors.negative },
   { key: 'priceToOperatingCashFlowRatio', source: 'ratios', label: 'P/OCF', category: 'valuation', format: 'ratio', color: colors.primary },
@@ -270,14 +269,93 @@ const chartOptionsMap = computed(() => {
     const labels = source.map(d => xLabel(d))
     const values = source.map(d => (d as unknown as Record<string, unknown>)[m.key] as number | null)
 
+    const growthKey = `${m.key}YoyGrowth`
+    const growthValues = source.map(d => {
+      const v = (d as unknown as Record<string, unknown>)[growthKey] as number | null
+      return v != null ? Number((v * 100).toFixed(1)) : null
+    })
+    const hasGrowthData = growthValues.some(v => v != null)
+
+    const series: ECOption['series'] = hasGrowthData
+      ? [
+          {
+            type: 'bar',
+            data: values,
+            itemStyle: { color: m.color, borderRadius: [3, 3, 0, 0] },
+            barWidth: '60%',
+            yAxisIndex: 0,
+          },
+          {
+            type: 'line',
+            data: growthValues,
+            yAxisIndex: 1,
+            symbol: 'circle',
+            symbolSize: 4,
+            lineStyle: { color: colors.growth, width: 2 },
+            itemStyle: { color: colors.growth },
+            z: 10,
+          },
+        ]
+      : [
+          {
+            type: 'bar',
+            data: values,
+            itemStyle: { color: m.color, borderRadius: [3, 3, 0, 0] },
+            barWidth: '60%',
+          },
+        ]
+
+    const yAxis: ECOption['yAxis'] = hasGrowthData
+      ? [
+          {
+            type: 'value',
+            axisLabel: {
+              formatter: (v: number) => formatAxisValue(v, m.format),
+              fontSize: 10,
+              color: axisColor.value,
+            },
+            splitLine: { lineStyle: { color: splitColor.value } },
+          },
+          {
+            type: 'value',
+            position: 'right',
+            axisLabel: {
+              formatter: (v: number) => `${v > 0 ? '+' : ''}${formatPercent(v, 0)}`,
+              fontSize: 10,
+              color: colors.growth,
+            },
+            splitLine: { show: false },
+            axisLine: { show: true, lineStyle: { color: colors.growth } },
+          },
+        ]
+      : {
+          type: 'value',
+          axisLabel: {
+            formatter: (v: number) => formatAxisValue(v, m.format),
+            fontSize: 10,
+            color: axisColor.value,
+          },
+          splitLine: { lineStyle: { color: splitColor.value } },
+        }
+
     map.set(m.key, {
-      grid: { left: 50, right: 8, top: 8, bottom: 24 },
+      grid: { left: 50, right: hasGrowthData ? 55 : 8, top: 8, bottom: 24 },
       tooltip: {
         trigger: 'axis',
         formatter: (params: unknown) => {
-          const p = (Array.isArray(params) ? params[0] : params) as Record<string, unknown>
-          const val = p.value != null ? formatValue(p.value as number, m.format) : '--'
-          return `<div style="font-size:12px"><b>${p.axisValue}</b><br/>${m.label}: <b>${val}</b></div>`
+          const items = Array.isArray(params) ? params : [params]
+          const p0 = items[0] as Record<string, unknown>
+          const val = p0.value != null ? formatValue(p0.value as number, m.format) : '--'
+          let html = `<div style="font-size:12px"><b>${p0.axisValue}</b><br/>${m.label}: <b>${val}</b>`
+          if (items.length > 1) {
+            const p1 = items[1] as Record<string, unknown>
+            if (p1.value != null) {
+              const g = p1.value as number
+              html += `<br/><span style="color:${colors.growth}">YoY: <b>${g > 0 ? '+' : ''}${formatPercent(g, 1)}</b></span>`
+            }
+          }
+          html += '</div>'
+          return html
         },
       },
       xAxis: {
@@ -287,23 +365,8 @@ const chartOptionsMap = computed(() => {
         axisLine: { show: false },
         axisTick: { show: false },
       },
-      yAxis: {
-        type: 'value',
-        axisLabel: {
-          formatter: (v: number) => formatAxisValue(v, m.format),
-          fontSize: 10,
-          color: axisColor.value,
-        },
-        splitLine: { lineStyle: { color: splitColor.value } },
-      },
-      series: [
-        {
-          type: 'bar' as const,
-          data: values,
-          itemStyle: { color: m.color, borderRadius: [3, 3, 0, 0] },
-          barWidth: '60%',
-        },
-      ],
+      yAxis,
+      series,
       animation: true,
       animationDuration: 400,
     })

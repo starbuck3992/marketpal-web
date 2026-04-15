@@ -14,7 +14,7 @@ export default defineAppConfig({
   finance: {
     periods: ['FY', 'quarter'] as const,
     defaultPeriod: 'FY',
-    chartRanges: ['3Y', '5Y', 'Max'] as const,
+    chartRanges: ['3Y', '5Y'] as const,
     defaultChartRange: '5Y',
   },
 })
