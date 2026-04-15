@@ -223,6 +223,18 @@
   color: var(--ui-text-toned);
 }
 
+.fc .fc-event-more {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--ui-text-muted);
+  cursor: pointer;
+}
+
+.fc .fc-event-more:hover {
+  background-color: var(--ui-bg-elevated);
+  color: var(--ui-text-highlighted);
+}
+
 .dark .fc .fc-event-beat {
   color: var(--color-success-300);
 }

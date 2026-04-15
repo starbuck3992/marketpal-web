@@ -533,7 +533,13 @@ export interface GradesConsensus {
   consensus: string
 }
 
-// GET /earnings-calendar?from={from}&to={to}
+// GET /earnings-calendar?from={from}&to={to}&limit={limit}
+export interface EarningsCalendarDay {
+  date: string
+  totalCount: number
+  earnings: EarningsCalendar[]
+}
+
 export interface EarningsCalendar {
   ticker: string
   stockName: string
