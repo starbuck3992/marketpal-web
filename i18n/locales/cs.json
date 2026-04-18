@@ -5,17 +5,13 @@
     "calendar": "Kalendář"
   },
   "calendar": {
-    "title": "Earnings Calendar",
+    "title": "Kalendář výsledků",
     "subtitle": "Výsledky společností podle data",
     "today": "Dnes",
-    "prev": "Předchozí",
-    "next": "Další",
     "month": "Měsíc",
-    "week": "Týden",
     "list": "Seznam",
-    "more": "+{n} další",
+    "more": "+{n} další | +{n} další | +{n} dalších",
     "noEarnings": "Žádné výsledky",
-    "moreOnDay": "Celkem {n} společností",
     "details": {
       "epsEstimated": "EPS odhad",
       "epsActual": "EPS skutečnost",

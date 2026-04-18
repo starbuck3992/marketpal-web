@@ -116,6 +116,7 @@ export default defineNuxtConfig({
     langDir: '../i18n/locales',
     locales: [{ code: 'cs', language: 'cs-CZ', file: 'cs.json', name: 'Čeština' }],
     strategy: 'no_prefix',
+    vueI18n: './i18n.config.ts',
   },
 
   image: {

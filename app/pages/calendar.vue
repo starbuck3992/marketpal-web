@@ -40,7 +40,11 @@
               class="flex items-center justify-center w-full text-xs font-semibold
                 text-muted hover:text-highlighted"
             >
-              {{ $t('calendar.more', { n: arg.event.extendedProps.moreCount }) }}
+              <span class="sm:hidden">+{{ arg.event.extendedProps.moreCount }}</span>
+              <span class="hidden sm:inline">
+                {{ $t('calendar.more', arg.event.extendedProps.moreCount,
+                      { named: { n: arg.event.extendedProps.moreCount } }) }}
+              </span>
             </div>
             <span v-else>{{ arg.event.title }}</span>
           </template>
@@ -73,9 +77,15 @@
           <li
             v-for="row in dayModalRows"
             :key="`${row.ticker}-${row.date}`"
-            class="py-2"
+            class="-mx-2 rounded cursor-pointer
+              hover:bg-[var(--ui-bg-accented)]"
+            @click="goToStock(row.ticker)"
           >
-            <CalendarEvent :row="row" />
+            <CalendarEvent
+              :row="row"
+              :detailed="isMobile"
+              class="py-3 px-2"
+            />
           </li>
         </ul>
         <EmptyState
@@ -94,6 +104,7 @@ import dayGridPlugin from '@fullcalendar/daygrid'
 import listPlugin from '@fullcalendar/list'
 import luxonPlugin from '@fullcalendar/luxon3'
 import { DateTime } from 'luxon'
+import { useMediaQuery } from '@vueuse/core'
 import type { EarningsCalendar, EarningsCalendarDay } from '~/types/api-models'
 
 definePageMeta({ layout: 'default' })
@@ -101,6 +112,7 @@ definePageMeta({ layout: 'default' })
 const { t, locale } = useI18n()
 const { $api } = useNuxtApp()
 const loading = ref(true)
+const isMobile = useMediaQuery('(max-width: 640px)')
 
 const DAILY_LIMIT = 4
 
@@ -121,6 +133,11 @@ const dayModalTitle = computed(() => {
     .setLocale(locale.value)
     .toLocaleString(DateTime.DATE_FULL)
 })
+
+function goToStock(ticker: string) {
+  dayModalOpen.value = false
+  navigateTo(`/stocks/${ticker}`)
+}
 
 async function openDay(date: string) {
   dayModalOpen.value = true
@@ -184,12 +201,12 @@ const calendarOptions = computed<CalendarOptions>(() => ({
   headerToolbar: {
     left: 'prev,next today',
     center: 'title',
-    right: 'dayGridMonth,listWeek',
+    right: 'dayGridMonth,listMonth',
   },
+  titleFormat: { year: 'numeric', month: isMobile.value ? 'short' : 'long' },
   buttonText: {
     today: t('calendar.today'),
     month: t('calendar.month'),
-    week: t('calendar.week'),
     list: t('calendar.list'),
   },
   dayMaxEvents: false,
@@ -218,7 +235,12 @@ const calendarOptions = computed<CalendarOptions>(() => ({
       openDay(props.moreDate as string)
       return
     }
-    navigateTo(`/stocks/${(props.row as EarningsCalendar).ticker}`)
+    const row = props.row as EarningsCalendar
+    if (isMobile.value) {
+      openDay(row.date)
+      return
+    }
+    navigateTo(`/stocks/${row.ticker}`)
   },
 }))
 

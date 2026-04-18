@@ -1,10 +1,74 @@
 <template>
+  <div
+    v-if="detailed"
+    v-bind="$attrs"
+    class="space-y-2"
+  >
+    <div class="flex items-center gap-2 min-w-0">
+      <span
+        class="inline-block size-2 rounded-full shrink-0"
+        :class="dotClass"
+      />
+      <span class="font-semibold text-highlighted">{{ row.ticker }}</span>
+      <span class="text-xs text-muted truncate">{{ row.stockName }}</span>
+    </div>
+    <dl class="grid grid-cols-[auto_1fr] gap-x-3 gap-y-1 text-xs pl-4">
+      <dt class="text-muted">
+        {{ $t('calendar.details.time') }}
+      </dt>
+      <dd class="text-highlighted text-right">
+        {{ announcementTimeLabel }}
+      </dd>
+
+      <dt class="text-muted">
+        {{ $t('calendar.details.epsEstimated') }}
+      </dt>
+      <dd class="text-highlighted text-right">
+        {{ formatRatio(row.epsEstimated) }}
+      </dd>
+
+      <dt class="text-muted">
+        {{ $t('calendar.details.epsActual') }}
+      </dt>
+      <dd
+        class="text-right"
+        :class="outcomeTextClass"
+      >
+        {{ formatRatio(row.epsActual) }}
+      </dd>
+
+      <dt class="text-muted">
+        {{ $t('calendar.details.revenueEstimated') }}
+      </dt>
+      <dd class="text-highlighted text-right">
+        {{ formatCompact(row.revenueEstimated) }}
+      </dd>
+
+      <dt class="text-muted">
+        {{ $t('calendar.details.revenueActual') }}
+      </dt>
+      <dd class="text-highlighted text-right">
+        {{ formatCompact(row.revenueActual) }}
+      </dd>
+    </dl>
+    <p
+      v-if="outcomeLabel"
+      class="text-xs font-medium pl-4"
+      :class="outcomeTextClass"
+    >
+      {{ outcomeLabel }}
+    </p>
+  </div>
+
   <UPopover
+    v-else
+    v-bind="$attrs"
     mode="hover"
     :open-delay="150"
     :close-delay="200"
+    class="block w-full"
   >
-    <div class="flex items-center gap-1 min-w-0 truncate">
+    <div class="flex items-center gap-1 min-w-0 w-full truncate">
       <span
         class="inline-block size-1.5 rounded-full shrink-0"
         :class="dotClass"
@@ -12,7 +76,7 @@
       <span class="font-semibold truncate">{{ row.ticker }}</span>
       <span
         v-if="epsLabel"
-        class="ml-auto text-[10px] tabular-nums opacity-80"
+        class="ml-auto text-[10px] tabular-nums opacity-80 hidden sm:inline"
       >
         {{ epsLabel }}
       </span>
@@ -77,7 +141,12 @@
 <script setup lang="ts">
 import type { EarningsCalendar } from '~/types/api-models'
 
-const props = defineProps<{ row: EarningsCalendar }>()
+defineOptions({ inheritAttrs: false })
+
+const props = withDefaults(
+  defineProps<{ row: EarningsCalendar, detailed?: boolean }>(),
+  { detailed: false },
+)
 
 const { t } = useI18n()
 const { formatCompact, formatRatio } = useFormatters()
