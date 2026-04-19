@@ -105,7 +105,7 @@ const tableColumns = computed<TableColumn<FinancialTableRow>[]>(() =>
         let growthClass = 'invisible'
         if (growth != null) {
           const sign = growth > 0 ? '+' : ''
-          growthText = `${sign}${formatPercent(growth * 100, 1)}`
+          growthText = `${sign}${formatPercent(growth, 1)}`
           const positive = inverted ? growth < 0 : growth > 0
           const negative = inverted ? growth > 0 : growth < 0
           growthClass = positive

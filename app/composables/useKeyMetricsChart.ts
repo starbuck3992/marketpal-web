@@ -64,7 +64,7 @@ export function useKeyMetricsChart(params: UseKeyMetricsChartParams) {
       const growthKey = `${String(m.key)}YoyGrowth`
       const growthValues = source.map(d => {
         const v = (d as unknown as Record<string, unknown>)[growthKey] as number | null
-        return v != null ? Number((v * 100).toFixed(1)) : null
+        return v != null ? Number(v.toFixed(1)) : null
       })
       const hasGrowthData = growthValues.some(v => v != null)
 

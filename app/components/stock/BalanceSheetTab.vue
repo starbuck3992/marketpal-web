@@ -140,7 +140,7 @@ const chartOptionsMap = computed(() => {
     const growthKey = `${m.key}Growth` as keyof ChartRow
     const growthValues = items.map(d => {
       const v = d[growthKey] as number | null | undefined
-      return v != null ? Number((v * 100).toFixed(1)) : null
+      return v != null ? Number(v.toFixed(1)) : null
     })
     const hasGrowthData = !isLine && growthValues.some(v => v != null)
 

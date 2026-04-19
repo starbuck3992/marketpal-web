@@ -82,7 +82,7 @@ const chartOption = computed<ECOption>(() => ({
           const series = marginSeries.find(s => s.name === p.seriesName)
           const growth = series && row ? row[series.growthKey] : null
           const growthHtml = growth != null
-            ? ` <span style="color:${colors.growth}">(YoY: ${growth > 0 ? '+' : ''}${formatPercent(growth * 100, 1)})</span>`
+            ? ` <span style="color:${colors.growth}">(YoY: ${growth > 0 ? '+' : ''}${formatPercent(growth, 1)})</span>`
             : ''
           return `<span style="display:inline-block;width:10px;height:10px;`
             + `border-radius:50%;background:${p.color};margin-right:6px"></span>`

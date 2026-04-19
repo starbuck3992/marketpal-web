@@ -10,7 +10,7 @@ export interface FinancialTableColumn {
 export interface FinancialTableRow {
   metric: string
   _chartData?: { year: string, value: number }[]
-  // Per-year YoY growth as a decimal (0.082 = +8.2%), keyed by year label.
+  // Per-year YoY growth as a percent (8.2 = +8.2%), keyed by year label.
   _growths?: Record<string, number>
   // When true, the cell colours invert (positive growth → red, negative → green).
   _inverted?: boolean
