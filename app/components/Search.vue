@@ -1,15 +1,22 @@
 <template>
   <UDashboardSearch
-    v-model:searchTerm="searchTerm"
+    v-model:search-term="searchTerm"
     :groups="groups"
-    :colorMode="false"
+    :color-mode="false"
     :placeholder="$t('search.placeholder')"
     :loading="status === 'pending'"
     size="lg"
-    :ui="{ item: 'py-3 px-4 gap-3', itemLabelBase: 'text-base', itemLabelSuffix: 'text-sm' }"
+    :ui="{
+      item: 'py-3 px-4 gap-3',
+      itemLabelBase: 'text-base',
+      itemLabelSuffix: 'text-sm',
+    }"
   >
     <template #item-leading="{ item }">
-      <StockLogo :symbol="item.suffix ?? ''" :url="item.logoUrl ?? null" />
+      <StockLogo
+        :symbol="item.suffix ?? ''"
+        :url="item.logoUrl ?? null"
+      />
     </template>
   </UDashboardSearch>
 </template>
@@ -18,24 +25,43 @@
 import { refDebounced } from '@vueuse/core'
 
 const { t } = useI18n()
-const { apiBase } = useRuntimeConfig().public
+const { $api } = useNuxtApp()
 
 const searchTerm = ref('')
 const searchTermDebounced = refDebounced(searchTerm, 300)
 
-const { data: stocks, status, refresh } = useLazyFetch('/stocks/search', {
-  baseURL: apiBase,
+const {
+  data: stocks,
+  status,
+  refresh,
+} = useLazyFetch('/stocks/search', {
+  $fetch: $api as typeof $fetch,
   key: 'command-palette-stocks-search',
   params: { query: searchTermDebounced, limit: 10 },
   immediate: false,
   watch: false,
-  transform: (data: { id: string, name: string, ticker: string, logoUrl: string | null }[]) => {
-    return data?.map(stock => ({ id: stock.id, label: stock.name, suffix: stock.ticker, logoUrl: stock.logoUrl, to: `/stocks/${stock.ticker}` })) || []
+  transform: (
+    data: {
+      id: string
+      name: string
+      ticker: string
+      logoUrl: string | null
+    }[],
+  ) => {
+    return (
+      data?.map(stock => ({
+        id: stock.id,
+        label: stock.name,
+        suffix: stock.ticker,
+        logoUrl: stock.logoUrl,
+        to: `/stocks/${stock.ticker}`,
+      })) || []
+    )
   },
-  server: false
+  server: false,
 })
 
-watch(searchTermDebounced, (q) => {
+watch(searchTermDebounced, q => {
   if (q.length >= 1) refresh()
   else stocks.value = undefined
 })
@@ -49,14 +75,16 @@ const groups = computed(() => {
       id: 'popular',
       label: t('search.groupPopular'),
       items: popularStocks,
-      ignoreFilter: true
+      ignoreFilter: true,
     })
   }
   result.push({
     id: 'stocks',
-    label: searchTerm.value ? t('search.groupStocksMatching', { query: searchTerm.value }) : t('search.groupStocks'),
+    label: searchTerm.value
+      ? t('search.groupStocksMatching', { query: searchTerm.value })
+      : t('search.groupStocks'),
     items: stocks.value || [],
-    ignoreFilter: true
+    ignoreFilter: true,
   })
   return result
 })

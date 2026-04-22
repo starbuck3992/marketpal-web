@@ -1,7 +1,10 @@
 <template>
   <div class="flex flex-col items-center justify-center py-16 text-center">
     <div class="bg-elevated rounded-xl p-4 mb-4">
-      <UIcon :name="icon" class="size-8 text-dimmed" />
+      <UIcon
+        :name="icon"
+        class="size-8 text-dimmed"
+      />
     </div>
     <p class="text-sm font-medium text-muted">
       {{ title || $t('empty.title') }}
@@ -13,11 +16,14 @@
 </template>
 
 <script setup lang="ts">
-withDefaults(defineProps<{
-  title?: string
-  description?: string
-  icon?: string
-}>(), {
-  icon: 'i-lucide-chart-no-axes-combined'
-})
+withDefaults(
+  defineProps<{
+    title?: string
+    description?: string
+    icon?: string
+  }>(),
+  {
+    icon: 'i-lucide-chart-no-axes-combined',
+  },
+)
 </script>

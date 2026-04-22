@@ -1,58 +1,58 @@
-@import "tailwindcss";
-@import "@nuxt/ui";
+@import 'tailwindcss';
+@import '@nuxt/ui';
 
 @theme static {
   /* ----- Primary ----- */
-  --color-primary-50: #EEF2FB;
-  --color-primary-100: #D6E1F5;
-  --color-primary-200: #B3C8EC;
-  --color-primary-300: #8AACE0;
-  --color-primary-400: #6692D4;
-  --color-primary-500: #1B4AAE;
-  --color-primary-600: #16408F;
+  --color-primary-50: #eef2fb;
+  --color-primary-100: #d6e1f5;
+  --color-primary-200: #b3c8ec;
+  --color-primary-300: #8aace0;
+  --color-primary-400: #6692d4;
+  --color-primary-500: #1b4aae;
+  --color-primary-600: #16408f;
   --color-primary-700: #123370;
-  --color-primary-800: #0D2651;
-  --color-primary-900: #081A33;
-  --color-primary-950: #040D1A;
+  --color-primary-800: #0d2651;
+  --color-primary-900: #081a33;
+  --color-primary-950: #040d1a;
 
   /* ----- Success ----- */
-  --color-success-50: #ECFDF5;
-  --color-success-100: #D1FAE5;
-  --color-success-200: #A7F3D0;
-  --color-success-300: #6EE7B7;
-  --color-success-400: #34D399;
-  --color-success-500: #10B981;
+  --color-success-50: #ecfdf5;
+  --color-success-100: #d1fae5;
+  --color-success-200: #a7f3d0;
+  --color-success-300: #6ee7b7;
+  --color-success-400: #34d399;
+  --color-success-500: #10b981;
   --color-success-600: #059669;
   --color-success-700: #047857;
-  --color-success-800: #065F46;
-  --color-success-900: #064E3B;
-  --color-success-950: #022C22;
+  --color-success-800: #065f46;
+  --color-success-900: #064e3b;
+  --color-success-950: #022c22;
 
   /* ----- Warning ----- */
-  --color-warning-50: #FFFBEB;
-  --color-warning-100: #FEF3C7;
-  --color-warning-200: #FDE68A;
-  --color-warning-300: #FCD34D;
-  --color-warning-400: #FBBF24;
-  --color-warning-500: #F59E0B;
-  --color-warning-600: #D97706;
-  --color-warning-700: #B45309;
-  --color-warning-800: #92400E;
-  --color-warning-900: #78350F;
-  --color-warning-950: #451A03;
+  --color-warning-50: #fffbeb;
+  --color-warning-100: #fef3c7;
+  --color-warning-200: #fde68a;
+  --color-warning-300: #fcd34d;
+  --color-warning-400: #fbbf24;
+  --color-warning-500: #f59e0b;
+  --color-warning-600: #d97706;
+  --color-warning-700: #b45309;
+  --color-warning-800: #92400e;
+  --color-warning-900: #78350f;
+  --color-warning-950: #451a03;
 
   /* ----- Error ----- */
-  --color-error-50: #FEF2F2;
-  --color-error-100: #FEE2E2;
-  --color-error-200: #FECACA;
-  --color-error-300: #FCA5A5;
-  --color-error-400: #F87171;
-  --color-error-500: #EF4444;
-  --color-error-600: #DC2626;
-  --color-error-700: #B91C1C;
-  --color-error-800: #991B1B;
-  --color-error-900: #7F1D1D;
-  --color-error-950: #450A0A;
+  --color-error-50: #fef2f2;
+  --color-error-100: #fee2e2;
+  --color-error-200: #fecaca;
+  --color-error-300: #fca5a5;
+  --color-error-400: #f87171;
+  --color-error-500: #ef4444;
+  --color-error-600: #dc2626;
+  --color-error-700: #b91c1c;
+  --color-error-800: #991b1b;
+  --color-error-900: #7f1d1d;
+  --color-error-950: #450a0a;
 
   /* ----- Fonts ----- */
   --font-sans: 'Inter', 'Public Sans', ui-sans-serif, system-ui, sans-serif;
@@ -72,8 +72,14 @@
 }
 
 @keyframes fadeIn {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 @utility animate-pulse-slow {
@@ -81,8 +87,15 @@
 }
 
 @keyframes pulseSlow {
-  0%, 100% { opacity: 0.4; transform: scale(1); }
-  50% { opacity: 0.7; transform: scale(1.1); }
+  0%,
+  100% {
+    opacity: 0.4;
+    transform: scale(1);
+  }
+  50% {
+    opacity: 0.7;
+    transform: scale(1.1);
+  }
 }
 
 @utility scrollbar-hide {
@@ -92,3 +105,211 @@
     display: none;
   }
 }
+
+.tab-list-fade {
+  mask-image: linear-gradient(to right, black calc(100% - 32px), transparent);
+  -webkit-mask-image: linear-gradient(to right, black calc(100% - 32px), transparent);
+}
+
+/* ───── FullCalendar — Nuxt UI theme bridge ───── */
+.fc {
+  --fc-border-color: var(--ui-border);
+  --fc-page-bg-color: var(--ui-bg);
+  --fc-neutral-bg-color: var(--ui-bg-elevated);
+  --fc-neutral-text-color: var(--ui-text-muted);
+  --fc-today-bg-color: color-mix(in oklab, var(--color-primary-500) 8%, transparent);
+  --fc-event-bg-color: var(--color-primary-500);
+  --fc-event-border-color: var(--color-primary-500);
+  --fc-event-text-color: #ffffff;
+  --fc-button-bg-color: var(--ui-bg-elevated);
+  --fc-button-border-color: var(--ui-border);
+  --fc-button-hover-bg-color: var(--ui-bg-accented);
+  --fc-button-hover-border-color: var(--ui-border-accented);
+  --fc-button-active-bg-color: var(--color-primary-500);
+  --fc-button-active-border-color: var(--color-primary-500);
+  --fc-list-event-hover-bg-color: var(--ui-bg-accented);
+  font-family: inherit;
+}
+
+.fc .fc-toolbar-title {
+  font-size: 1.125rem;
+  font-weight: 600;
+  color: var(--ui-text-highlighted);
+}
+
+.fc .fc-button {
+  color: var(--ui-text-toned);
+  font-weight: 500;
+  text-transform: capitalize;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.8125rem;
+  box-shadow: none;
+}
+
+.fc .fc-button:focus,
+.fc .fc-button:active {
+  box-shadow: none !important;
+}
+
+.fc .fc-button-primary:not(:disabled).fc-button-active,
+.fc .fc-button-primary:not(:disabled):active {
+  color: #ffffff;
+}
+
+.fc .fc-col-header-cell {
+  background: var(--ui-bg-elevated);
+  padding: 0.5rem 0;
+}
+
+.fc .fc-col-header-cell-cushion {
+  color: var(--ui-text-muted);
+  font-size: 0.6875rem;
+  font-weight: 500;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+}
+
+.fc .fc-daygrid-day-number {
+  color: var(--ui-text-highlighted);
+  font-size: 0.75rem;
+  font-weight: 600;
+  padding: 0.375rem 0.5rem;
+}
+
+.fc .fc-day-other .fc-daygrid-day-number {
+  color: var(--ui-text-dimmed);
+}
+
+.fc .fc-day-today {
+  background: var(--fc-today-bg-color);
+}
+
+.fc .fc-day-today .fc-daygrid-day-number {
+  color: var(--color-primary-500);
+  font-weight: 700;
+}
+
+.fc .fc-daygrid-day-frame {
+  min-height: 110px;
+}
+
+.fc .fc-daygrid-event {
+  padding: 0.125rem 0.375rem;
+  border-radius: 0.25rem;
+  font-size: 0.6875rem;
+  font-weight: 500;
+  line-height: 1.2;
+  border: none;
+  cursor: pointer;
+  margin-top: 1px;
+}
+
+.fc .fc-daygrid-event:hover {
+  filter: brightness(0.96);
+}
+
+.fc .fc-event-beat {
+  background-color: color-mix(in oklab, var(--color-success-500) 18%, transparent);
+  color: var(--color-success-700);
+}
+
+.fc .fc-event-miss {
+  background-color: color-mix(in oklab, var(--color-error-500) 18%, transparent);
+  color: var(--color-error-700);
+}
+
+.fc .fc-event-upcoming {
+  background-color: var(--ui-bg-elevated);
+  color: var(--ui-text-toned);
+}
+
+.fc .fc-event-more {
+  background-color: transparent;
+  border-color: transparent;
+  color: var(--ui-text-muted);
+  cursor: pointer;
+}
+
+.fc .fc-event-more:hover {
+  background-color: var(--ui-bg-elevated);
+  color: var(--ui-text-highlighted);
+}
+
+.dark .fc .fc-event-beat {
+  color: var(--color-success-300);
+}
+
+.dark .fc .fc-event-miss {
+  color: var(--color-error-300);
+}
+
+/* List view */
+.fc .fc-list {
+  border-color: var(--ui-border);
+}
+
+.fc .fc-list-day-cushion {
+  background: var(--ui-bg-elevated);
+  color: var(--ui-text-highlighted);
+  font-weight: 600;
+}
+
+.fc .fc-list-event:hover td {
+  background: var(--ui-bg-accented);
+}
+
+.fc .fc-list-event-title a,
+.fc .fc-list-event-time {
+  color: var(--ui-text-toned);
+}
+
+.fc .fc-popover {
+  background: var(--ui-bg);
+  border: 1px solid var(--ui-border);
+  box-shadow: 0 10px 40px -10px rgb(0 0 0 / 0.2);
+}
+
+.fc .fc-popover-header {
+  background: var(--ui-bg-elevated);
+  color: var(--ui-text-highlighted);
+}
+
+.fc .fc-daygrid-event {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+@media (max-width: 640px) {
+  .fc .fc-toolbar.fc-header-toolbar {
+    flex-direction: column;
+    gap: 0.5rem;
+    margin-bottom: 0.75rem;
+  }
+  .fc .fc-toolbar-chunk {
+    display: flex;
+    justify-content: center;
+  }
+  .fc .fc-toolbar-title {
+    font-size: 1rem;
+  }
+  .fc .fc-button {
+    padding: 0.25rem 0.5rem;
+    font-size: 0.75rem;
+  }
+  .fc .fc-col-header-cell-cushion {
+    font-size: 0.625rem;
+  }
+  .fc .fc-daygrid-day-number {
+    font-size: 0.6875rem;
+    padding: 0.25rem 0.375rem;
+  }
+  .fc .fc-daygrid-day-frame {
+    min-height: 72px;
+  }
+  .fc .fc-daygrid-event {
+    padding: 0.0625rem 0.25rem;
+    font-size: 0.625rem;
+  }
+}
+

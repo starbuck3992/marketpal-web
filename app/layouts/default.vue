@@ -1,11 +1,42 @@
 <template>
   <UDashboardGroup>
+    <UDashboardSidebar
+      collapsible
+      resizable
+    >
+      <template #header>
+        <NuxtLink
+          to="/home"
+          class="flex items-center gap-2"
+        >
+          <NuxtImg
+            src="/images/logo-black.png"
+            alt="MarketPal"
+            class="size-8 shrink-0 dark:hidden"
+          />
+          <NuxtImg
+            src="/images/logo-white.png"
+            alt="MarketPal"
+            class="size-8 shrink-0 hidden dark:block"
+          />
+          <span class="text-lg font-bold text-highlighted tracking-tight truncate">
+            MarketPal
+          </span>
+        </NuxtLink>
+      </template>
+
+      <UNavigationMenu
+        :items="navItems"
+        orientation="vertical"
+      />
+    </UDashboardSidebar>
+
     <UDashboardPanel>
       <template #header>
-        <UDashboardNavbar :toggle="false" :ui="{ center: 'flex flex-1 justify-center' }">
+        <UDashboardNavbar :ui="{ center: 'flex flex-1 justify-center' }">
           <UDashboardSearchButton
             :label="$t('search.placeholder')"
-            class="w-full max-w-2xl cursor-pointer"
+            class="w-full max-w-xl cursor-pointer mx-0 md:mx-6"
           />
 
           <template #right>
@@ -17,6 +48,20 @@
               @click="openSearch"
             />
             <UColorModeButton class="cursor-pointer" />
+
+            <ClientOnly>
+              <template #fallback>
+                <USkeleton class="size-8 rounded-full" />
+              </template>
+
+              <UserMenu v-if="authStore.isAuthenticated" />
+              <UButton
+                v-else
+                :label="$t('user.login')"
+                class="cursor-pointer"
+                @click="loginDiscord()"
+              />
+            </ClientOnly>
           </template>
         </UDashboardNavbar>
       </template>
@@ -31,9 +76,48 @@
 </template>
 
 <script setup lang="ts">
+import UserMenu from '~/components/UserMenu.vue'
+
+import { useAuthStore } from '~/stores/auth'
+
+const { t } = useI18n()
 const { hooks } = useNuxtApp()
+const { discordOAuthUrl } = useAuthConfig()
+const authStore = useAuthStore()
+
+const route = useRoute()
+const isHomeActive = computed(() => route.path === '/' || route.path.startsWith('/home'))
+const isCalendarActive = computed(() => route.path.startsWith('/calendar'))
+
+const navItems = computed(() => [[
+  {
+    label: t('nav.home'),
+    icon: 'i-lucide-home',
+    to: '/home',
+    active: isHomeActive.value,
+  },
+  {
+    label: t('nav.calendar'),
+    icon: 'i-lucide-calendar-days',
+    to: '/calendar',
+    active: isCalendarActive.value,
+  },
+]])
 
 function openSearch() {
   hooks.callHook('dashboard:search:toggle')
 }
+
+const onLoginSuccess = () => {
+  authStore.refreshUser()
+}
+
+const onLoginError = () => {}
+
+const { openPopup: loginDiscord } = usePopup(
+  discordOAuthUrl.value,
+  onLoginSuccess,
+  onLoginError,
+  'discord-oauth',
+)
 </script>

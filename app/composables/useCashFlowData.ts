@@ -1,44 +1,63 @@
-import type { CashFlowStatement, FinancialPeriod, FinancialTableRow } from '~/types/api-models'
+import type { CashFlowStatement } from '~/types/api-models'
+import type { FinancialPeriod } from '~/types'
 
 export function useCashFlowData(symbol: Ref<string>, period: Ref<FinancialPeriod>) {
-  const { formatCompact } = useFormatters()
-  const { data, error, status, refresh, sorted, xLabel, yearColumns } = useFinancialFetch<CashFlowStatement>('cash-flow-statements', symbol, period)
+  const { data, error, status, refresh, sorted, xLabel, yearColumns, buildTableRows }
+    = useFinancialFetch<CashFlowStatement>('cash-flow-statements', symbol, period)
 
   const chartData = computed(() =>
     sorted.value.map(s => ({
       year: xLabel(s),
-      operating: s.netCashProvidedByOperatingActivities,
-      investing: s.netCashProvidedByInvestingActivities,
-      financing: s.netCashProvidedByFinancingActivities
-    }))
+      operatingCF: s.operatingCashFlow,
+      operatingCFGrowth: s.operatingCashFlowYoyGrowth,
+      investingCF: s.netCashProvidedByInvestingActivities,
+      investingCFGrowth: s.netCashProvidedByInvestingActivitiesYoyGrowth,
+      financingCF: s.netCashProvidedByFinancingActivities,
+      financingCFGrowth: s.netCashProvidedByFinancingActivitiesYoyGrowth,
+      freeCashFlow: s.freeCashFlow,
+      freeCashFlowGrowth: s.freeCashFlowYoyGrowth,
+      capex: s.capitalExpenditure,
+      capexGrowth: s.capitalExpenditureYoyGrowth,
+      dividendsPaid: s.commonDividendsPaid,
+      dividendsPaidGrowth: s.commonDividendsPaidYoyGrowth,
+      shareBuybacks: s.commonStockRepurchased,
+      shareBuybacksGrowth: s.commonStockRepurchasedYoyGrowth,
+    })),
   )
 
-  const tableData = computed(() => {
-    const labels = sorted.value.map(s => xLabel(s))
-    const currency = sorted.value[0]?.reportedCurrency ?? 'USD'
-
-    const metrics: { label: string; field: keyof CashFlowStatement }[] = [
-      { label: 'Operating Cash Flow', field: 'operatingCashFlow' },
-      { label: 'Capital Expenditures', field: 'capitalExpenditure' },
-      { label: 'Free Cash Flow', field: 'freeCashFlow' },
-      { label: 'Investing Cash Flow', field: 'netCashProvidedByInvestingActivities' },
-      { label: 'Financing Cash Flow', field: 'netCashProvidedByFinancingActivities' },
-      { label: 'Dividends Paid', field: 'commonDividendsPaid' },
-      { label: 'Share Buybacks', field: 'commonStockRepurchased' }
-    ]
-
-    return metrics.map(m => {
-      const row: FinancialTableRow = { metric: m.label }
-      const chartData: { year: string; value: number }[] = []
-      sorted.value.forEach((s, i) => {
-        const val = Number(s[m.field])
-        row[labels[i]!] = formatCompact(val, currency)
-        chartData.push({ year: labels[i]!, value: val })
-      })
-      row._chartData = chartData
-      return row
-    })
-  })
+  const tableData = buildTableRows([
+    {
+      label: 'Operating Cash Flow',
+      value: s => Number(s.operatingCashFlow),
+      growth: s => s.operatingCashFlowYoyGrowth,
+    },
+    {
+      label: 'Capital Expenditures',
+      value: s => Number(s.capitalExpenditure),
+      growth: s => s.capitalExpenditureYoyGrowth,
+    },
+    { label: 'Free Cash Flow', value: s => Number(s.freeCashFlow), growth: s => s.freeCashFlowYoyGrowth },
+    {
+      label: 'Investing Cash Flow',
+      value: s => Number(s.netCashProvidedByInvestingActivities),
+      growth: s => s.netCashProvidedByInvestingActivitiesYoyGrowth,
+    },
+    {
+      label: 'Financing Cash Flow',
+      value: s => Number(s.netCashProvidedByFinancingActivities),
+      growth: s => s.netCashProvidedByFinancingActivitiesYoyGrowth,
+    },
+    {
+      label: 'Dividends Paid',
+      value: s => Number(s.commonDividendsPaid),
+      growth: s => s.commonDividendsPaidYoyGrowth,
+    },
+    {
+      label: 'Share Buybacks',
+      value: s => Number(s.commonStockRepurchased),
+      growth: s => s.commonStockRepurchasedYoyGrowth,
+    },
+  ])
 
   return { data, error, status, refresh, chartData, tableData, yearColumns }
 }

@@ -9,65 +9,159 @@
     <template v-else-if="stock">
       <StockHeading :stock="stock" />
 
-      <UTabs v-model="activeTab" :items="tabs" variant="link" class="w-full mt-6" :ui="{ trigger: 'cursor-pointer shrink-0', list: 'overflow-x-auto scrollbar-hide flex-nowrap' }">
-        <template #financials>
-          <StockFinancialsTab :symbol="symbol" :period="period" />
-        </template>
+      <hr class="border-muted mt-6">
 
-        <template #margins>
-          <StockMarginsTab :symbol="symbol" :period="period" />
-        </template>
+      <div class="flex flex-col lg:flex-row gap-6 mt-6">
+        <div class="min-w-0 flex-1">
+          <UTabs v-model="activeTab" :items="tabs" :unmount-on-hide="false" variant="link" class="w-full" :ui="{
+            trigger: 'cursor-pointer shrink-0',
+            list: 'overflow-x-auto scrollbar-hide flex-nowrap tab-list-fade',
+          }">
+            <template #financials>
+              <StockFinancialsTab :symbol="symbol" />
+            </template>
 
-        <template #balance>
-          <StockBalanceSheetTab :symbol="symbol" :period="period" />
-        </template>
+            <template #metrics>
+              <StockKeyMetricsTab v-if="activatedTabs.has('metrics')" :symbol="symbol"
+                :stock-currency="stock.currency" />
+            </template>
 
-        <template #cashflow>
-          <StockCashFlowTab :symbol="symbol" :period="period" />
-        </template>
-      </UTabs>
+            <template #margins>
+              <StockMarginsTab v-if="activatedTabs.has('margins')" :symbol="symbol" />
+            </template>
+
+            <template #balance>
+              <StockBalanceSheetTab v-if="activatedTabs.has('balance')" :symbol="symbol" />
+            </template>
+
+            <template #cashflow>
+              <StockCashFlowTab v-if="activatedTabs.has('cashflow')" :symbol="symbol" />
+            </template>
+
+            <template #segmentation>
+              <StockSegmentationTab v-if="activatedTabs.has('segmentation')" :symbol="symbol"
+                :stock-currency="stock.currency" />
+            </template>
+
+            <template #analyst>
+              <StockAnalystTab v-if="activatedTabs.has('analyst')" :symbol="symbol"
+                :stock-currency="stock.currency" :stock-price="stock.price" />
+            </template>
+
+            <template #insiders>
+              <StockInsidersTab v-if="activatedTabs.has('insiders')" :symbol="symbol" :currency="stock.currency" />
+            </template>
+          </UTabs>
+        </div>
+
+        <aside class="lg:w-80 xl:w-88 shrink-0 lg:border-l lg:border-muted lg:pl-6">
+          <div class="lg:sticky lg:top-4">
+            <div class="hidden lg:flex items-center h-9 border-b border-muted mb-3">
+              <h3 class="text-sm font-medium text-muted flex items-center gap-2">
+                <UIcon name="i-lucide-newspaper" class="size-4" />
+                {{ $t("stockDetail.sidebar.latestNews") }}
+              </h3>
+            </div>
+            <StockLatestNews :symbol="symbol" :hide-title-on-lg="true" />
+            <StockPressReleases :symbol="symbol" />
+          </div>
+        </aside>
+      </div>
     </template>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { StockDetail, FinancialPeriod } from '~/types/api-models'
-import { DEFAULT_PERIOD } from '~/types/api-models'
+import type { StockDetail } from '~/types/api-models'
 
 const route = useRoute()
 const symbol = computed(() => (route.params.symbol as string).toUpperCase())
-const config = useRuntimeConfig()
 const { t } = useI18n()
 const { formatPrice, formatCompact } = useFormatters()
 
-const period = ref<FinancialPeriod>(DEFAULT_PERIOD)
 const activeTab = ref('financials')
+const activatedTabs = ref(new Set(['financials']))
+watch(activeTab, tab => activatedTabs.value.add(tab))
 
-const { data: stock, error, status, refresh } = useFetch<StockDetail>(() => `/stocks/${symbol.value}`, {
-  baseURL: config.public.apiBase
-})
+const {
+  data: stock,
+  error,
+  status,
+  refresh,
+} = useAPI<StockDetail>(() => `/stocks/${symbol.value}`)
 
 const tabs = [
-  { label: t('stockDetail.tabs.financials'), icon: 'i-lucide-bar-chart-3', slot: 'financials', value: 'financials' },
-  { label: t('stockDetail.tabs.margins'), icon: 'i-lucide-percent', slot: 'margins', value: 'margins' },
-  { label: t('stockDetail.tabs.balanceSheet'), icon: 'i-lucide-scale', slot: 'balance', value: 'balance' },
-  { label: t('stockDetail.tabs.cashFlow'), icon: 'i-lucide-banknote', slot: 'cashflow', value: 'cashflow' }
+  {
+    label: t('stockDetail.tabs.financials'),
+    icon: 'i-lucide-bar-chart-3',
+    slot: 'financials',
+    value: 'financials',
+  },
+  {
+    label: t('stockDetail.tabs.balanceSheet'),
+    icon: 'i-lucide-scale',
+    slot: 'balance',
+    value: 'balance',
+  },
+  {
+    label: t('stockDetail.tabs.cashFlow'),
+    icon: 'i-lucide-banknote',
+    slot: 'cashflow',
+    value: 'cashflow',
+  },
+  {
+    label: t('stockDetail.tabs.keyMetrics'),
+    icon: 'i-lucide-gauge',
+    slot: 'metrics',
+    value: 'metrics',
+  },
+  {
+    label: t('stockDetail.tabs.margins'),
+    icon: 'i-lucide-percent',
+    slot: 'margins',
+    value: 'margins',
+  },
+  {
+    label: t('stockDetail.tabs.segmentation'),
+    icon: 'i-lucide-pie-chart',
+    slot: 'segmentation',
+    value: 'segmentation',
+  },
+  {
+    label: t('stockDetail.tabs.analyst'),
+    icon: 'i-lucide-trending-up',
+    slot: 'analyst',
+    value: 'analyst',
+  },
+  {
+    label: t('stockDetail.tabs.insiders'),
+    icon: 'i-lucide-user-check',
+    slot: 'insiders',
+    value: 'insiders',
+  },
 ]
 
 useSeoMeta({
-  title: () => stock.value ? `${stock.value.name} (${stock.value.ticker})` : symbol.value,
-  description: () => stock.value
-    ? t('stockDetail.meta.description', {
+  title: () =>
+    stock.value ? `${stock.value.name} (${stock.value.ticker})` : symbol.value,
+  description: () =>
+    stock.value
+      ? t('stockDetail.meta.description', {
         name: stock.value.name,
         ticker: stock.value.ticker,
         price: formatPrice(stock.value.price, stock.value.currency),
         marketCap: formatCompact(stock.value.marketCap, stock.value.currency),
         sector: stock.value.sector ?? '',
-        exchange: stock.value.exchange
+        exchange: stock.value.exchange,
       })
-    : t('stockDetail.meta.fallbackDescription', { symbol: symbol.value }),
-  ogTitle: () => stock.value ? `${stock.value.name} (${stock.value.ticker}) — ${formatPrice(stock.value.price, stock.value.currency)}` : symbol.value,
-  ogDescription: () => stock.value?.description ?? t('stockDetail.meta.fallbackDescription', { symbol: symbol.value }),
-  ogImage: () => stock.value?.logoUrl ?? undefined
+      : t('stockDetail.meta.fallbackDescription', { symbol: symbol.value }),
+  ogTitle: () =>
+    stock.value
+      ? `${stock.value.name} (${stock.value.ticker}) — ${formatPrice(stock.value.price, stock.value.currency)}`
+      : symbol.value,
+  ogDescription: () =>
+    stock.value?.description
+    ?? t('stockDetail.meta.fallbackDescription', { symbol: symbol.value }),
+  ogImage: () => stock.value?.logoUrl ?? undefined,
 })
 </script>

@@ -1,57 +1,77 @@
-import type { BalanceSheet, FinancialPeriod, FinancialTableRow } from '~/types/api-models'
+import type { BalanceSheet } from '~/types/api-models'
+import type { FinancialPeriod } from '~/types'
 
 export function useBalanceData(symbol: Ref<string>, period: Ref<FinancialPeriod>) {
-  const { formatCompact } = useFormatters()
-  const { data, error, status, refresh, sorted, xLabel, yearColumns } = useFinancialFetch<BalanceSheet>('balance-sheets', symbol, period)
+  const { data, error, status, refresh, sorted, xLabel, yearColumns, buildTableRows }
+    = useFinancialFetch<BalanceSheet>('balance-sheets', symbol, period)
 
-  const balanceChartData = computed(() =>
-    sorted.value.map(s => ({ year: xLabel(s), totalAssets: s.totalAssets, totalLiabilities: s.totalLiabilities }))
-  )
-
-  const debtEquityChartData = computed(() =>
+  const chartData = computed(() =>
     sorted.value.map(s => ({
       year: xLabel(s),
-      debtToEquity: s.totalStockholdersEquity ? Number((s.totalDebt / s.totalStockholdersEquity).toFixed(2)) : 0
-    }))
+      totalAssets: s.totalAssets,
+      totalAssetsGrowth: s.totalAssetsYoyGrowth,
+      totalLiabilities: s.totalLiabilities,
+      totalLiabilitiesGrowth: s.totalLiabilitiesYoyGrowth,
+      shareholderEquity: s.totalStockholdersEquity,
+      shareholderEquityGrowth: s.totalStockholdersEquityYoyGrowth,
+      cashAndEquivalents: s.cashAndCashEquivalents,
+      cashAndEquivalentsGrowth: s.cashAndCashEquivalentsYoyGrowth,
+      totalDebt: s.totalDebt,
+      totalDebtGrowth: s.totalDebtYoyGrowth,
+      netDebt: s.netDebt,
+      netDebtGrowth: s.netDebtYoyGrowth,
+      debtToEquity: s.totalStockholdersEquity
+        ? s.totalDebt / s.totalStockholdersEquity
+        : 0,
+    })),
   )
 
-  const tableData = computed(() => {
-    const labels = sorted.value.map(s => xLabel(s))
-    const currency = sorted.value[0]?.reportedCurrency ?? 'USD'
+  const { formatRatio } = useFormatters()
 
-    const metrics: { label: string; field: keyof BalanceSheet }[] = [
-      { label: 'Total Assets', field: 'totalAssets' },
-      { label: 'Total Liabilities', field: 'totalLiabilities' },
-      { label: 'Shareholder Equity', field: 'totalStockholdersEquity' },
-      { label: 'Cash & Equivalents', field: 'cashAndCashEquivalents' },
-      { label: 'Total Debt', field: 'totalDebt' },
-      { label: 'Net Debt', field: 'netDebt' }
-    ]
+  const tableData = buildTableRows([
+    { label: 'Total Assets', value: s => Number(s.totalAssets), growth: s => s.totalAssetsYoyGrowth },
+    {
+      label: 'Total Liabilities',
+      value: s => Number(s.totalLiabilities),
+      growth: s => s.totalLiabilitiesYoyGrowth,
+      inverted: true,
+    },
+    {
+      label: 'Shareholder Equity',
+      value: s => Number(s.totalStockholdersEquity),
+      growth: s => s.totalStockholdersEquityYoyGrowth,
+    },
+    {
+      label: 'Cash & Equivalents',
+      value: s => Number(s.cashAndCashEquivalents),
+      growth: s => s.cashAndCashEquivalentsYoyGrowth,
+    },
+    {
+      label: 'Total Debt',
+      value: s => Number(s.totalDebt),
+      growth: s => s.totalDebtYoyGrowth,
+      inverted: true,
+    },
+    {
+      label: 'Net Debt',
+      value: s => Number(s.netDebt),
+      growth: s => s.netDebtYoyGrowth,
+      inverted: true,
+    },
+    {
+      label: 'Debt/Equity',
+      value: s => s.totalStockholdersEquity ? s.totalDebt / s.totalStockholdersEquity : 0,
+      format: (value: number) => formatRatio(value),
+    },
+  ])
 
-    const rows = metrics.map(m => {
-      const row: FinancialTableRow = { metric: m.label }
-      const chartData: { year: string; value: number }[] = []
-      sorted.value.forEach((s, i) => {
-        const val = Number(s[m.field])
-        row[labels[i]!] = formatCompact(val, currency)
-        chartData.push({ year: labels[i]!, value: val })
-      })
-      row._chartData = chartData
-      return row
-    })
-
-    const deRow: FinancialTableRow = { metric: 'Debt/Equity' }
-    const deChart: { year: string; value: number }[] = []
-    sorted.value.forEach((s, i) => {
-      const ratio = s.totalStockholdersEquity ? s.totalDebt / s.totalStockholdersEquity : 0
-      deRow[labels[i]!] = s.totalStockholdersEquity ? ratio.toFixed(2) : '--'
-      deChart.push({ year: labels[i]!, value: ratio })
-    })
-    deRow._chartData = deChart
-    rows.push(deRow)
-
-    return rows
-  })
-
-  return { data, error, status, refresh, balanceChartData, debtEquityChartData, tableData, yearColumns }
+  return {
+    data,
+    error,
+    status,
+    refresh,
+    chartData,
+    tableData,
+    yearColumns,
+  }
 }

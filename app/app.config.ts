@@ -8,4 +8,13 @@ export default defineAppConfig({
       neutral: 'zinc',
     },
   },
+  auth: {
+    callbackPath: 'auth/callback',
+  },
+  finance: {
+    periods: ['FY', 'quarter'] as const,
+    defaultPeriod: 'FY',
+    chartRanges: ['3Y', '5Y'] as const,
+    defaultChartRange: '5Y',
+  },
 })
