@@ -796,3 +796,11 @@ export interface CurrentUser {
   avatarUrl: string | null
   tier: string
 }
+
+// POST /watchlist/favorite/{ticker} → toggle response
+// GET  /watchlist/favorite/{ticker} → check response
+export interface FavoriteResult {
+  isFavorite: boolean
+}
+
+// GET /watchlist/favorites → string[] (list of tickers)

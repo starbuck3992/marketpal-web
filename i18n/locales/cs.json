@@ -12,6 +12,8 @@
     "list": "Seznam",
     "more": "+{n} další | +{n} další | +{n} dalších",
     "noEarnings": "Žádné výsledky",
+    "favoritesFilter": "Pouze oblíbené",
+    "favoritesFilterHelp": "Zobrazit pouze earnings pro akcie ve vašem watchlistu",
     "details": {
       "epsEstimated": "EPS odhad",
       "epsActual": "EPS skutečnost",
@@ -43,6 +45,8 @@
     "today": "Dnes",
     "showMore": "Zobrazit více",
     "showLess": "Zobrazit méně",
+    "favorite": "Přidat do oblíbených",
+    "unfavorite": "Odebrat z oblíbených",
     "marketCap": "Market Cap",
     "sector": "Sektor",
     "industry": "Odvětví",
