@@ -1,0 +1,54 @@
+steps:
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'build'
+      - '--platform'
+      - 'linux/amd64'
+      - '-t'
+      - '${_REGISTRY}/${_WEB_SERVICE}/${_REGISTRY_PACKAGE}:${SHORT_SHA}'
+      - '-t'
+      - '${_REGISTRY}/${_WEB_SERVICE}/${_REGISTRY_PACKAGE}:latest'
+      - '.'
+  - name: 'gcr.io/cloud-builders/docker'
+    args:
+      - 'push'
+      - '--all-tags'
+      - '${_REGISTRY}/${_WEB_SERVICE}/${_REGISTRY_PACKAGE}'
+  - name: 'gcr.io/google.com/cloudsdktool/cloud-sdk'
+    entrypoint: 'bash'
+    args:
+      - '-c'
+      - |
+        gcloud run deploy ${_WEB_SERVICE} \
+          --image ${_REGISTRY}/${_WEB_SERVICE}/${_REGISTRY_PACKAGE}:${SHORT_SHA} \
+          --platform managed \
+          --region ${_REGION} \
+          --allow-unauthenticated \
+          --port 80 \
+          --memory 512Mi \
+          --cpu 1 \
+          --min-instances 0 \
+          --max-instances 10 \
+          --update-env-vars "NUXT_PUBLIC_API_BASE=$$NUXT_PUBLIC_API_BASE,NUXT_PUBLIC_DISCORD_CLIENT_ID=$$NUXT_PUBLIC_DISCORD_CLIENT_ID,NUXT_PUBLIC_DISCORD_REDIRECT_URI=$$NUXT_PUBLIC_DISCORD_REDIRECT_URI"
+    secretEnv:
+      - 'NUXT_PUBLIC_API_BASE'
+      - 'NUXT_PUBLIC_DISCORD_CLIENT_ID'
+      - 'NUXT_PUBLIC_DISCORD_REDIRECT_URI'
+
+availableSecrets:
+  secretManager:
+    - versionName: projects/marketpal-dev/secrets/NUXT_PUBLIC_API_BASE_DEV/versions/latest
+      env: 'NUXT_PUBLIC_API_BASE'
+    - versionName: projects/marketpal-dev/secrets/NUXT_PUBLIC_DISCORD_CLIENT_ID_DEV/versions/latest
+      env: 'NUXT_PUBLIC_DISCORD_CLIENT_ID'
+    - versionName: projects/marketpal-dev/secrets/NUXT_PUBLIC_DISCORD_REDIRECT_URI_DEV/versions/latest
+      env: 'NUXT_PUBLIC_DISCORD_REDIRECT_URI'
+
+substitutions:
+  _REGION: us-central1
+  _REGISTRY: us-central1-docker.pkg.dev/marketpal-dev
+  _WEB_SERVICE: marketpal-web-dev
+  _REGISTRY_PACKAGE: marketpal-web-dev
+
+options:
+  logging: CLOUD_LOGGING_ONLY

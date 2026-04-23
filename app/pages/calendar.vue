@@ -9,6 +9,29 @@
       </p>
     </div>
 
+    <div class="flex items-center gap-2 mb-3">
+      <button
+        class="flex items-center gap-1.5 text-xs font-medium px-3 py-1.5
+          rounded-lg cursor-pointer transition-colors"
+        :class="showFavoritesOnly
+          ? 'bg-primary-500/10 text-primary-500'
+          : 'bg-elevated text-muted hover:text-highlighted'"
+        @click="toggleFavoritesFilter"
+      >
+        <UIcon
+          name="i-lucide-star"
+          class="size-3.5"
+        />
+        {{ $t('calendar.favoritesFilter') }}
+      </button>
+      <UTooltip :text="$t('calendar.favoritesFilterHelp')">
+        <UIcon
+          name="i-lucide-info"
+          class="size-3.5 text-dimmed cursor-help"
+        />
+      </UTooltip>
+    </div>
+
     <ClientOnly>
       <div class="relative">
         <Transition
@@ -29,7 +52,10 @@
           </div>
         </Transition>
 
-        <FullCalendar :options="calendarOptions">
+        <FullCalendar
+          ref="calendarRef"
+          :options="calendarOptions"
+        >
           <template #eventContent="arg">
             <CalendarEvent
               v-if="arg.event.extendedProps.row"
@@ -113,13 +139,34 @@ const { t, locale } = useI18n()
 const { $api } = useNuxtApp()
 const loading = ref(true)
 const isMobile = useMediaQuery('(max-width: 640px)')
+const calendarRef = ref<InstanceType<typeof FullCalendar> | null>(null)
+
+const { favorites, initialized: favoritesReady, fetch: fetchFavorites } = useFavorites()
+const showFavoritesOnly = ref(true)
+
+if (import.meta.client) {
+  fetchFavorites().then(() => {
+    calendarRef.value?.getApi().refetchEvents()
+  })
+}
+
+async function toggleFavoritesFilter() {
+  showFavoritesOnly.value = !showFavoritesOnly.value
+  if (showFavoritesOnly.value && !favoritesReady.value) {
+    await fetchFavorites()
+  }
+  calendarRef.value?.getApi().refetchEvents()
+}
 
 const DAILY_LIMIT = 4
 
 async function fetchEarnings(from: string, to: string) {
-  return await $api<EarningsCalendarDay[]>('/earnings-calendar', {
-    query: { from, to, limit: DAILY_LIMIT },
-  })
+  if (showFavoritesOnly.value && favorites.value.size === 0) return []
+  const query: Record<string, unknown> = { from, to, limit: DAILY_LIMIT }
+  if (showFavoritesOnly.value) {
+    query.tickers = [...favorites.value]
+  }
+  return await $api<EarningsCalendarDay[]>('/earnings-calendar', { query })
 }
 
 const dayModalOpen = ref(false)
@@ -145,9 +192,11 @@ async function openDay(date: string) {
   dayModalRows.value = null
   dayModalLoading.value = true
   try {
-    const days = await $api<EarningsCalendarDay[]>('/earnings-calendar', {
-      query: { from: date, to: date, limit: 1000 },
-    })
+    const query: Record<string, unknown> = { from: date, to: date, limit: 1000 }
+    if (showFavoritesOnly.value) {
+      query.tickers = [...favorites.value]
+    }
+    const days = await $api<EarningsCalendarDay[]>('/earnings-calendar', { query })
     dayModalRows.value = days[0]?.earnings ?? []
   } finally {
     dayModalLoading.value = false
