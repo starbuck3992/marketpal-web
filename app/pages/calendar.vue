@@ -161,8 +161,9 @@ async function toggleFavoritesFilter() {
 const DAILY_LIMIT = 4
 
 async function fetchEarnings(from: string, to: string) {
+  if (showFavoritesOnly.value && favorites.value.size === 0) return []
   const query: Record<string, unknown> = { from, to, limit: DAILY_LIMIT }
-  if (showFavoritesOnly.value && favorites.value.size > 0) {
+  if (showFavoritesOnly.value) {
     query.tickers = [...favorites.value]
   }
   return await $api<EarningsCalendarDay[]>('/earnings-calendar', { query })
@@ -192,7 +193,7 @@ async function openDay(date: string) {
   dayModalLoading.value = true
   try {
     const query: Record<string, unknown> = { from: date, to: date, limit: 1000 }
-    if (showFavoritesOnly.value && favorites.value.size > 0) {
+    if (showFavoritesOnly.value) {
       query.tickers = [...favorites.value]
     }
     const days = await $api<EarningsCalendarDay[]>('/earnings-calendar', { query })
