@@ -118,15 +118,17 @@
   --fc-neutral-bg-color: var(--ui-bg-elevated);
   --fc-neutral-text-color: var(--ui-text-muted);
   --fc-today-bg-color: color-mix(in oklab, var(--color-primary-500) 8%, transparent);
-  --fc-event-bg-color: var(--color-primary-500);
-  --fc-event-border-color: var(--color-primary-500);
-  --fc-event-text-color: #ffffff;
+  --fc-event-bg-color: var(--ui-bg-elevated);
+  --fc-event-border-color: transparent;
+  --fc-event-text-color: var(--ui-text-highlighted);
   --fc-button-bg-color: var(--ui-bg-elevated);
   --fc-button-border-color: var(--ui-border);
+  --fc-button-text-color: var(--ui-text-toned);
   --fc-button-hover-bg-color: var(--ui-bg-accented);
   --fc-button-hover-border-color: var(--ui-border-accented);
   --fc-button-active-bg-color: var(--color-primary-500);
   --fc-button-active-border-color: var(--color-primary-500);
+  --fc-button-active-text-color: #ffffff;
   --fc-list-event-hover-bg-color: var(--ui-bg-accented);
   font-family: inherit;
 }
@@ -138,7 +140,7 @@
 }
 
 .fc .fc-button {
-  color: var(--ui-text-toned);
+  color: var(--ui-text-toned) !important;
   font-weight: 500;
   text-transform: capitalize;
   padding: 0.375rem 0.75rem;
@@ -153,7 +155,7 @@
 
 .fc .fc-button-primary:not(:disabled).fc-button-active,
 .fc .fc-button-primary:not(:disabled):active {
-  color: #ffffff;
+  color: #ffffff !important;
 }
 
 .fc .fc-col-header-cell {
@@ -210,37 +212,37 @@
 
 .fc .fc-event-beat {
   background-color: color-mix(in oklab, var(--color-success-500) 18%, transparent);
-  color: var(--color-success-700);
+  color: var(--color-success-700) !important;
 }
 
 .fc .fc-event-miss {
   background-color: color-mix(in oklab, var(--color-error-500) 18%, transparent);
-  color: var(--color-error-700);
+  color: var(--color-error-700) !important;
 }
 
 .fc .fc-event-upcoming {
   background-color: var(--ui-bg-elevated);
-  color: var(--ui-text-toned);
+  color: var(--ui-text-toned) !important;
 }
 
 .fc .fc-event-more {
   background-color: transparent;
   border-color: transparent;
-  color: var(--ui-text-muted);
+  color: var(--ui-text-muted) !important;
   cursor: pointer;
 }
 
 .fc .fc-event-more:hover {
   background-color: var(--ui-bg-elevated);
-  color: var(--ui-text-highlighted);
+  color: var(--ui-text-highlighted) !important;
 }
 
 .dark .fc .fc-event-beat {
-  color: var(--color-success-300);
+  color: var(--color-success-300) !important;
 }
 
 .dark .fc .fc-event-miss {
-  color: var(--color-error-300);
+  color: var(--color-error-300) !important;
 }
 
 /* List view */
