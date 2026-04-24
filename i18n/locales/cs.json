@@ -77,8 +77,14 @@
     "list": "Seznam",
     "more": "+{n} další | +{n} další | +{n} dalších",
     "noEarnings": "Žádné výsledky",
-    "favoritesFilter": "Pouze oblíbené",
-    "favoritesFilterHelp": "Zobrazit pouze earnings pro akcie ve vašem watchlistu",
+    "watchlistFilter": {
+      "label": "Filtrovat podle watchlistu",
+      "active": "Watchlisty ({n})",
+      "title": "Filtr podle watchlistu",
+      "empty": "Zatím nemáš žádný watchlist",
+      "clear": "Zrušit filtr",
+      "help": "Zobrazit pouze earnings pro akcie ve vybraných watchlistech"
+    },
     "details": {
       "epsEstimated": "EPS odhad",
       "epsActual": "EPS skutečnost",

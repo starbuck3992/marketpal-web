@@ -77,8 +77,14 @@
     "list": "List",
     "more": "+{n} more | +{n} more | +{n} more",
     "noEarnings": "No earnings",
-    "favoritesFilter": "Favorites only",
-    "favoritesFilterHelp": "Show only earnings for stocks in your watchlist",
+    "watchlistFilter": {
+      "label": "Filter by watchlist",
+      "active": "Watchlists ({n})",
+      "title": "Filter by watchlist",
+      "empty": "No watchlists yet",
+      "clear": "Clear filter",
+      "help": "Show only earnings for stocks in selected watchlists"
+    },
     "details": {
       "epsEstimated": "EPS estimate",
       "epsActual": "EPS actual",
