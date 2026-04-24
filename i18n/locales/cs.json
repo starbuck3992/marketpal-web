@@ -2,7 +2,72 @@
   "nav": {
     "home": "Domů",
     "stocks": "Akcie",
+    "watchlist": "Watchlist",
     "calendar": "Kalendář"
+  },
+  "watchlist": {
+    "title": "Watchlist",
+    "subtitle": "Sledované akcie a vlastní seznamy",
+    "noLists": {
+      "title": "Zatím nemáš žádný watchlist",
+      "description": "Vytvoř si svůj první seznam a začni sledovat důležité akcie.",
+      "cta": "Vytvořit watchlist"
+    },
+    "noStocks": {
+      "title": "Zatím žádné akcie",
+      "description": "Přidej si první akcie do watchlistu.",
+      "cta": "Přidat akcie"
+    },
+    "view": {
+      "grid": "Dlaždice",
+      "table": "Tabulka"
+    },
+    "actions": {
+      "create": "Vytvořit nový seznam",
+      "rename": "Přejmenovat",
+      "delete": "Smazat",
+      "addStocks": "Přidat akcie",
+      "remove": "Odebrat"
+    },
+    "columns": {
+      "market": "Trhy",
+      "change": "Změna 1D",
+      "chart": "Graf",
+      "price": "Cena"
+    },
+    "create": {
+      "title": "Vytvořit watchlist",
+      "namePlaceholder": "Název seznamu",
+      "submit": "Vytvořit"
+    },
+    "rename": {
+      "title": "Přejmenovat watchlist",
+      "submit": "Uložit"
+    },
+    "delete": {
+      "title": "Smazat watchlist?",
+      "description": "Watchlist „{name}“ bude trvale smazán. Tuto akci nelze vrátit zpět.",
+      "submit": "Smazat"
+    },
+    "addStock": {
+      "title": "Přidat akcie",
+      "searchPlaceholder": "Vyhledat akcie…",
+      "popular": "Populární akcie",
+      "results": "Výsledky",
+      "submit": "Přidat",
+      "noResults": "Žádné výsledky",
+      "selected": "Vybráno: {n}",
+      "added": "Přidáno: {n}",
+      "notFound": "Nenalezeno: {tickers}"
+    },
+    "form": {
+      "cancel": "Zrušit"
+    },
+    "errors": {
+      "duplicateName": "Watchlist s tímto názvem už existuje.",
+      "invalidName": "Název musí mít 1–50 znaků.",
+      "generic": "Operace se nepodařila. Zkuste to znovu."
+    }
   },
   "calendar": {
     "title": "Kalendář výsledků",
