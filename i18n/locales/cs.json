@@ -7,10 +7,10 @@
   },
   "watchlist": {
     "title": "Watchlist",
-    "subtitle": "Sledované akcie a vlastní seznamy",
+    "subtitle": "Sledované akcie a vlastní watchlisty",
     "noLists": {
       "title": "Zatím nemáš žádný watchlist",
-      "description": "Vytvoř si svůj první seznam a začni sledovat důležité akcie.",
+      "description": "Vytvoř si svůj první watchlist a začni sledovat důležité akcie.",
       "cta": "Vytvořit watchlist"
     },
     "noStocks": {
@@ -23,7 +23,7 @@
       "table": "Tabulka"
     },
     "actions": {
-      "create": "Vytvořit nový seznam",
+      "create": "Vytvořit nový watchlist",
       "rename": "Přejmenovat",
       "delete": "Smazat",
       "addStocks": "Přidat akcie",
@@ -37,7 +37,7 @@
     },
     "create": {
       "title": "Vytvořit watchlist",
-      "namePlaceholder": "Název seznamu",
+      "namePlaceholder": "Název watchlistu",
       "submit": "Vytvořit"
     },
     "rename": {
@@ -110,8 +110,6 @@
     "today": "Dnes",
     "showMore": "Zobrazit více",
     "showLess": "Zobrazit méně",
-    "favorite": "Přidat do oblíbených",
-    "unfavorite": "Odebrat z oblíbených",
     "marketCap": "Market Cap",
     "sector": "Sektor",
     "industry": "Odvětví",
@@ -259,6 +257,12 @@
     "sidebar": {
       "latestNews": "Nejnovější zprávy",
       "pressReleases": "Tiskové zprávy"
+    },
+    "watchlistPicker": {
+      "title": "Přidat do watchlistu",
+      "empty": "Zatím nemáš žádný watchlist",
+      "addLabel": "Přidat do watchlistu",
+      "manageLabel": "Spravovat watchlisty"
     },
     "meta": {
       "description": "{name} ({ticker}) — {price} | Market Cap: {marketCap} | {sector} | {exchange}",

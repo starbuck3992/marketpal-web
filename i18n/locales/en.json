@@ -110,8 +110,6 @@
     "today": "Today",
     "showMore": "Show more",
     "showLess": "Show less",
-    "favorite": "Add to favorites",
-    "unfavorite": "Remove from favorites",
     "marketCap": "Market Cap",
     "sector": "Sector",
     "industry": "Industry",
@@ -259,6 +257,12 @@
     "sidebar": {
       "latestNews": "Latest news",
       "pressReleases": "Press releases"
+    },
+    "watchlistPicker": {
+      "title": "Add to watchlist",
+      "empty": "No watchlists yet",
+      "addLabel": "Add to watchlist",
+      "manageLabel": "Manage watchlists"
     },
     "meta": {
       "description": "{name} ({ticker}) — {price} | Market Cap: {marketCap} | {sector} | {exchange}",
