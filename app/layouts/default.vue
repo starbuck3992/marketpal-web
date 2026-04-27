@@ -87,6 +87,7 @@ const authStore = useAuthStore()
 
 const route = useRoute()
 const isHomeActive = computed(() => route.path === '/' || route.path.startsWith('/home'))
+const isWatchlistActive = computed(() => route.path.startsWith('/watchlist'))
 const isCalendarActive = computed(() => route.path.startsWith('/calendar'))
 
 const navItems = computed(() => [[
@@ -95,6 +96,12 @@ const navItems = computed(() => [[
     icon: 'i-lucide-home',
     to: '/home',
     active: isHomeActive.value,
+  },
+  {
+    label: t('nav.watchlist'),
+    icon: 'i-lucide-bookmark',
+    to: '/watchlist',
+    active: isWatchlistActive.value,
   },
   {
     label: t('nav.calendar'),

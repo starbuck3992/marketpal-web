@@ -2,7 +2,71 @@
   "nav": {
     "home": "Domů",
     "stocks": "Akcie",
+    "watchlist": "Watchlist",
     "calendar": "Kalendář"
+  },
+  "watchlist": {
+    "title": "Watchlist",
+    "subtitle": "Sledované akcie a vlastní watchlisty",
+    "noLists": {
+      "title": "Zatím nemáš žádný watchlist",
+      "description": "Vytvoř si svůj první watchlist a začni sledovat důležité akcie.",
+      "cta": "Vytvořit watchlist"
+    },
+    "noStocks": {
+      "title": "Zatím žádné akcie",
+      "description": "Přidej si první akcie do watchlistu.",
+      "cta": "Přidat akcie"
+    },
+    "view": {
+      "grid": "Dlaždice",
+      "table": "Tabulka"
+    },
+    "actions": {
+      "create": "Vytvořit nový watchlist",
+      "rename": "Přejmenovat",
+      "delete": "Smazat",
+      "addStocks": "Přidat akcie",
+      "remove": "Odebrat"
+    },
+    "columns": {
+      "market": "Trhy",
+      "change": "Změna 1D",
+      "price": "Cena"
+    },
+    "create": {
+      "title": "Vytvořit watchlist",
+      "namePlaceholder": "Název watchlistu",
+      "submit": "Vytvořit"
+    },
+    "rename": {
+      "title": "Přejmenovat watchlist",
+      "submit": "Uložit"
+    },
+    "delete": {
+      "title": "Smazat watchlist?",
+      "description": "Watchlist „{name}“ bude trvale smazán. Tuto akci nelze vrátit zpět.",
+      "submit": "Smazat"
+    },
+    "addStock": {
+      "title": "Přidat akcie",
+      "searchPlaceholder": "Vyhledat akcie…",
+      "popular": "Populární akcie",
+      "results": "Výsledky",
+      "submit": "Přidat",
+      "noResults": "Žádné výsledky",
+      "selected": "Vybráno: {n}",
+      "added": "Přidáno: {n}",
+      "notFound": "Nenalezeno: {tickers}"
+    },
+    "form": {
+      "cancel": "Zrušit"
+    },
+    "errors": {
+      "duplicateName": "Watchlist s tímto názvem už existuje.",
+      "invalidName": "Název musí mít 1–50 znaků.",
+      "generic": "Operace se nepodařila. Zkuste to znovu."
+    }
   },
   "calendar": {
     "title": "Kalendář výsledků",
@@ -12,8 +76,14 @@
     "list": "Seznam",
     "more": "+{n} další | +{n} další | +{n} dalších",
     "noEarnings": "Žádné výsledky",
-    "favoritesFilter": "Pouze oblíbené",
-    "favoritesFilterHelp": "Zobrazit pouze earnings pro akcie ve vašem watchlistu",
+    "watchlistFilter": {
+      "label": "Filtrovat podle watchlistu",
+      "active": "Watchlisty ({n})",
+      "title": "Filtr podle watchlistu",
+      "empty": "Zatím nemáš žádný watchlist",
+      "clear": "Zrušit filtr",
+      "help": "Zobrazit pouze earnings pro akcie ve vybraných watchlistech"
+    },
     "details": {
       "epsEstimated": "EPS odhad",
       "epsActual": "EPS skutečnost",
@@ -45,8 +115,6 @@
     "today": "Dnes",
     "showMore": "Zobrazit více",
     "showLess": "Zobrazit méně",
-    "favorite": "Přidat do oblíbených",
-    "unfavorite": "Odebrat z oblíbených",
     "marketCap": "Market Cap",
     "sector": "Sektor",
     "industry": "Odvětví",
@@ -194,6 +262,12 @@
     "sidebar": {
       "latestNews": "Nejnovější zprávy",
       "pressReleases": "Tiskové zprávy"
+    },
+    "watchlistPicker": {
+      "title": "Přidat do watchlistu",
+      "empty": "Zatím nemáš žádný watchlist",
+      "addLabel": "Přidat do watchlistu",
+      "manageLabel": "Spravovat watchlisty"
     },
     "meta": {
       "description": "{name} ({ticker}) — {price} | Market Cap: {marketCap} | {sector} | {exchange}",

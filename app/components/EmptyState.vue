@@ -12,6 +12,12 @@
     <p class="text-xs text-dimmed mt-1 max-w-xs">
       {{ description || $t('empty.description') }}
     </p>
+    <div
+      v-if="$slots.default"
+      class="mt-6"
+    >
+      <slot />
+    </div>
   </div>
 </template>
 

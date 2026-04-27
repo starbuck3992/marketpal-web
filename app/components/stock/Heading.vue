@@ -12,20 +12,7 @@
         </h1>
         <span class="text-sm text-dimmed">{{ stock.ticker }} &middot; {{ stock.exchange }}</span>
       </div>
-      <button
-        :aria-label="isFavorite ? $t('stockDetail.unfavorite') : $t('stockDetail.favorite')"
-        class="flex items-center justify-center size-9 rounded-lg transition-colors cursor-pointer"
-        :class="isFavorite
-          ? 'text-yellow-500 hover:text-yellow-600'
-          : 'text-dimmed hover:text-muted'"
-        @click="toggleFavorite"
-      >
-        <UIcon
-          name="i-lucide-star"
-          class="size-5"
-          :class="{ 'fill-current': isFavorite }"
-        />
-      </button>
+      <StockWatchlistPicker :ticker="stock.ticker" />
     </div>
 
     <div class="mt-4">
@@ -129,8 +116,6 @@ const { formatPrice, formatChange, formatPct, formatCompact, formatInteger } = u
 const { colors, axisLabel: axisColor, splitLine: splitColor } = useChartTheme()
 const isPositive = computed(() => (props.stock.change ?? 0) >= 0)
 const showFullDescription = ref(false)
-
-const { isFavorite, toggle: toggleFavorite } = useFavorite(() => props.stock.ticker)
 
 interface Badge {
   icon: string
