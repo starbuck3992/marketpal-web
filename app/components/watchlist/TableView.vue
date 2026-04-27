@@ -48,20 +48,6 @@
         </div>
       </template>
 
-      <template #chart-cell="{ row }">
-        <div class="w-24 h-8 mx-auto">
-          <USkeleton
-            v-if="!row.original.quote || row.original.quote.history.length === 0"
-            class="w-full h-full"
-          />
-          <Sparkline
-            v-else
-            :values="sortedPriceValuesFor(row.original.ticker)"
-            :positive="isPriceChangePositiveFor(row.original.ticker)"
-          />
-        </div>
-      </template>
-
       <template #price-cell="{ row }">
         <div class="text-right">
           <span class="inline-block px-3 py-1.5 rounded-full bg-default text-sm font-semibold text-highlighted tabular-nums">
@@ -108,7 +94,6 @@
 
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
-import Sparkline from '~/components/watchlist/Sparkline.vue'
 import type { TickerQuote } from '~/composables/useWatchlistQuotes'
 
 interface WatchlistTableRow {
@@ -146,11 +131,6 @@ const columns = computed<TableColumn<WatchlistTableRow>[]>(() => [
     meta: { class: { th: 'text-right', td: 'text-right' } },
   },
   {
-    id: 'chart',
-    header: t('watchlist.columns.chart'),
-    meta: { class: { th: 'text-center hidden md:table-cell', td: 'hidden md:table-cell' } },
-  },
-  {
     id: 'price',
     header: t('watchlist.columns.price'),
     meta: { class: { th: 'text-right', td: 'text-right' } },
@@ -161,17 +141,6 @@ const columns = computed<TableColumn<WatchlistTableRow>[]>(() => [
     meta: { class: { th: 'w-10', td: 'w-10' } },
   },
 ])
-
-function sortedPriceValuesFor(ticker: string) {
-  const history = props.quotes[ticker]?.history ?? []
-  return [...history]
-    .sort((earlierPoint, laterPoint) => earlierPoint.date.localeCompare(laterPoint.date))
-    .map(pricePoint => pricePoint.price)
-}
-
-function isPriceChangePositiveFor(ticker: string) {
-  return (props.quotes[ticker]?.detail?.changePct ?? 0) >= 0
-}
 
 function changeTextClassFor(ticker: string) {
   const percentChange = props.quotes[ticker]?.detail?.changePct

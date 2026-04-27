@@ -1,21 +1,14 @@
-import type { StockDetail, HistoricalPrice } from '~/types/api-models'
+import type { StockDetail } from '~/types/api-models'
 
 export interface TickerQuote {
   ticker: string
   detail: StockDetail | null
-  history: HistoricalPrice[]
   loading: boolean
 }
-
-const HISTORY_DAYS = 30
 
 export function useWatchlistQuotes(tickers: Ref<string[]>) {
   const { $api } = useNuxtApp()
   const quotes = ref<Record<string, TickerQuote>>({})
-
-  function toIsoDate(date: Date) {
-    return date.toISOString().slice(0, 10)
-  }
 
   async function fetchQuoteForTicker(ticker: string) {
     const existingQuote = quotes.value[ticker]
@@ -23,23 +16,14 @@ export function useWatchlistQuotes(tickers: Ref<string[]>) {
 
     quotes.value = {
       ...quotes.value,
-      [ticker]: { ticker, detail: null, history: [], loading: true },
+      [ticker]: { ticker, detail: null, loading: true },
     }
 
-    const today = new Date()
-    const historyStartDate = new Date(today)
-    historyStartDate.setDate(today.getDate() - HISTORY_DAYS)
-
-    const [detail, history] = await Promise.all([
-      $api<StockDetail>(`/stocks/${ticker}`).catch(() => null),
-      $api<HistoricalPrice[]>(`/stocks/${ticker}/historical-price`, {
-        params: { from: toIsoDate(historyStartDate), to: toIsoDate(today) },
-      }).catch(() => [] as HistoricalPrice[]),
-    ])
+    const detail = await $api<StockDetail>(`/stocks/${ticker}`).catch(() => null)
 
     quotes.value = {
       ...quotes.value,
-      [ticker]: { ticker, detail, history, loading: false },
+      [ticker]: { ticker, detail, loading: false },
     }
   }
 

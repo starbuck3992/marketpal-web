@@ -32,7 +32,6 @@
     "columns": {
       "market": "Trhy",
       "change": "Změna 1D",
-      "chart": "Graf",
       "price": "Cena"
     },
     "create": {

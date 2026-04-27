@@ -120,7 +120,6 @@
           :key="ticker"
           :ticker="ticker"
           :detail="quotes[ticker]?.detail ?? null"
-          :history="quotes[ticker]?.history ?? []"
           @remove="handleRemoveSingleTicker"
         />
       </div>

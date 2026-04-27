@@ -32,7 +32,6 @@
     "columns": {
       "market": "Markets",
       "change": "Change 1D",
-      "chart": "Chart",
       "price": "Price"
     },
     "create": {

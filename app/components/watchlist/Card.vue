@@ -32,18 +32,6 @@
         </span>
       </div>
 
-      <div class="h-10 mb-3">
-        <USkeleton
-          v-if="!detail && history.length === 0"
-          class="w-full h-full"
-        />
-        <Sparkline
-          v-else
-          :values="sortedPriceValues"
-          :positive="isPriceChangePositive"
-        />
-      </div>
-
       <div class="flex items-center justify-end">
         <span class="px-3 py-1.5 rounded-full bg-default text-sm font-semibold text-highlighted tabular-nums">
           {{ formatPrice(detail?.price ?? null, detail?.currency) }}
@@ -83,13 +71,11 @@
 </template>
 
 <script setup lang="ts">
-import Sparkline from '~/components/watchlist/Sparkline.vue'
-import type { StockDetail, HistoricalPrice } from '~/types/api-models'
+import type { StockDetail } from '~/types/api-models'
 
 const props = defineProps<{
   ticker: string
   detail: StockDetail | null
-  history: HistoricalPrice[]
 }>()
 
 defineEmits<{
@@ -98,19 +84,9 @@ defineEmits<{
 
 const { formatPrice, formatPct } = useFormatters()
 
-const sortedPriceValues = computed(() =>
-  [...props.history]
-    .sort((earlierPoint, laterPoint) => earlierPoint.date.localeCompare(laterPoint.date))
-    .map(pricePoint => pricePoint.price),
-)
-
-const isPriceChangePositive = computed(() => (props.detail?.changePct ?? 0) >= 0)
-
-const changeTextClass = computed(() =>
-  props.detail?.changePct == null
-    ? 'text-dimmed'
-    : isPriceChangePositive.value
-      ? 'text-success-500'
-      : 'text-error-500',
-)
+const changeTextClass = computed(() => {
+  const percentChange = props.detail?.changePct
+  if (percentChange == null) return 'text-dimmed'
+  return percentChange >= 0 ? 'text-success-500' : 'text-error-500'
+})
 </script>
