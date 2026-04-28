@@ -178,6 +178,7 @@
       "insider": "Insider",
       "type": "Type",
       "transactionType": "Kind",
+      "category": "Category",
       "shares": "Shares",
       "price": "Price",
       "value": "Value",
@@ -186,6 +187,7 @@
       "marketPrice": "Market price",
       "filing": "Filing",
       "chartTitle": "Insider Trading",
+      "sentimentAll": "All",
       "txPurchase": "Purchase",
       "txSale": "Sale",
       "txAward": "Award",
@@ -194,7 +196,37 @@
       "txTax": "Tax",
       "txConversion": "Conversion",
       "txWill": "Will",
-      "txOther": "Other"
+      "txOther": "Other",
+      "cat": {
+        "OpenMarketBuy": "Open Market Buy",
+        "OpenMarketSell": "Open Market Sell",
+        "OptionExercise": "Option Exercise",
+        "Award": "Award",
+        "Gift": "Gift",
+        "Other": "Other"
+      },
+      "summary": {
+        "buys": "Buys",
+        "sells": "Sells",
+        "net": "Net",
+        "insiders": "Insiders",
+        "trades": "trades",
+        "totalTrades": "total trades",
+        "buyMinusSell": "buys − sells"
+      },
+      "topInsiders": {
+        "title": "Top Insiders",
+        "trades": "{n} trades",
+        "buy": "Buy",
+        "sell": "Sell"
+      },
+      "cluster": {
+        "buy": "Cluster Buy: {n} insiders bought for {value} within 14 days",
+        "sell": "Cluster Sell: {n} insiders sold for {value} within 14 days"
+      },
+      "notable": {
+        "title": "Notable Trades"
+      }
     },
     "metrics": {
       "valuation": "Valuation",

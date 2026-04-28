@@ -150,6 +150,9 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    basicAuthEnabled: '',
+    basicAuthUser: '',
+    basicAuthPass: '',
     public: {
       apiBase: '',
       discordClientId: '',

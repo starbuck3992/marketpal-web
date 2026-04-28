@@ -1,27 +1,24 @@
 export default defineEventHandler(event => {
-  // Only enforce in dev environment
-  if (!process.env.BASIC_AUTH_ENABLED) return
+  const enabled = useRuntimeConfig(event).basicAuthEnabled as unknown
+  if (!enabled || enabled === 'false' || enabled === '0') return
 
-  const auth = event.node.req.headers.authorization
-  const expectedUser = process.env.BASIC_AUTH_USER ?? ''
-  const expectedPass = process.env.BASIC_AUTH_PASS ?? ''
+  const expectedUser = (useRuntimeConfig(event).basicAuthUser as string) ?? ''
+  const expectedPass = (useRuntimeConfig(event).basicAuthPass as string) ?? ''
+
+  const auth = getRequestHeader(event, 'authorization')
 
   const challenge = () => {
-    event.node.res.setHeader('WWW-Authenticate', 'Basic realm="MarketPal Dev"')
-    event.node.res.statusCode = 401
-    event.node.res.end('Unauthorized')
+    setResponseHeader(event, 'WWW-Authenticate', 'Basic realm="MarketPal Dev"')
+    setResponseStatus(event, 401)
+    return 'Unauthorized'
   }
 
-  if (!auth?.startsWith('Basic ')) {
-    challenge()
-    return
-  }
+  if (!auth?.startsWith('Basic ')) return challenge()
 
-  const decoded = Buffer.from(auth.slice(6), 'base64').toString()
-  const [user, pass] = decoded.split(':', 2)
+  const decoded = atob(auth.slice(6))
+  const separator = decoded.indexOf(':')
+  const user = decoded.slice(0, separator)
+  const pass = decoded.slice(separator + 1)
 
-  if (user !== expectedUser || pass !== expectedPass) {
-    challenge()
-    return
-  }
+  if (user !== expectedUser || pass !== expectedPass) return challenge()
 })

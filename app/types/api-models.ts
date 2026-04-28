@@ -718,6 +718,12 @@ export interface InsiderTrade {
   price: number
   securityName: string | null
   url: string
+  // Computed by BE
+  transactionValue: number
+  percentageOfHoldings: number | null
+  transactionCategory: string
+  sentimentDirection: string
+  formTypeBase: string
 }
 
 // GET /stocks/{ticker}/news?limit={limit}&page={page}

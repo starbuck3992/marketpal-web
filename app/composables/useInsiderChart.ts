@@ -1,153 +1,203 @@
 import type { InsiderTrade } from '~/types/api-models'
+import {
+  CATEGORIES,
+  CATEGORY_COLORS,
+  type InsiderCategory,
+} from '~/composables/useInsiderData'
 
-const MIN_SYMBOL_SIZE = 10
-const SYMBOL_SIZE_STEP = 4
-const MAX_SYMBOL_SIZE = 24
 const ANIMATION_DURATION = 600
+const DOT_SIZE = 10
 
-interface ScatterPoint {
-  value: [string, number]
+interface DayGroup {
+  date: string
   trades: InsiderTrade[]
-  symbolSize: number
+  category: InsiderCategory
 }
 
 interface UseInsiderChartOptions {
-  data: Ref<InsiderTrade[] | null | undefined>
-  priceData: ComputedRef<{ date: string; price: number }[]>
-  resolveClose: (tradeDate: string) => number | null
-  pctOfHoldings: (tr: InsiderTrade) => number | null
+  filtered: ComputedRef<InsiderTrade[]>
+  priceData: ComputedRef<{ date: string, price: number }[]>
   toDateKey: (raw: string) => string
+  resolveClose: (dateStr: string) => number | null
   currency: Ref<string>
 }
 
 export function useInsiderChart(opts: UseInsiderChartOptions) {
-  const { data, priceData, resolveClose, pctOfHoldings, toDateKey, currency } = opts
+  const { filtered, priceData, toDateKey, resolveClose, currency } = opts
 
   const { t } = useI18n()
-  const { formatPrice, formatInteger, formatPercent, formatDate } = useFormatters()
+  const { formatPrice, formatInteger, formatPercent, formatDate, formatCompact } = useFormatters()
   const { colors, axisLabel: axisColor, splitLine: splitColor, tooltipMuted } = useChartTheme()
+  const colorMode = useColorMode()
+  const dotBorder = computed(() => colorMode.value === 'dark' ? '#1e1e1e' : '#fff')
 
-  function buildScatter(type: 'A' | 'D') {
-    return computed<ScatterPoint[]>(() => {
-      if (!data.value?.length || !priceData.value.length) return []
+  // Group trades by date + category
+  const dotData = computed(() => {
+    const result = Object.fromEntries(
+      CATEGORIES.map(cat => [cat, [] as DayGroup[]]),
+    ) as Record<InsiderCategory, DayGroup[]>
 
-      const grouped = new Map<string, InsiderTrade[]>()
-      for (const tr of data.value) {
-        if (tr.acquisitionOrDisposition !== type) continue
-        const date = toDateKey(tr.transactionDate)
-        const arr = grouped.get(date)
-        if (arr) arr.push(tr)
-        else grouped.set(date, [tr])
+    const grouped = new Map<string, Map<InsiderCategory, InsiderTrade[]>>()
+    for (const tr of filtered.value) {
+      const date = toDateKey(tr.transactionDate)
+      const cat = tr.transactionCategory as InsiderCategory
+      let dateMap = grouped.get(date)
+      if (!dateMap) {
+        dateMap = new Map()
+        grouped.set(date, dateMap)
       }
+      const arr = dateMap.get(cat)
+      if (arr) arr.push(tr)
+      else dateMap.set(cat, [tr])
+    }
 
-      const points: ScatterPoint[] = []
-      for (const [date, trades] of grouped) {
-        const close = resolveClose(date)
-        if (close == null) continue
-        points.push({
-          value: [date, close],
-          trades,
-          symbolSize: Math.min(MIN_SYMBOL_SIZE + (trades.length - 1) * SYMBOL_SIZE_STEP, MAX_SYMBOL_SIZE),
-        })
+    for (const [date, dateMap] of grouped) {
+      for (const [cat, trades] of dateMap) {
+        result[cat].push({ date, trades, category: cat })
       }
-      return points
-    })
-  }
+    }
 
-  const buyScatter = buildScatter('A')
-  const sellScatter = buildScatter('D')
+    return result
+  })
 
   function tooltipFormatter(params: unknown): string {
     const p = (Array.isArray(params) ? params[0] : params) as Record<string, unknown>
     if (!p) return ''
 
     const pData = p.data as Record<string, unknown> | undefined
-    if (!pData?.trades) {
-      const pValue = p.value as [string, number] | undefined
-      return `<div style="font-size:12px"><b>${toDateKey(String(pValue?.[0] ?? ''))}</b><br/>${t('stockDetail.insiders.price')}: <b>${formatPrice(pValue?.[1] as number, currency.value)}</b></div>`
+
+    // Trade scatter tooltip
+    if (pData?.trades) {
+      const trades = pData.trades as InsiderTrade[]
+      const rows = trades.map(tr => {
+        const catColor = CATEGORY_COLORS[tr.transactionCategory as InsiderCategory] ?? '#6B7280'
+        const pctLine = tr.percentageOfHoldings != null
+          ? `<br/>&nbsp;&nbsp;• ${t('stockDetail.insiders.pctHoldings')}: `
+          + `<b>${formatPercent(tr.percentageOfHoldings)}</b>`
+          : ''
+        return `<div style="margin-top:6px;border-top:1px solid rgba(128,128,128,0.2);padding-top:4px">`
+          + `<b>${tr.reportingName}</b> · `
+          + `<span style="color:${tooltipMuted.value}">${tr.typeOfOwner}</span>`
+          + `<br/>&nbsp;&nbsp;• ${t('stockDetail.insiders.date')}: `
+          + `<b>${formatDate(tr.transactionDate)}</b>`
+          + `<br/>&nbsp;&nbsp;• Action: `
+          + `<b style="color:${catColor}">${t(`stockDetail.insiders.cat.${tr.transactionCategory}`)}</b>`
+          + `<br/>&nbsp;&nbsp;• ${t('stockDetail.insiders.shares')}: `
+          + `<b>${formatInteger(tr.securitiesTransacted)}</b>`
+          + `<br/>&nbsp;&nbsp;• ${t('stockDetail.insiders.price')}: `
+          + `<b>${formatPrice(tr.price, currency.value)}</b>`
+          + `<br/>&nbsp;&nbsp;• ${t('stockDetail.insiders.value')}: `
+          + `<b>${formatCompact(tr.transactionValue, currency.value)}</b>`
+          + pctLine
+          + `<br/>&nbsp;&nbsp;• Form: <b>${tr.formType}</b>`
+          + `<br/>&nbsp;&nbsp;• ${t('stockDetail.insiders.filing')}: `
+          + `<a href="${tr.url}" target="_blank" `
+          + `style="color:#3B82F6;text-decoration:underline">SEC</a>`
+          + `</div>`
+      }).join('')
+
+      return `<div style="font-size:12px;width:340px;max-height:300px;overflow-y:auto;overflow-x:hidden;word-wrap:break-word">${rows}</div>`
     }
 
-    const trades = pData.trades as InsiderTrade[]
-    const isBuyTrade = trades[0]!.acquisitionOrDisposition === 'A'
-    const typeColor = isBuyTrade ? colors.secondary : colors.negative
-    const typeLabel = isBuyTrade ? t('stockDetail.insiders.buy') : t('stockDetail.insiders.sell')
-    const date = formatDate(trades[0]!.transactionDate)
-
-    const rows = trades.map((tr) => {
-      const pct = pctOfHoldings(tr)
-      const pctStr = pct != null ? ` &middot; ${formatPercent(pct)} ${t('stockDetail.insiders.ofHoldings')}` : ''
-      return `<div style="margin-top:4px"><b>${tr.reportingName}</b><br/>${t('stockDetail.insiders.shares')}: <b>${formatInteger(tr.securitiesTransacted)}</b>${pctStr} &middot; ${t('stockDetail.insiders.price')}: <b>${formatPrice(tr.price, currency.value)}</b></div>`
-    }).join('')
-
-    return `
-      <div style="font-size:12px;max-width:280px">
-        <span style="color:${tooltipMuted.value}">${date}</span> &middot; <span style="color:${typeColor};font-weight:600">${typeLabel}</span>${trades.length > 1 ? ` (${trades.length}x)` : ''}
-        ${rows}
-      </div>
-    `
+    // Price line tooltip
+    const pValue = p.value as [string, number] | undefined
+    return `<div style="font-size:12px">`
+      + `<b>${formatDate(String(pValue?.[0] ?? ''))}</b><br/>`
+      + `${t('stockDetail.insiders.price')}: `
+      + `<b>${formatPrice(pValue?.[1] as number, currency.value)}</b>`
+      + `</div>`
   }
 
-  const scatterSymbolSize = ((
-    _value: unknown,
-    params: Record<string, unknown>,
-  ) => (params.data as { symbolSize: number }).symbolSize) as unknown as number
+  const chartOption = computed<ECOption>(() => {
+    const activeCats = CATEGORIES.filter(cat => dotData.value[cat].length > 0)
 
-  const chartOption = computed<ECOption>(() => ({
-    grid: { left: 60, right: 16, top: 16, bottom: 32 },
-    xAxis: {
-      type: 'time',
-      axisLabel: {
-        fontSize: 11,
-        color: axisColor.value,
+    // Scatter series: overlay on price grid, sized by transaction value
+    const scatterSeries = activeCats.map(cat => ({
+      name: cat,
+      type: 'scatter' as const,
+      data: dotData.value[cat].map(d => {
+        const closePrice = resolveClose(d.date) ?? d.trades[0]?.price ?? 0
+        return {
+          value: [d.date, closePrice],
+          trades: d.trades,
+          category: d.category,
+        }
+      }),
+      symbolSize: DOT_SIZE,
+      itemStyle: {
+        color: CATEGORY_COLORS[cat],
+        borderColor: dotBorder.value,
+        borderWidth: 1.5,
+        opacity: 0.85,
       },
-      axisLine: { show: false },
-      axisTick: { show: false },
-      splitLine: { show: false },
-    },
-    yAxis: {
-      type: 'value',
-      scale: true,
-      axisLabel: {
-        formatter: (v: number) => formatPrice(v, currency.value),
-        fontSize: 11,
-        color: axisColor.value,
+      emphasis: {
+        itemStyle: { borderWidth: 2, shadowBlur: 6, shadowColor: 'rgba(0,0,0,0.3)' },
       },
-      splitLine: { lineStyle: { color: splitColor.value } },
-    },
-    tooltip: {
-      trigger: 'item',
-      formatter: tooltipFormatter,
-    },
-    series: [
-      {
-        name: t('stockDetail.insiders.price'),
-        type: 'line',
-        data: priceData.value.map(p => [p.date, p.price]),
-        smooth: true,
-        symbol: 'none',
-        lineStyle: { color: colors.primary, width: 2 },
-        itemStyle: { color: colors.primary },
+      z: 10,
+    }))
+
+    return {
+      grid: { left: 60, right: 16, top: 30, bottom: 32 },
+      legend: {
+        top: 0,
+        type: 'scroll',
+        textStyle: { fontSize: 11, color: axisColor.value },
+        selectedMode: 'multiple',
+        data: activeCats.map(cat => ({
+          name: cat,
+          itemStyle: { color: CATEGORY_COLORS[cat] },
+        })),
       },
-      {
-        name: t('stockDetail.insiders.buy'),
-        type: 'scatter',
-        data: buyScatter.value,
-        symbolSize: scatterSymbolSize,
-        itemStyle: { color: colors.secondary, borderColor: colors.secondary, borderWidth: 1.5 },
-        z: 10,
+      xAxis: {
+        type: 'time',
+        axisLabel: { fontSize: 11, color: axisColor.value },
+        axisLine: { show: false },
+        axisTick: { show: false },
+        splitLine: { show: false },
       },
-      {
-        name: t('stockDetail.insiders.sell'),
-        type: 'scatter',
-        data: sellScatter.value,
-        symbolSize: scatterSymbolSize,
-        itemStyle: { color: colors.negative, borderColor: colors.negative, borderWidth: 1.5 },
-        z: 10,
+      yAxis: {
+        type: 'value',
+        scale: true,
+        axisLabel: {
+          formatter: (v: number) => formatPrice(v, currency.value),
+          fontSize: 11,
+          color: axisColor.value,
+        },
+        splitLine: { lineStyle: { color: splitColor.value } },
       },
-    ],
-    animation: true,
-    animationDuration: ANIMATION_DURATION,
-  }))
+      tooltip: {
+        trigger: 'item',
+        formatter: tooltipFormatter,
+        confine: true,
+        enterable: true,
+        hideDelay: 300,
+      },
+      series: [
+        {
+          name: t('stockDetail.insiders.price'),
+          type: 'line',
+          data: priceData.value.map(p => [p.date, p.price]),
+          smooth: true,
+          symbol: 'none',
+          lineStyle: { color: colors.primary, width: 2 },
+          itemStyle: { color: colors.primary },
+          areaStyle: {
+            color: {
+              type: 'linear',
+              x: 0, y: 0, x2: 0, y2: 1,
+              colorStops: [
+                { offset: 0, color: colors.primary + '33' },
+                { offset: 1, color: colors.primary + '05' },
+              ],
+            },
+          },
+        },
+        ...scatterSeries,
+      ],
+      animation: true,
+      animationDuration: ANIMATION_DURATION,
+    }
+  })
 
   return { chartOption }
 }

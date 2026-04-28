@@ -15,45 +15,66 @@ export const INSIDER_RANGE_OFFSETS: Record<string, () => DateTime> = {
   '1Y': () => DateTime.now().minus({ years: 1 }),
 }
 
-export interface TxTypeConfig {
-  label: string
-  icon: string
+export const CATEGORIES = [
+  'OpenMarketBuy',
+  'OpenMarketSell',
+  'OptionExercise',
+  'Award',
+  'Gift',
+  'Other',
+] as const
+
+export type InsiderCategory = (typeof CATEGORIES)[number]
+
+export const DEFAULT_CATEGORIES: Set<InsiderCategory> = new Set(['OpenMarketBuy', 'OpenMarketSell'])
+
+export const FORM_TYPES = ['3', '4', '5'] as const
+export type FormTypeBase = (typeof FORM_TYPES)[number]
+
+export const DEFAULT_FORM_TYPES: Set<FormTypeBase> = new Set(['4'])
+
+export const SENTIMENTS = ['All', 'Bullish', 'Bearish', 'Neutral'] as const
+export type Sentiment = (typeof SENTIMENTS)[number]
+
+const CLUSTER_WINDOW_DAYS = 14
+const CLUSTER_MIN_INSIDERS = 3
+const TOP_INSIDERS_LIMIT = 5
+const NOTABLE_TRADES_LIMIT = 5
+
+export interface TopInsider {
+  cik: string
+  name: string
+  title: string
+  buyValue: number
+  sellValue: number
+  tradeCount: number
+}
+
+export interface ClusterSignal {
+  type: 'buy' | 'sell'
+  insiderCount: number
+  windowStart: string
+  windowEnd: string
+  totalValue: number
+}
+
+export interface NotableTrade {
+  trade: InsiderTrade
+  rank: number
+}
+
+export const CATEGORY_COLORS: Record<InsiderCategory, string> = {
+  OpenMarketBuy: '#22C55E',
+  OpenMarketSell: '#EF4444',
+  OptionExercise: '#3B82F6',
+  Award: '#9CA3AF',
+  Gift: '#D1D5DB',
+  Other: '#6B7280',
 }
 
 export function useInsiderData(symbol: Ref<string>, currency: Ref<string>, range: Ref<string>) {
-  const { t } = useI18n()
-  const { formatPrice, formatCompact, formatInteger, formatDate, formatPercent, czPlural }
+  const { formatPrice, formatCompact, formatInteger, formatDate, formatPercent }
     = useFormatters()
-
-  const txTypeMap: Record<string, TxTypeConfig> = {
-    'P-Purchase': { label: t('stockDetail.insiders.txPurchase'), icon: 'i-lucide-shopping-cart' },
-    'S-Sale': { label: t('stockDetail.insiders.txSale'), icon: 'i-lucide-banknote' },
-    'A-Award': { label: t('stockDetail.insiders.txAward'), icon: 'i-lucide-award' },
-    'G-Gift': { label: t('stockDetail.insiders.txGift'), icon: 'i-lucide-gift' },
-    'M-Exempt': { label: t('stockDetail.insiders.txExercise'), icon: 'i-lucide-zap' },
-    'F-Tax': { label: t('stockDetail.insiders.txTax'), icon: 'i-lucide-receipt' },
-    'C-Conversion': { label: t('stockDetail.insiders.txConversion'), icon: 'i-lucide-repeat' },
-    'X-Exercise': { label: t('stockDetail.insiders.txExercise'), icon: 'i-lucide-zap' },
-    'W-Will': { label: t('stockDetail.insiders.txWill'), icon: 'i-lucide-scroll-text' },
-  }
-
-  function getTxType(raw: string): TxTypeConfig {
-    return txTypeMap[raw] ?? { label: raw || t('stockDetail.insiders.txOther'), icon: 'i-lucide-circle-dot' }
-  }
-
-  function isBuy(tr: InsiderTrade): boolean {
-    return tr.acquisitionOrDisposition === 'A'
-  }
-
-  // securitiesOwned is the post-transaction count, so we reverse-engineer the "before" count
-  function pctOfHoldings(tr: InsiderTrade): number | null {
-    if (!tr.securitiesTransacted || !tr.securitiesOwned) return null
-    const before = isBuy(tr)
-      ? tr.securitiesOwned - tr.securitiesTransacted
-      : tr.securitiesOwned + tr.securitiesTransacted
-    if (before <= 0) return null
-    return (tr.securitiesTransacted / before) * 100
-  }
 
   const tradeTo = computed(() => DateTime.now().toISODate()!)
   const tradeFrom = computed(() =>
@@ -107,66 +128,171 @@ export function useInsiderData(symbol: Ref<string>, currency: Ref<string>, range
     return priceMap.value.get(key) ?? findNearestPrice(key)
   }
 
-  const pctHoldingsCache = computed(() => {
-    const map = new Map<number, number | null>()
-    for (let i = 0; i < (data.value?.length ?? 0); i++) {
-      map.set(i, pctOfHoldings(data.value![i]!))
-    }
-    return map
+  // Filters (FormType + Sentiment filter the data; category is handled by ECharts legend)
+  const activeFormTypes = ref<Set<FormTypeBase>>(new Set(DEFAULT_FORM_TYPES))
+  const activeSentiment = ref<Sentiment>('All')
+
+  const filtered = computed(() => {
+    if (!data.value) return []
+    return data.value.filter(tr => {
+      if (!activeFormTypes.value.has(tr.formTypeBase as FormTypeBase)) return false
+      if (activeSentiment.value !== 'All' && tr.sentimentDirection !== activeSentiment.value) return false
+      return true
+    })
   })
 
   const closePriceCache = computed(() => {
     const map = new Map<number, number | null>()
-    for (let i = 0; i < (data.value?.length ?? 0); i++) {
-      map.set(i, resolveClose(data.value![i]!.transactionDate))
+    for (let i = 0; i < filtered.value.length; i++) {
+      map.set(i, resolveClose(filtered.value[i]!.transactionDate))
     }
     return map
   })
 
-  const buyCount = computed(
-    () => data.value?.filter(tr => tr.acquisitionOrDisposition === 'A').length ?? 0,
-  )
-  const sellCount = computed(
-    () => data.value?.filter(tr => tr.acquisitionOrDisposition === 'D').length ?? 0,
-  )
+  // Summary stats
+  const summary = computed(() => {
+    const trades = filtered.value
+    let totalBuyValue = 0
+    let totalSellValue = 0
+    let buyCount = 0
+    let sellCount = 0
+    const insiders = new Set<string>()
 
-  const buyLabel = computed(
-    () => `${buyCount.value} ${czPlural(buyCount.value, t('stockDetail.insiders.buySingular'), t('stockDetail.insiders.buyFew'), t('stockDetail.insiders.buyMany'))}`,
-  )
-  const sellLabel = computed(
-    () => `${sellCount.value} ${czPlural(sellCount.value, t('stockDetail.insiders.sellSingular'), t('stockDetail.insiders.sellFew'), t('stockDetail.insiders.sellMany'))}`,
-  )
-
-  const txTypeSummary = computed(() => {
-    const counts: Record<string, number> = {}
-    for (const tr of data.value ?? []) {
-      const type = tr.transactionType
-      if (type && type !== 'P-Purchase' && type !== 'S-Sale')
-        counts[type] = (counts[type] ?? 0) + 1
+    for (const tr of trades) {
+      insiders.add(tr.reportingCik)
+      if (tr.transactionCategory === 'OpenMarketBuy') {
+        totalBuyValue += tr.transactionValue
+        buyCount++
+      } else if (tr.transactionCategory === 'OpenMarketSell') {
+        totalSellValue += tr.transactionValue
+        sellCount++
+      }
     }
-    return Object.entries(counts)
-      .map(([type, count]) => ({ type, count, ...getTxType(type) }))
-      .sort((a, b) => b.count - a.count)
+
+    return {
+      totalTrades: trades.length,
+      buyCount,
+      sellCount,
+      totalBuyValue,
+      totalSellValue,
+      netValue: totalBuyValue - totalSellValue,
+      uniqueInsiders: insiders.size,
+    }
+  })
+
+  // Top insiders — aggregated by reportingCik, sorted by total absolute value
+  const topInsiders = computed<TopInsider[]>(() => {
+    const map = new Map<string, TopInsider>()
+    for (const tr of filtered.value) {
+      let entry = map.get(tr.reportingCik)
+      if (!entry) {
+        entry = { cik: tr.reportingCik, name: tr.reportingName, title: tr.typeOfOwner, buyValue: 0, sellValue: 0, tradeCount: 0 }
+        map.set(tr.reportingCik, entry)
+      }
+      entry.tradeCount++
+      if (tr.transactionCategory === 'OpenMarketBuy') entry.buyValue += tr.transactionValue
+      else if (tr.transactionCategory === 'OpenMarketSell') entry.sellValue += tr.transactionValue
+    }
+    return [...map.values()]
+      .sort((a, b) => (b.buyValue + b.sellValue) - (a.buyValue + a.sellValue))
+      .slice(0, TOP_INSIDERS_LIMIT)
+  })
+
+  // Cluster detection — 3+ unique insiders in same direction within 14-day window
+  function detectCluster(category: 'OpenMarketBuy' | 'OpenMarketSell'): ClusterSignal | null {
+    const trades = filtered.value
+      .filter(tr => tr.transactionCategory === category)
+      .sort((a, b) => a.transactionDate.localeCompare(b.transactionDate))
+
+    if (trades.length < CLUSTER_MIN_INSIDERS) return null
+
+    let bestInsiderCount = 0
+    let bestStart = ''
+    let bestEnd = ''
+    let bestValue = 0
+
+    for (let i = 0; i < trades.length; i++) {
+      const windowStart = DateTime.fromISO(trades[i]!.transactionDate)
+      const windowEnd = windowStart.plus({ days: CLUSTER_WINDOW_DAYS })
+      const insiders = new Set<string>()
+      let totalValue = 0
+
+      for (let j = i; j < trades.length; j++) {
+        const tradeDate = DateTime.fromISO(trades[j]!.transactionDate)
+        if (tradeDate > windowEnd) break
+        insiders.add(trades[j]!.reportingCik)
+        totalValue += trades[j]!.transactionValue
+      }
+
+      if (insiders.size >= CLUSTER_MIN_INSIDERS && insiders.size > bestInsiderCount) {
+        bestInsiderCount = insiders.size
+        bestStart = trades[i]!.transactionDate
+        // Find the last trade date within this window
+        let lastDate = trades[i]!.transactionDate
+        for (let j = i; j < trades.length; j++) {
+          if (DateTime.fromISO(trades[j]!.transactionDate) > windowEnd) break
+          lastDate = trades[j]!.transactionDate
+        }
+        bestEnd = lastDate
+        bestValue = totalValue
+      }
+    }
+
+    if (bestInsiderCount < CLUSTER_MIN_INSIDERS) return null
+    return {
+      type: category === 'OpenMarketBuy' ? 'buy' : 'sell',
+      insiderCount: bestInsiderCount,
+      windowStart: bestStart,
+      windowEnd: bestEnd,
+      totalValue: bestValue,
+    }
+  }
+
+  const clusterSignals = computed<ClusterSignal[]>(() => {
+    const signals: ClusterSignal[] = []
+    const buyCluster = detectCluster('OpenMarketBuy')
+    if (buyCluster) signals.push(buyCluster)
+    const sellCluster = detectCluster('OpenMarketSell')
+    if (sellCluster) signals.push(sellCluster)
+    return signals
+  })
+
+  // Notable trades — top 10% by value, min 2× median, capped at 5
+  const notableTrades = computed<NotableTrade[]>(() => {
+    const trades = filtered.value
+    if (trades.length < 3) return []
+
+    const sorted = [...trades].sort((a, b) => b.transactionValue - a.transactionValue)
+    const values = sorted.map(tr => tr.transactionValue)
+    const median = values[Math.floor(values.length / 2)]!
+    const threshold = median * 2
+    const topCount = Math.max(1, Math.ceil(trades.length * 0.1))
+
+    return sorted
+      .slice(0, topCount)
+      .filter(tr => tr.transactionValue >= threshold)
+      .slice(0, NOTABLE_TRADES_LIMIT)
+      .map((trade, i) => ({ trade, rank: i + 1 }))
   })
 
   return {
     data,
+    filtered,
     error,
     status,
     refresh,
     hasLoaded,
     priceStatus,
-    isBuy,
-    pctOfHoldings,
-    getTxType,
     resolveClose,
     toDateKey,
     priceData,
-    pctHoldingsCache,
     closePriceCache,
-    buyLabel,
-    sellLabel,
-    txTypeSummary,
+    summary,
+    topInsiders,
+    clusterSignals,
+    notableTrades,
+    activeFormTypes,
+    activeSentiment,
     formatPrice,
     formatCompact,
     formatInteger,

@@ -168,33 +168,47 @@
     "insiders": {
       "buy": "Nákup",
       "sell": "Prodej",
-      "buySingular": "nákup",
-      "buyFew": "nákupy",
-      "buyMany": "nákupů",
-      "sellSingular": "prodej",
-      "sellFew": "prodeje",
-      "sellMany": "prodejů",
       "date": "Datum",
       "insider": "Insider",
-      "type": "Typ",
-      "transactionType": "Druh",
+      "category": "Kategorie",
       "shares": "Akcie",
       "price": "Cena",
       "value": "Hodnota",
       "pctHoldings": "% podílu",
-      "ofHoldings": "podílu",
       "marketPrice": "Tržní cena",
       "filing": "Filing",
       "chartTitle": "Insider Trading",
-      "txPurchase": "Nákup",
-      "txSale": "Prodej",
-      "txAward": "Award",
-      "txGift": "Gift",
-      "txExercise": "Exercise",
-      "txTax": "Tax",
-      "txConversion": "Conversion",
-      "txWill": "Will",
-      "txOther": "Ostatní"
+      "sentimentAll": "Vše",
+      "cat": {
+        "OpenMarketBuy": "Open Market Buy",
+        "OpenMarketSell": "Open Market Sell",
+        "OptionExercise": "Option Exercise",
+        "Award": "Award",
+        "Gift": "Gift",
+        "Other": "Other"
+      },
+      "summary": {
+        "buys": "Nákupy",
+        "sells": "Prodeje",
+        "net": "Net",
+        "insiders": "Insideři",
+        "trades": "obchodů",
+        "totalTrades": "celkem obchodů",
+        "buyMinusSell": "nákupy − prodeje"
+      },
+      "topInsiders": {
+        "title": "Top insideři",
+        "trades": "{n} obchodů",
+        "buy": "Nákup",
+        "sell": "Prodej"
+      },
+      "cluster": {
+        "buy": "Cluster Buy: {n} insiderů nakoupilo za {value} v rozmezí 14 dní",
+        "sell": "Cluster Sell: {n} insiderů prodalo za {value} v rozmezí 14 dní"
+      },
+      "notable": {
+        "title": "Významné obchody"
+      }
     },
     "metrics": {
       "valuation": "Valuace",

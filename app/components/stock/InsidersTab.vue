@@ -1,55 +1,306 @@
 <template>
   <TabSkeleton v-if="!hasLoaded && (status === 'idle' || status === 'pending')" />
-  <ErrorState v-else-if="error" :retry="refresh" />
-  <div v-else class="space-y-4 pt-4">
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
-      <div class="flex items-center gap-2 flex-wrap">
-        <span
-          class="inline-flex items-center gap-1.5 rounded-full bg-success-50 dark:bg-success-900/20 px-2.5 py-1 text-xs font-medium text-success-600 dark:text-success-400"
+  <ErrorState
+    v-else-if="error"
+    :retry="refresh"
+  />
+  <div
+    v-else
+    class="space-y-4 pt-4"
+  >
+    <!-- Filters -->
+    <ScrollPills>
+      <!-- Form type -->
+      <div class="flex items-center gap-1 bg-elevated rounded-md p-0.5 shrink-0">
+        <button
+          v-for="ft in FORM_TYPES"
+          :key="ft"
+          class="text-[11px] font-medium px-2 py-1 rounded cursor-pointer whitespace-nowrap shrink-0"
+          :class="activeFormTypes.has(ft)
+            ? 'bg-elevated text-highlighted shadow-sm'
+            : 'text-muted'"
+          @click="toggleFormType(ft)"
         >
-          <UIcon name="i-lucide-arrow-up" class="size-3" />
-          {{ buyLabel }}
-        </span>
-        <span
-          class="inline-flex items-center gap-1.5 rounded-full bg-error-50 dark:bg-error-900/20 px-2.5 py-1 text-xs font-medium text-error-600 dark:text-error-400"
-        >
-          <UIcon name="i-lucide-arrow-down" class="size-3" />
-          {{ sellLabel }}
-        </span>
-        <span
-          v-for="tt in txTypeSummary"
-          :key="tt.type"
-          class="inline-flex items-center gap-1 rounded-full bg-accented px-2.5 py-1 text-xs font-medium text-muted"
-        >
-          <UIcon :name="tt.icon" class="size-3" />
-          {{ tt.count }} {{ tt.label }}
-        </span>
+          Form {{ ft }}
+        </button>
       </div>
-      <div class="flex items-center gap-2 self-end sm:self-auto shrink-0">
-        <ViewToggle
-          v-model="insiderRange"
-          :items="INSIDER_RANGE_ITEMS"
-        />
-        <ViewToggle v-model="viewMode" />
+
+      <!-- Sentiment -->
+      <ViewToggle
+        v-model="activeSentiment"
+        :items="sentimentItems"
+      />
+
+      <!-- Range -->
+      <ViewToggle
+        v-model="insiderRange"
+        :items="INSIDER_RANGE_ITEMS"
+      />
+
+      <!-- View mode -->
+      <ViewToggle v-model="viewMode" />
+    </ScrollPills>
+
+    <!-- Cluster signals -->
+    <div
+      v-if="clusterSignals.length"
+      class="flex flex-col sm:flex-row gap-2"
+    >
+      <div
+        v-for="signal in clusterSignals"
+        :key="signal.type"
+        class="flex items-start gap-3 rounded-xl px-4 py-3 flex-1"
+        :class="signal.type === 'buy'
+          ? 'bg-success-50 dark:bg-success-900/20'
+          : 'bg-error-50 dark:bg-error-900/20'"
+      >
+        <div
+          class="flex items-center justify-center size-8 rounded-lg shrink-0 mt-0.5"
+          :class="signal.type === 'buy'
+            ? 'bg-success-100 dark:bg-success-800/30'
+            : 'bg-error-100 dark:bg-error-800/30'"
+        >
+          <UIcon
+            :name="signal.type === 'buy' ? 'i-lucide-trending-up' : 'i-lucide-trending-down'"
+            class="size-4"
+            :class="signal.type === 'buy'
+              ? 'text-success-600 dark:text-success-400'
+              : 'text-error-600 dark:text-error-400'"
+          />
+        </div>
+        <div class="min-w-0">
+          <p
+            class="text-xs font-semibold"
+            :class="signal.type === 'buy'
+              ? 'text-success-600 dark:text-success-400'
+              : 'text-error-600 dark:text-error-400'"
+          >
+            {{ $t(`stockDetail.insiders.cluster.${signal.type}`, {
+              n: signal.insiderCount,
+              value: formatCompact(signal.totalValue, props.currency),
+            }) }}
+          </p>
+          <p class="text-[11px] text-muted mt-0.5">
+            {{ formatDate(signal.windowStart) }} — {{ formatDate(signal.windowEnd) }}
+          </p>
+        </div>
       </div>
     </div>
 
-    <div v-if="status === 'pending'" class="flex items-center justify-center py-16">
-      <UIcon name="i-lucide-loader-2" class="size-5 animate-spin text-dimmed" />
+    <!-- Summary cards -->
+    <div
+      v-if="filtered.length"
+      class="grid grid-cols-2 sm:grid-cols-4 gap-3"
+    >
+      <div class="bg-elevated rounded-xl px-4 py-3">
+        <div class="flex items-center gap-2 mb-1">
+          <div class="flex items-center justify-center size-6 rounded-md bg-success-100 dark:bg-success-800/30">
+            <UIcon
+              name="i-lucide-arrow-up-right"
+              class="size-3.5 text-success-600 dark:text-success-400"
+            />
+          </div>
+          <p class="text-[11px] text-dimmed uppercase tracking-wider">
+            {{ $t('stockDetail.insiders.summary.buys') }}
+          </p>
+        </div>
+        <p class="text-lg font-bold text-success-600 dark:text-success-400 tabular-nums">
+          {{ formatCompact(summary.totalBuyValue, props.currency) }}
+        </p>
+        <p class="text-[11px] text-muted">
+          {{ summary.buyCount }} {{ $t('stockDetail.insiders.summary.trades') }}
+        </p>
+      </div>
+      <div class="bg-elevated rounded-xl px-4 py-3">
+        <div class="flex items-center gap-2 mb-1">
+          <div class="flex items-center justify-center size-6 rounded-md bg-error-100 dark:bg-error-800/30">
+            <UIcon
+              name="i-lucide-arrow-down-right"
+              class="size-3.5 text-error-600 dark:text-error-400"
+            />
+          </div>
+          <p class="text-[11px] text-dimmed uppercase tracking-wider">
+            {{ $t('stockDetail.insiders.summary.sells') }}
+          </p>
+        </div>
+        <p class="text-lg font-bold text-error-600 dark:text-error-400 tabular-nums">
+          {{ formatCompact(summary.totalSellValue, props.currency) }}
+        </p>
+        <p class="text-[11px] text-muted">
+          {{ summary.sellCount }} {{ $t('stockDetail.insiders.summary.trades') }}
+        </p>
+      </div>
+      <div class="bg-elevated rounded-xl px-4 py-3">
+        <div class="flex items-center gap-2 mb-1">
+          <div class="flex items-center justify-center size-6 rounded-md bg-accented">
+            <UIcon
+              name="i-lucide-scale"
+              class="size-3.5 text-muted"
+            />
+          </div>
+          <p class="text-[11px] text-dimmed uppercase tracking-wider">
+            {{ $t('stockDetail.insiders.summary.net') }}
+          </p>
+        </div>
+        <p
+          class="text-lg font-bold tabular-nums"
+          :class="summary.netValue >= 0
+            ? 'text-success-600 dark:text-success-400'
+            : 'text-error-600 dark:text-error-400'"
+        >
+          {{ summary.netValue >= 0 ? '+' : '' }}{{ formatCompact(summary.netValue, props.currency) }}
+        </p>
+        <p class="text-[11px] text-muted">
+          {{ $t('stockDetail.insiders.summary.buyMinusSell') }}
+        </p>
+      </div>
+      <div class="bg-elevated rounded-xl px-4 py-3">
+        <div class="flex items-center gap-2 mb-1">
+          <div class="flex items-center justify-center size-6 rounded-md bg-accented">
+            <UIcon
+              name="i-lucide-users"
+              class="size-3.5 text-muted"
+            />
+          </div>
+          <p class="text-[11px] text-dimmed uppercase tracking-wider">
+            {{ $t('stockDetail.insiders.summary.insiders') }}
+          </p>
+        </div>
+        <p class="text-lg font-bold text-highlighted tabular-nums">
+          {{ summary.uniqueInsiders }}
+        </p>
+        <p class="text-[11px] text-muted">
+          {{ summary.totalTrades }} {{ $t('stockDetail.insiders.summary.totalTrades') }}
+        </p>
+      </div>
     </div>
-    <template v-else>
+
+    <!-- Top insiders -->
+    <div v-if="topInsiders.length">
+      <p class="text-[11px] text-dimmed uppercase tracking-wider mb-2">
+        {{ $t('stockDetail.insiders.topInsiders.title') }}
+      </p>
+      <div class="flex gap-3 overflow-x-auto scrollbar-hide pb-1 -mx-1 px-1">
+        <div
+          v-for="(insider, idx) in topInsiders"
+          :key="insider.cik"
+          class="bg-elevated rounded-xl px-4 py-3 min-w-[200px] sm:min-w-0 sm:flex-1 shrink-0"
+        >
+          <div class="flex items-center gap-2.5 mb-2">
+            <div class="flex items-center justify-center size-8 rounded-full bg-accented shrink-0">
+              <span class="text-xs font-bold text-muted">{{ idx + 1 }}</span>
+            </div>
+            <div class="min-w-0">
+              <p class="text-sm font-medium text-highlighted truncate leading-tight">
+                {{ insider.name }}
+              </p>
+              <p class="text-[11px] text-dimmed truncate leading-tight">
+                {{ insider.title }}
+              </p>
+            </div>
+          </div>
+          <div class="flex items-center gap-2 flex-wrap">
+            <span
+              v-if="insider.buyValue > 0"
+              class="inline-flex items-center gap-1 text-[11px] font-medium text-success-600 dark:text-success-400 tabular-nums bg-success-50 dark:bg-success-900/20 rounded-md px-1.5 py-0.5"
+            >
+              <UIcon
+                name="i-lucide-arrow-up"
+                class="size-3"
+              />
+              {{ formatCompact(insider.buyValue, props.currency) }}
+            </span>
+            <span
+              v-if="insider.sellValue > 0"
+              class="inline-flex items-center gap-1 text-[11px] font-medium text-error-600 dark:text-error-400 tabular-nums bg-error-50 dark:bg-error-900/20 rounded-md px-1.5 py-0.5"
+            >
+              <UIcon
+                name="i-lucide-arrow-down"
+                class="size-3"
+              />
+              {{ formatCompact(insider.sellValue, props.currency) }}
+            </span>
+            <span class="text-[11px] text-dimmed tabular-nums">
+              {{ $t('stockDetail.insiders.topInsiders.trades', { n: insider.tradeCount }) }}
+            </span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Notable trades -->
+    <div v-if="notableTrades.length">
+      <p class="text-[11px] text-dimmed uppercase tracking-wider mb-2">
+        {{ $t('stockDetail.insiders.notable.title') }}
+      </p>
+      <div class="bg-elevated rounded-xl divide-y divide-[var(--ui-border-muted)]">
+        <div
+          v-for="{ trade, rank } in notableTrades"
+          :key="`${trade.reportingCik}-${trade.transactionDate}-${rank}`"
+          class="flex items-center gap-3 px-4 py-3"
+        >
+          <div
+            class="flex items-center justify-center size-7 rounded-full shrink-0"
+            :style="{
+              backgroundColor: CATEGORY_COLORS[trade.transactionCategory as InsiderCategory] + '20',
+            }"
+          >
+            <UIcon
+              :name="trade.transactionCategory === 'OpenMarketBuy' ? 'i-lucide-arrow-up' : 'i-lucide-arrow-down'"
+              class="size-3.5"
+              :style="{ color: CATEGORY_COLORS[trade.transactionCategory as InsiderCategory] }"
+            />
+          </div>
+          <div class="flex-1 min-w-0">
+            <p class="text-xs font-medium text-highlighted truncate">
+              {{ trade.reportingName }}
+            </p>
+            <p class="text-[11px] text-dimmed truncate">
+              {{ $t(`stockDetail.insiders.cat.${trade.transactionCategory}`) }} · {{ formatDate(trade.transactionDate) }}
+            </p>
+          </div>
+          <span class="text-sm font-semibold tabular-nums text-highlighted shrink-0">
+            {{ formatCompact(trade.transactionValue, props.currency) }}
+          </span>
+        </div>
+      </div>
+    </div>
+
+    <div
+      v-if="status === 'pending'"
+      class="flex items-center justify-center py-16"
+    >
+      <UIcon
+        name="i-lucide-loader-2"
+        class="size-5 animate-spin text-dimmed"
+      />
+    </div>
+    <template v-else-if="filtered.length">
       <template v-if="viewMode === 'chart'">
         <ChartCard :title="t('stockDetail.insiders.chartTitle')">
-          <div v-if="priceStatus === 'pending' || priceStatus === 'idle'" class="h-[320px]">
+          <div
+            v-if="priceStatus === 'pending' || priceStatus === 'idle'"
+            class="h-[360px]"
+          >
             <USkeleton class="w-full h-full rounded" />
           </div>
-          <DeferredChart v-else :option="chartOption" height="320px" />
+          <DeferredChart
+            v-else
+            :option="chartOption"
+            height="360px"
+          />
         </ChartCard>
       </template>
 
       <template v-else>
-        <div class="overflow-x-auto">
-          <UTable v-model:sorting="sorting" :data="data" :columns="columns" class="w-full">
+        <div class="overflow-x-auto overflow-y-auto max-h-[70vh]">
+          <UTable
+            v-model:sorting="sorting"
+            :data="filtered"
+            :columns="columns"
+            :column-pinning="{ left: ['date'] }"
+            class="w-full"
+          >
             <template #date-cell="{ row }">
               <span class="text-muted whitespace-nowrap">
                 {{ formatDate(row.original.transactionDate) }}
@@ -67,26 +318,16 @@
               </div>
             </template>
 
-            <template #type-cell="{ row }">
+            <template #category-cell="{ row }">
               <span
                 class="inline-flex items-center gap-1 text-xs font-medium"
-                :class="isBuy(row.original) ? 'text-success-600 dark:text-success-400' : 'text-error-600 dark:text-error-400'"
+                :style="{ color: CATEGORY_COLORS[row.original.transactionCategory as InsiderCategory] }"
               >
-                <UIcon
-                  :name="isBuy(row.original) ? 'i-lucide-arrow-up' : 'i-lucide-arrow-down'"
-                  class="size-3"
+                <span
+                  class="inline-block size-2 rounded-full"
+                  :style="{ backgroundColor: CATEGORY_COLORS[row.original.transactionCategory as InsiderCategory] }"
                 />
-                {{ isBuy(row.original) ? $t('stockDetail.insiders.buy') : $t('stockDetail.insiders.sell') }}
-              </span>
-            </template>
-
-            <template #txType-cell="{ row }">
-              <span class="inline-flex items-center gap-1 text-xs text-muted whitespace-nowrap">
-                <UIcon
-                  :name="getTxType(row.original.transactionType).icon"
-                  class="size-3"
-                />
-                {{ getTxType(row.original.transactionType).label }}
+                {{ $t(`stockDetail.insiders.cat.${row.original.transactionCategory}`) }}
               </span>
             </template>
 
@@ -98,13 +339,15 @@
 
             <template #pctHoldings-cell="{ row }">
               <span
-                v-if="pctHoldingsCache.get(row.index) != null"
-                class="tabular-nums text-xs"
-                :class="isBuy(row.original) ? 'text-success-600 dark:text-success-400' : 'text-error-600 dark:text-error-400'"
+                v-if="row.original.percentageOfHoldings != null"
+                class="tabular-nums text-xs text-toned"
               >
-                {{ formatPercent(pctHoldingsCache.get(row.index)!) }}
+                {{ formatPercent(row.original.percentageOfHoldings) }}
               </span>
-              <span v-else class="text-dimmed">--</span>
+              <span
+                v-else
+                class="text-dimmed"
+              >--</span>
             </template>
 
             <template #price-cell="{ row }">
@@ -124,12 +367,7 @@
 
             <template #value-cell="{ row }">
               <span class="tabular-nums text-toned">
-                {{
-                  formatCompact(
-                    row.original.securitiesTransacted * row.original.price,
-                    props.currency,
-                  )
-                }}
+                {{ formatCompact(row.original.transactionValue, props.currency) }}
               </span>
             </template>
 
@@ -137,15 +375,23 @@
               <a
                 :href="row.original.url"
                 target="_blank"
-                class="text-primary-500 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-300"
+                class="text-primary-500 hover:text-primary-600
+                  dark:text-primary-400 dark:hover:text-primary-300"
               >
-                <UIcon name="i-lucide-external-link" class="size-3.5" />
+                <UIcon
+                  name="i-lucide-external-link"
+                  class="size-3.5"
+                />
               </a>
             </template>
           </UTable>
         </div>
       </template>
     </template>
+    <EmptyState
+      v-else
+      icon="i-lucide-user-search"
+    />
   </div>
 </template>
 
@@ -154,6 +400,14 @@ import { h } from 'vue'
 import type { InsiderTrade } from '~/types/api-models'
 import type { SortingState, Column } from '@tanstack/vue-table'
 import SortableHeader from '~/components/SortableHeader.vue'
+import {
+  INSIDER_RANGE_ITEMS,
+  FORM_TYPES,
+  SENTIMENTS,
+  CATEGORY_COLORS,
+  type InsiderCategory,
+  type FormTypeBase,
+} from '~/composables/useInsiderData'
 
 const props = defineProps<{ symbol: string, currency: string }>()
 
@@ -164,23 +418,22 @@ const currencyRef = toRef(props, 'currency')
 const insiderRange = ref('3M')
 
 const {
-  data,
+  filtered,
   error,
   status,
   refresh,
   hasLoaded,
   priceStatus,
-  isBuy,
-  pctOfHoldings,
-  getTxType,
   resolveClose,
   toDateKey,
   priceData,
-  pctHoldingsCache,
   closePriceCache,
-  buyLabel,
-  sellLabel,
-  txTypeSummary,
+  summary,
+  topInsiders,
+  clusterSignals,
+  notableTrades,
+  activeFormTypes,
+  activeSentiment,
   formatPrice,
   formatCompact,
   formatInteger,
@@ -189,16 +442,27 @@ const {
 } = useInsiderData(symbolRef, currencyRef, insiderRange)
 
 const { chartOption } = useInsiderChart({
-  data,
+  filtered,
   priceData,
-  resolveClose,
-  pctOfHoldings,
   toDateKey,
+  resolveClose,
   currency: currencyRef,
 })
 
 const viewMode = ref<'chart' | 'table'>('chart')
 const sorting = ref<SortingState>([{ id: 'date', desc: true }])
+
+const sentimentItems = SENTIMENTS.map(s => ({
+  label: s === 'All' ? t('stockDetail.insiders.sentimentAll') : s,
+  value: s,
+}))
+
+function toggleFormType(ft: FormTypeBase) {
+  const set = new Set(activeFormTypes.value)
+  if (set.has(ft)) set.delete(ft)
+  else set.add(ft)
+  if (set.size > 0) activeFormTypes.value = set
+}
 
 function sortableHeader(label: string, align: 'left' | 'right' = 'left') {
   return ({ column }: { column: Column<InsiderTrade, unknown> }) =>
@@ -220,16 +484,10 @@ const columns = [
     enableSorting: false,
   },
   {
-    accessorKey: 'acquisitionOrDisposition',
-    header: sortableHeader(t('stockDetail.insiders.type')),
-    id: 'type',
+    accessorKey: 'transactionCategory',
+    header: sortableHeader(t('stockDetail.insiders.category')),
+    id: 'category',
     enableSorting: true,
-  },
-  {
-    accessorKey: 'transactionType',
-    header: t('stockDetail.insiders.transactionType'),
-    id: 'txType',
-    enableSorting: false,
   },
   {
     accessorKey: 'securitiesTransacted',
@@ -242,10 +500,10 @@ const columns = [
   {
     id: 'pctHoldings',
     header: sortableHeader(t('stockDetail.insiders.pctHoldings'), 'right'),
-    accessorFn: (row: InsiderTrade) => pctOfHoldings(row),
+    accessorFn: (row: InsiderTrade) => row.percentageOfHoldings,
     enableSorting: true,
     sortDescFirst: true,
-    meta: { class: { td: 'text-right', th: 'text-right' } },
+    meta: { class: { td: 'text-right hidden sm:table-cell', th: 'text-right hidden sm:table-cell' } },
   },
   {
     accessorKey: 'price',
@@ -261,12 +519,12 @@ const columns = [
     accessorFn: (row: InsiderTrade) => resolveClose(row.transactionDate),
     enableSorting: true,
     sortDescFirst: true,
-    meta: { class: { td: 'text-right', th: 'text-right' } },
+    meta: { class: { td: 'text-right hidden sm:table-cell', th: 'text-right hidden sm:table-cell' } },
   },
   {
     id: 'value',
     header: sortableHeader(t('stockDetail.insiders.value'), 'right'),
-    accessorFn: (row: InsiderTrade) => row.securitiesTransacted * row.price,
+    accessorFn: (row: InsiderTrade) => row.transactionValue,
     enableSorting: true,
     sortDescFirst: true,
     meta: { class: { td: 'text-right', th: 'text-right' } },
@@ -276,7 +534,7 @@ const columns = [
     header: '',
     accessorKey: 'url',
     enableSorting: false,
-    meta: { class: { td: 'text-center w-10', th: 'w-10' } },
+    meta: { class: { td: 'text-center w-10 hidden sm:table-cell', th: 'w-10 hidden sm:table-cell' } },
   },
 ]
 </script>
