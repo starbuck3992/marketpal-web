@@ -4,6 +4,7 @@ export function useWatchlistTickersUnion(watchlistIds: Ref<Set<string>>) {
 
   const tickersByWatchlistId = ref<Record<string, string[]>>({})
   const isLoading = ref(false)
+  const inFlightByWatchlistId = new Map<string, Promise<string[]>>()
 
   const tickersUnion = computed(() => {
     const unionOfTickers = new Set<string>()
@@ -23,28 +24,27 @@ export function useWatchlistTickersUnion(watchlistIds: Ref<Set<string>>) {
 
     isLoading.value = true
     try {
-      const freshTickersByWatchlistId: Record<string, string[]> = { ...tickersByWatchlistId.value }
-      await Promise.all(
+      const fetchedEntries = await Promise.all(
         watchlistIdsToFetch.map(async (watchlistId) => {
-          const tickers = await $api<string[]>(
-            `/watchlist/${watchlistId}/stocks`,
-          ).catch(() => [] as string[])
-          freshTickersByWatchlistId[watchlistId] = tickers
+          let inFlight = inFlightByWatchlistId.get(watchlistId)
+          if (!inFlight) {
+            inFlight = $api<string[]>(`/watchlist/${watchlistId}/stocks`)
+              .catch(() => [] as string[])
+              .finally(() => inFlightByWatchlistId.delete(watchlistId))
+            inFlightByWatchlistId.set(watchlistId, inFlight)
+          }
+          const tickers = await inFlight
+          return [watchlistId, tickers] as const
         }),
       )
-      tickersByWatchlistId.value = freshTickersByWatchlistId
+      tickersByWatchlistId.value = {
+        ...tickersByWatchlistId.value,
+        ...Object.fromEntries(fetchedEntries),
+      }
     } finally {
       isLoading.value = false
     }
   }
-
-  watch(
-    watchlistIds,
-    () => {
-      if (import.meta.client) ensureSelectedTickersLoaded()
-    },
-    { deep: true, immediate: true },
-  )
 
   return { tickersUnion, isLoading, ensureSelectedTickersLoaded }
 }

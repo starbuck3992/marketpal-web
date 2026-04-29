@@ -1,3 +1,5 @@
+import type { Watchlist } from '~/types/api-models'
+
 export function useTickerWatchlistMembership(ticker: MaybeRefOrGetter<string>) {
   const { $api } = useNuxtApp()
   const auth = useAuthStore()
@@ -22,15 +24,13 @@ export function useTickerWatchlistMembership(ticker: MaybeRefOrGetter<string>) {
 
     isLoading.value = true
     try {
-      const membershipEntries = await Promise.all(
-        watchlists.value.map(async (watchlist) => {
-          const tickersInWatchlist = await $api<string[]>(
-            `/watchlist/${watchlist.id}/stocks`,
-          ).catch(() => [] as string[])
-          return [watchlist.id, tickersInWatchlist.includes(normalizedTicker)] as const
-        }),
+      const containingWatchlists = await $api<Watchlist[]>(
+        `/watchlist/contains/${normalizedTicker}`,
+      ).catch(() => [] as Watchlist[])
+      const containingIds = new Set(containingWatchlists.map(watchlist => watchlist.id))
+      membershipByWatchlistId.value = Object.fromEntries(
+        watchlists.value.map(watchlist => [watchlist.id, containingIds.has(watchlist.id)]),
       )
-      membershipByWatchlistId.value = Object.fromEntries(membershipEntries)
     } finally {
       isLoading.value = false
     }

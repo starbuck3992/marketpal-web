@@ -14,7 +14,7 @@
           autofocus
         />
 
-        <div class="max-h-[380px] overflow-y-auto -mx-2 px-2">
+        <div class="max-h-96 overflow-y-auto -mx-2 px-2">
           <template v-if="!searchTerm">
             <p class="py-2 text-xs font-medium text-dimmed uppercase tracking-wider">
               {{ $t('watchlist.addStock.popular') }}
@@ -94,7 +94,7 @@
           </template>
         </div>
 
-        <div class="flex items-center justify-between gap-3 pt-4 border-t border-[var(--ui-border-muted)]">
+        <div class="flex items-center justify-between gap-3 pt-4 border-t border-muted">
           <p class="text-xs text-muted">
             <span v-if="selectedTickerCount > 0">
               {{ $t('watchlist.addStock.selected', { n: selectedTickerCount }) }}

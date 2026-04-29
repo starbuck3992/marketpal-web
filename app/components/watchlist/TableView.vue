@@ -1,95 +1,84 @@
 <template>
-  <div class="rounded-xl bg-elevated overflow-hidden">
-    <UTable
-      :data="tableRows"
-      :columns="columns"
-      :ui="{
-        thead: 'text-xs uppercase tracking-wider text-dimmed',
-        th: 'font-medium',
-        tr: 'group',
-        td: 'py-3',
-      }"
-    >
-      <template #market-cell="{ row }">
-        <NuxtLink
-          :to="`/stocks/${row.original.ticker}`"
-          class="flex items-center gap-3 min-w-0 cursor-pointer"
+  <UTable
+    :data="tableRows"
+    :columns="columns"
+    :column-pinning="{ left: ['market'] }"
+  >
+    <template #market-cell="{ row }">
+      <NuxtLink
+        :to="`/stocks/${row.original.ticker}`"
+        class="flex items-center gap-3 min-w-0 cursor-pointer"
+      >
+        <StockLogo
+          :symbol="row.original.ticker"
+          :url="row.original.quote?.summary?.logoUrl ?? null"
+          class="size-9! text-sm shrink-0"
+        />
+        <div class="min-w-0">
+          <p class="text-sm font-semibold text-highlighted leading-tight whitespace-nowrap">
+            {{ row.original.ticker }}
+          </p>
+          <p class="text-xs text-muted truncate leading-tight max-w-44 sm:max-w-60">
+            {{ row.original.quote?.summary?.name ?? '—' }}
+          </p>
+        </div>
+      </NuxtLink>
+    </template>
+
+    <template #change-cell="{ row }">
+      <div class="flex flex-col items-end leading-tight tabular-nums">
+        <span
+          class="text-sm font-medium"
+          :class="changeTextClassFor(row.original.ticker)"
         >
-          <StockLogo
-            :symbol="row.original.ticker"
-            :url="row.original.quote?.detail?.logoUrl ?? null"
-            class="size-9! text-sm shrink-0"
+          {{ formatChange(row.original.quote?.summary?.change ?? null) }}
+        </span>
+        <span
+          class="text-xs"
+          :class="changeTextClassFor(row.original.ticker)"
+        >
+          ({{ formatPct(row.original.quote?.summary?.changePct ?? null) }})
+        </span>
+      </div>
+    </template>
+
+    <template #price-cell="{ row }">
+      <span class="inline-block px-3 py-1.5 rounded-full bg-default text-sm font-semibold text-highlighted tabular-nums whitespace-nowrap">
+        {{ formatPrice(row.original.quote?.summary?.price ?? null) }}
+      </span>
+    </template>
+
+    <template #actions-cell="{ row }">
+      <UPopover
+        mode="click"
+        :content="{ align: 'end' }"
+      >
+        <button
+          class="p-1.5 rounded-md text-dimmed hover:text-highlighted hover:bg-accented transition-colors cursor-pointer"
+          @click.stop
+        >
+          <UIcon
+            name="i-lucide-more-vertical"
+            class="size-4"
           />
-          <div class="min-w-0">
-            <p class="text-sm font-semibold text-highlighted leading-tight">
-              {{ row.original.ticker }}
-            </p>
-            <p class="text-xs text-muted truncate leading-tight max-w-[180px] sm:max-w-[240px]">
-              {{ row.original.quote?.detail?.name ?? '—' }}
-            </p>
-          </div>
-        </NuxtLink>
-      </template>
-
-      <template #change-cell="{ row }">
-        <div class="text-right tabular-nums">
-          <div
-            class="text-sm font-medium"
-            :class="changeTextClassFor(row.original.ticker)"
-          >
-            {{ formatChange(row.original.quote?.detail?.change ?? null) }}
-          </div>
-          <div
-            class="text-xs"
-            :class="changeTextClassFor(row.original.ticker)"
-          >
-            ({{ formatPct(row.original.quote?.detail?.changePct ?? null) }})
-          </div>
-        </div>
-      </template>
-
-      <template #price-cell="{ row }">
-        <div class="text-right">
-          <span class="inline-block px-3 py-1.5 rounded-full bg-default text-sm font-semibold text-highlighted tabular-nums">
-            {{ formatPrice(row.original.quote?.detail?.price ?? null, row.original.quote?.detail?.currency) }}
-          </span>
-        </div>
-      </template>
-
-      <template #actions-cell="{ row }">
-        <div class="text-right">
-          <UPopover
-            mode="click"
-            :content="{ align: 'end' }"
-          >
+        </button>
+        <template #content>
+          <div class="p-1 min-w-40">
             <button
-              class="p-1.5 rounded-md text-dimmed hover:text-highlighted hover:bg-accented opacity-0 group-hover:opacity-100 transition-opacity cursor-pointer"
-              @click.stop
+              class="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-md hover:bg-accented text-muted hover:text-highlighted cursor-pointer"
+              @click="$emit('remove', row.original.ticker)"
             >
               <UIcon
-                name="i-lucide-more-vertical"
+                name="i-lucide-x"
                 class="size-4"
               />
+              {{ $t('watchlist.actions.remove') }}
             </button>
-            <template #content>
-              <div class="p-1 min-w-[160px]">
-                <button
-                  class="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-md hover:bg-accented text-muted hover:text-highlighted cursor-pointer"
-                  @click="$emit('remove', row.original.ticker)"
-                >
-                  <UIcon
-                    name="i-lucide-x"
-                    class="size-4"
-                  />
-                  {{ $t('watchlist.actions.remove') }}
-                </button>
-              </div>
-            </template>
-          </UPopover>
-        </div>
-      </template>
-    </UTable>
-  </div>
+          </div>
+        </template>
+      </UPopover>
+    </template>
+  </UTable>
 </template>
 
 <script setup lang="ts">
@@ -128,23 +117,25 @@ const columns = computed<TableColumn<WatchlistTableRow>[]>(() => [
   {
     id: 'change',
     header: t('watchlist.columns.change'),
-    meta: { class: { th: 'text-right', td: 'text-right' } },
+    meta: { class: { th: 'text-right whitespace-nowrap', td: 'text-right whitespace-nowrap' } },
   },
   {
     id: 'price',
     header: t('watchlist.columns.price'),
-    meta: { class: { th: 'text-right', td: 'text-right' } },
+    meta: { class: { th: 'text-right whitespace-nowrap', td: 'text-right whitespace-nowrap' } },
   },
   {
     id: 'actions',
     header: '',
-    meta: { class: { th: 'w-10', td: 'w-10' } },
+    meta: { class: { th: 'w-10', td: 'w-10 text-right' } },
   },
 ])
 
 function changeTextClassFor(ticker: string) {
-  const percentChange = props.quotes[ticker]?.detail?.changePct
+  const percentChange = props.quotes[ticker]?.summary?.changePct
   if (percentChange == null) return 'text-dimmed'
-  return percentChange >= 0 ? 'text-success-500' : 'text-error-500'
+  return percentChange >= 0
+    ? 'text-success-600 dark:text-success-400'
+    : 'text-error-600 dark:text-error-400'
 }
 </script>

@@ -24,7 +24,7 @@
           <div
             v-if="loading"
             class="absolute inset-0 z-10 flex items-center justify-center
-              bg-[var(--ui-bg)]/60 backdrop-blur-[1px]"
+              bg-default/60 backdrop-blur-sm"
           >
             <UIcon
               name="i-lucide-loader-2"
@@ -79,13 +79,12 @@
         </div>
         <ul
           v-else-if="dayModalRows?.length"
-          class="divide-y divide-[var(--ui-border-muted)]"
+          class="divide-y divide-muted"
         >
           <li
             v-for="row in dayModalRows"
             :key="`${row.ticker}-${row.date}`"
-            class="-mx-2 rounded cursor-pointer
-              hover:bg-[var(--ui-bg-accented)]"
+            class="-mx-2 rounded cursor-pointer hover:bg-accented"
             @click="goToStock(row.ticker)"
           >
             <CalendarEvent

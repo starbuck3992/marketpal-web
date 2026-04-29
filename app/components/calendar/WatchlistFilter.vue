@@ -26,7 +26,7 @@
         />
       </button>
       <template #content>
-        <div class="p-2 min-w-[240px] max-w-[320px]">
+        <div class="p-2 min-w-60 max-w-80">
           <p class="px-3 py-2 text-xs font-medium text-dimmed uppercase tracking-wider">
             {{ $t('calendar.watchlistFilter.title') }}
           </p>
@@ -38,7 +38,7 @@
           </div>
           <ul
             v-else
-            class="max-h-[320px] overflow-y-auto"
+            class="max-h-80 overflow-y-auto"
           >
             <li
               v-for="watchlist in watchlists"
@@ -65,7 +65,7 @@
             </li>
           </ul>
           <template v-if="selectedWatchlistIds.size > 0">
-            <div class="my-1 border-t border-[var(--ui-border-muted)]" />
+            <div class="my-1 border-t border-muted" />
             <button
               class="w-full flex items-center gap-2 px-3 py-2 rounded-md hover:bg-accented text-sm text-muted hover:text-highlighted cursor-pointer"
               @click="clearWatchlistFilter"
@@ -90,41 +90,21 @@
 </template>
 
 <script setup lang="ts">
-const SELECTED_WATCHLIST_IDS_STORAGE_KEY = 'marketpal-calendar-filter-watchlist-ids'
+import { useUiSessionStore } from '~/stores/uiSession'
 
 const emit = defineEmits<{
   change: [payload: { tickers: Set<string>, hasSelection: boolean }]
 }>()
 
+const uiSession = useUiSessionStore()
 const { list: watchlists, fetchAll: fetchAllWatchlists } = useWatchlists()
 
-const selectedWatchlistIds = ref<Set<string>>(new Set())
+const selectedWatchlistIds = computed<Set<string>>(
+  () => new Set(uiSession.calendarWatchlistFilterIds),
+)
 const { tickersUnion, ensureSelectedTickersLoaded } = useWatchlistTickersUnion(selectedWatchlistIds)
 
 const isPopoverOpen = ref(false)
-
-function readStoredSelectionOrNull(): Set<string> | null {
-  if (!import.meta.client) return null
-  const storedSelection = localStorage.getItem(SELECTED_WATCHLIST_IDS_STORAGE_KEY)
-  if (storedSelection === null) return null
-  try {
-    const parsedIds = JSON.parse(storedSelection) as unknown
-    if (Array.isArray(parsedIds)) {
-      return new Set(parsedIds.filter(id => typeof id === 'string'))
-    }
-  } catch {
-    /* ignore malformed storage */
-  }
-  return null
-}
-
-function persistSelectionToStorage() {
-  if (!import.meta.client) return
-  localStorage.setItem(
-    SELECTED_WATCHLIST_IDS_STORAGE_KEY,
-    JSON.stringify([...selectedWatchlistIds.value]),
-  )
-}
 
 function emitCurrentChange() {
   emit('change', {
@@ -136,19 +116,17 @@ function emitCurrentChange() {
 async function initializeFilter() {
   await fetchAllWatchlists()
   const existingWatchlistIds = new Set(watchlists.value.map(watchlist => watchlist.id))
-  const storedSelection = readStoredSelectionOrNull()
 
-  if (storedSelection === null) {
+  if (!uiSession.calendarFilterInitialized) {
     // First visit — default to all user's watchlists selected.
-    selectedWatchlistIds.value = new Set(existingWatchlistIds)
-    persistSelectionToStorage()
+    uiSession.setCalendarWatchlistFilter(existingWatchlistIds)
   } else {
-    const prunedSelection = new Set<string>()
-    for (const watchlistId of storedSelection) {
-      if (existingWatchlistIds.has(watchlistId)) prunedSelection.add(watchlistId)
+    const prunedSelection = uiSession.calendarWatchlistFilterIds.filter(
+      watchlistId => existingWatchlistIds.has(watchlistId),
+    )
+    if (prunedSelection.length !== uiSession.calendarWatchlistFilterIds.length) {
+      uiSession.setCalendarWatchlistFilter(prunedSelection)
     }
-    selectedWatchlistIds.value = prunedSelection
-    if (prunedSelection.size !== storedSelection.size) persistSelectionToStorage()
   }
 
   await ensureSelectedTickersLoaded()
@@ -161,15 +139,13 @@ async function toggleWatchlistInFilter(watchlistId: string) {
   const updatedSelection = new Set(selectedWatchlistIds.value)
   if (updatedSelection.has(watchlistId)) updatedSelection.delete(watchlistId)
   else updatedSelection.add(watchlistId)
-  selectedWatchlistIds.value = updatedSelection
-  persistSelectionToStorage()
+  uiSession.setCalendarWatchlistFilter(updatedSelection)
   await ensureSelectedTickersLoaded()
   emitCurrentChange()
 }
 
 function clearWatchlistFilter() {
-  selectedWatchlistIds.value = new Set()
-  persistSelectionToStorage()
+  uiSession.setCalendarWatchlistFilter([])
   isPopoverOpen.value = false
   emitCurrentChange()
 }

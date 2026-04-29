@@ -5,7 +5,7 @@
     :content="{ align: 'start' }"
   >
     <button class="flex items-center gap-1.5 group cursor-pointer">
-      <span class="text-2xl sm:text-3xl font-bold text-highlighted tracking-tight truncate max-w-[220px] sm:max-w-[360px]">
+      <span class="text-2xl sm:text-3xl font-bold text-highlighted tracking-tight truncate max-w-56 sm:max-w-sm">
         {{ selected?.name ?? $t('watchlist.title') }}
       </span>
       <UIcon
@@ -14,10 +14,10 @@
       />
     </button>
     <template #content>
-      <div class="p-2 min-w-[240px] max-w-[320px]">
+      <div class="p-2 min-w-60 max-w-80">
         <ul
           v-if="list.length > 0"
-          class="max-h-[320px] overflow-y-auto"
+          class="max-h-80 overflow-y-auto"
         >
           <li
             v-for="w in list"
@@ -43,7 +43,7 @@
         </ul>
         <div
           v-if="list.length > 0"
-          class="my-1 border-t border-[var(--ui-border-muted)]"
+          class="my-1 border-t border-muted"
         />
         <button
           class="w-full flex items-center gap-2 px-3 py-2 rounded-md hover:bg-accented text-sm text-muted hover:text-highlighted cursor-pointer"

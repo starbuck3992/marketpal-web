@@ -20,7 +20,7 @@
       />
     </button>
     <template #content>
-      <div class="p-2 min-w-[260px] max-w-[320px]">
+      <div class="p-2 min-w-64 max-w-80">
         <p class="px-3 py-2 text-xs font-medium text-dimmed uppercase tracking-wider">
           {{ $t('stockDetail.watchlistPicker.title') }}
         </p>
@@ -36,7 +36,7 @@
         </div>
         <ul
           v-else-if="watchlists.length > 0"
-          class="max-h-[320px] overflow-y-auto"
+          class="max-h-80 overflow-y-auto"
         >
           <li
             v-for="watchlist in watchlists"
@@ -75,7 +75,7 @@
           {{ $t('stockDetail.watchlistPicker.empty') }}
         </p>
 
-        <div class="my-1 border-t border-[var(--ui-border-muted)]" />
+        <div class="my-1 border-t border-muted" />
 
         <button
           class="w-full flex items-center gap-2 px-3 py-2 rounded-md hover:bg-accented text-sm text-muted hover:text-highlighted cursor-pointer"
