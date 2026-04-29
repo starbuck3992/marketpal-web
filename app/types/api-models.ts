@@ -848,3 +848,20 @@ export interface FavoriteResult {
 }
 
 // GET /watchlist/favorites → string[] (list of tickers)
+
+// GET /stocks?tickers=AAPL,MSFT,GOOGL
+export interface StockSummary {
+  id: string
+  ticker: string
+  name: string
+  exchange: string
+  sector: string
+  logoUrl: string | null
+  price: number | null
+  change: number | null
+  changePct: number | null
+  marketCap: number | null
+}
+
+// GET /watchlist/contains/{ticker} → Watchlist[] (watchlists containing the ticker)
+// Returns empty array if the ticker is not in any watchlist

@@ -7,7 +7,7 @@
       <div class="flex items-center gap-2 mb-3 min-w-0 pr-8">
         <StockLogo
           :symbol="ticker"
-          :url="detail?.logoUrl ?? null"
+          :url="summary?.logoUrl ?? null"
           class="size-10! text-sm shrink-0"
         />
         <div class="min-w-0">
@@ -15,7 +15,7 @@
             {{ ticker }}
           </p>
           <p class="text-xs text-muted truncate leading-tight">
-            {{ detail?.name ?? '—' }}
+            {{ summary?.name ?? '—' }}
           </p>
         </div>
       </div>
@@ -28,13 +28,13 @@
           class="text-sm font-medium tabular-nums"
           :class="changeTextClass"
         >
-          {{ formatPct(detail?.changePct ?? null) }}
+          {{ formatPct(summary?.changePct ?? null) }}
         </span>
       </div>
 
       <div class="flex items-center justify-end">
         <span class="px-3 py-1.5 rounded-full bg-default text-sm font-semibold text-highlighted tabular-nums">
-          {{ formatPrice(detail?.price ?? null, detail?.currency) }}
+          {{ formatPrice(summary?.price ?? null) }}
         </span>
       </div>
     </NuxtLink>
@@ -53,7 +53,7 @@
         />
       </button>
       <template #content>
-        <div class="p-1 min-w-[160px]">
+        <div class="p-1 min-w-40">
           <button
             class="w-full flex items-center gap-2 px-3 py-2 text-sm rounded-md hover:bg-accented text-muted hover:text-highlighted cursor-pointer"
             @click="$emit('remove', ticker)"
@@ -71,11 +71,11 @@
 </template>
 
 <script setup lang="ts">
-import type { StockDetail } from '~/types/api-models'
+import type { StockSummary } from '~/types/api-models'
 
 const props = defineProps<{
   ticker: string
-  detail: StockDetail | null
+  summary: StockSummary | null
 }>()
 
 defineEmits<{
@@ -85,8 +85,10 @@ defineEmits<{
 const { formatPrice, formatPct } = useFormatters()
 
 const changeTextClass = computed(() => {
-  const percentChange = props.detail?.changePct
+  const percentChange = props.summary?.changePct
   if (percentChange == null) return 'text-dimmed'
-  return percentChange >= 0 ? 'text-success-500' : 'text-error-500'
+  return percentChange >= 0
+    ? 'text-success-600 dark:text-success-400'
+    : 'text-error-600 dark:text-error-400'
 })
 </script>

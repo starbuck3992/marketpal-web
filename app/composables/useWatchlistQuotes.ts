@@ -1,8 +1,8 @@
-import type { StockDetail } from '~/types/api-models'
+import type { StockSummary } from '~/types/api-models'
 
 export interface TickerQuote {
   ticker: string
-  detail: StockDetail | null
+  summary: StockSummary | null
   loading: boolean
 }
 
@@ -10,21 +10,25 @@ export function useWatchlistQuotes(tickers: Ref<string[]>) {
   const { $api } = useNuxtApp()
   const quotes = ref<Record<string, TickerQuote>>({})
 
-  async function fetchQuoteForTicker(ticker: string) {
-    const existingQuote = quotes.value[ticker]
-    if (existingQuote && !existingQuote.loading) return
+  async function fetchQuotesForTickers(tickersToFetch: string[]) {
+    if (tickersToFetch.length === 0) return
 
-    quotes.value = {
-      ...quotes.value,
-      [ticker]: { ticker, detail: null, loading: true },
-    }
+    const placeholderEntries = tickersToFetch.map(ticker => [
+      ticker,
+      { ticker, summary: null, loading: true } as TickerQuote,
+    ] as const)
+    quotes.value = { ...quotes.value, ...Object.fromEntries(placeholderEntries) }
 
-    const detail = await $api<StockDetail>(`/stocks/${ticker}`).catch(() => null)
+    const summaries = await $api<StockSummary[]>('/stocks', {
+      query: { tickers: tickersToFetch },
+    }).catch(() => [] as StockSummary[])
 
-    quotes.value = {
-      ...quotes.value,
-      [ticker]: { ticker, detail, loading: false },
-    }
+    const summaryByTicker = new Map(summaries.map(summary => [summary.ticker, summary]))
+    const resolvedEntries = tickersToFetch.map(ticker => [
+      ticker,
+      { ticker, summary: summaryByTicker.get(ticker) ?? null, loading: false } as TickerQuote,
+    ] as const)
+    quotes.value = { ...quotes.value, ...Object.fromEntries(resolvedEntries) }
   }
 
   watch(tickers, (currentTickers) => {
@@ -37,9 +41,8 @@ export function useWatchlistQuotes(tickers: Ref<string[]>) {
     }
     quotes.value = preservedQuotes
 
-    for (const ticker of currentTickers) {
-      if (!quotes.value[ticker]) fetchQuoteForTicker(ticker)
-    }
+    const tickersMissingQuote = currentTickers.filter(ticker => !quotes.value[ticker])
+    if (tickersMissingQuote.length > 0) fetchQuotesForTickers(tickersMissingQuote)
   }, { immediate: true, deep: true })
 
   return { quotes }

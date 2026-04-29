@@ -1,6 +1,6 @@
 <template>
   <div class="p-4 sm:p-6">
-    <div class="flex items-start justify-between gap-4 mb-4 sm:mb-6">
+    <div class="flex items-center justify-between gap-4">
       <div class="min-w-0 flex-1">
         <WatchlistSelector
           :list="list"
@@ -8,9 +8,6 @@
           @select="handleSelectWatchlist"
           @create="openCreateDialog"
         />
-        <p class="text-sm text-muted mt-1">
-          {{ $t('watchlist.subtitle') }}
-        </p>
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
@@ -43,7 +40,7 @@
             />
           </button>
           <template #content>
-            <div class="p-1 min-w-[180px]">
+            <div class="p-1 min-w-44">
               <button
                 class="w-full flex items-center gap-2 px-3 py-2 rounded-md hover:bg-accented text-sm text-muted hover:text-highlighted cursor-pointer"
                 @click="openRenameDialog"
@@ -55,7 +52,7 @@
                 {{ $t('watchlist.actions.rename') }}
               </button>
               <button
-                class="w-full flex items-center gap-2 px-3 py-2 rounded-md hover:bg-accented text-sm text-error-500 cursor-pointer"
+                class="w-full flex items-center gap-2 px-3 py-2 rounded-md hover:bg-accented text-sm text-error-600 dark:text-error-400 cursor-pointer"
                 @click="openDeleteDialog"
               >
                 <UIcon
@@ -69,6 +66,9 @@
         </UPopover>
       </div>
     </div>
+    <p class="text-sm text-muted mt-1 mb-4 sm:mb-6">
+      {{ $t('watchlist.subtitle') }}
+    </p>
 
     <TabSkeleton v-if="watchlistsStatus === 'pending' && list.length === 0" />
     <ErrorState
@@ -119,7 +119,7 @@
           v-for="ticker in tickers"
           :key="ticker"
           :ticker="ticker"
-          :detail="quotes[ticker]?.detail ?? null"
+          :summary="quotes[ticker]?.summary ?? null"
           @remove="handleRemoveSingleTicker"
         />
       </div>
@@ -163,12 +163,13 @@
 </template>
 
 <script setup lang="ts">
-definePageMeta({ layout: 'default' })
+import { useUiSessionStore } from '~/stores/uiSession'
 
-const VIEW_MODE_STORAGE_KEY = 'marketpal-watchlist-view-mode'
+definePageMeta({ layout: 'default' })
 
 const { t } = useI18n()
 const auth = useAuthStore()
+const uiSession = useUiSessionStore()
 
 const {
   list,
@@ -193,18 +194,13 @@ const {
 const tickersRef = computed(() => tickers.value)
 const { quotes } = useWatchlistQuotes(tickersRef)
 
-const viewMode = ref<'grid' | 'table'>('grid')
-
-onMounted(() => {
-  if (import.meta.client) {
-    const storedViewMode = localStorage.getItem(VIEW_MODE_STORAGE_KEY)
-    if (storedViewMode === 'table' || storedViewMode === 'grid') viewMode.value = storedViewMode
-  }
-  if (auth.isAuthenticated) fetchAll()
+const viewMode = computed({
+  get: () => uiSession.watchlistViewMode,
+  set: mode => uiSession.setWatchlistViewMode(mode),
 })
 
-watch(viewMode, (newViewMode) => {
-  if (import.meta.client) localStorage.setItem(VIEW_MODE_STORAGE_KEY, newViewMode)
+onMounted(() => {
+  if (auth.isAuthenticated) fetchAll()
 })
 
 const viewToggleItems = computed(() => [

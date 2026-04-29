@@ -19,7 +19,7 @@
         />
         <p
           v-if="error"
-          class="text-sm text-error-500"
+          class="text-sm text-error-600 dark:text-error-400"
         >
           {{ error }}
         </p>
