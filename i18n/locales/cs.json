@@ -3,7 +3,30 @@
     "home": "Domů",
     "stocks": "Akcie",
     "watchlist": "Watchlist",
-    "calendar": "Kalendář"
+    "calendar": "Kalendář",
+    "compare": "Porovnat"
+  },
+  "compare": {
+    "title": "Porovnat",
+    "subtitle": "Porovnejte finanční metriky napříč akciemi",
+    "searchPlaceholder": "Hledat ticker nebo společnost...",
+    "addTicker": "Přidat ticker...",
+    "metrics": "Metriky",
+    "metricsLimit": "Max {max} metrik — odeberte jednu pro přidání další",
+    "mode": {
+      "absolute": "Absolutní",
+      "indexed": "Indexovaný"
+    },
+    "empty": {
+      "noStocks": "Vyberte alespoň jednu společnost pro porovnání",
+      "noMetrics": "Vyberte alespoň jednu metriku k zobrazení"
+    },
+    "groups": {
+      "income": "Výkaz zisku a ztráty",
+      "perShare": "Na akcii",
+      "margins": "Marže",
+      "valuation": "Valuace"
+    }
   },
   "watchlist": {
     "title": "Watchlist",
@@ -198,13 +221,7 @@
       },
       "topInsiders": {
         "title": "Top insideři",
-        "trades": "{n} obchodů",
-        "buy": "Nákup",
-        "sell": "Prodej"
-      },
-      "cluster": {
-        "buy": "Cluster Buy: {n} insiderů nakoupilo za {value} v rozmezí 14 dní",
-        "sell": "Cluster Sell: {n} insiderů prodalo za {value} v rozmezí 14 dní"
+        "trades": "{n} obchodů"
       },
       "notable": {
         "title": "Významné obchody"

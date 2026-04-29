@@ -1,90 +1,45 @@
 <template>
-  <TabSkeleton v-if="!hasLoaded && (status === 'idle' || status === 'pending')" />
+  <TabSkeleton
+    v-if="!hasLoaded && (status === 'idle' || status === 'pending')"
+  />
   <ErrorState
     v-else-if="error"
     :retry="refresh"
   />
   <div
     v-else
-    class="space-y-4 pt-4"
+    class="space-y-4 pt-4 overflow-hidden"
   >
-    <!-- Filters -->
-    <ScrollPills>
-      <!-- Form type -->
-      <div class="flex items-center gap-1 bg-elevated rounded-md p-0.5 shrink-0">
-        <button
-          v-for="ft in FORM_TYPES"
-          :key="ft"
-          class="text-[11px] font-medium px-2 py-1 rounded cursor-pointer whitespace-nowrap shrink-0"
-          :class="activeFormTypes.has(ft)
-            ? 'bg-elevated text-highlighted shadow-sm'
-            : 'text-muted'"
-          @click="toggleFormType(ft)"
-        >
-          Form {{ ft }}
-        </button>
-      </div>
-
-      <!-- Sentiment -->
-      <ViewToggle
-        v-model="activeSentiment"
-        :items="sentimentItems"
-      />
-
-      <!-- Range -->
-      <ViewToggle
-        v-model="insiderRange"
-        :items="INSIDER_RANGE_ITEMS"
-      />
-
-      <!-- View mode -->
-      <ViewToggle v-model="viewMode" />
-    </ScrollPills>
-
-    <!-- Cluster signals -->
+    <!-- Top controls: data filters + view toggle -->
     <div
-      v-if="clusterSignals.length"
-      class="flex flex-col sm:flex-row gap-2"
+      class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
     >
-      <div
-        v-for="signal in clusterSignals"
-        :key="signal.type"
-        class="flex items-start gap-3 rounded-xl px-4 py-3 flex-1"
-        :class="signal.type === 'buy'
-          ? 'bg-success-50 dark:bg-success-900/20'
-          : 'bg-error-50 dark:bg-error-900/20'"
-      >
+      <ScrollPills>
+        <!-- Form type -->
         <div
-          class="flex items-center justify-center size-8 rounded-lg shrink-0 mt-0.5"
-          :class="signal.type === 'buy'
-            ? 'bg-success-100 dark:bg-success-800/30'
-            : 'bg-error-100 dark:bg-error-800/30'"
+          class="flex items-center gap-1 bg-elevated rounded-md p-0.5 shrink-0"
         >
-          <UIcon
-            :name="signal.type === 'buy' ? 'i-lucide-trending-up' : 'i-lucide-trending-down'"
-            class="size-4"
-            :class="signal.type === 'buy'
-              ? 'text-success-600 dark:text-success-400'
-              : 'text-error-600 dark:text-error-400'"
-          />
-        </div>
-        <div class="min-w-0">
-          <p
-            class="text-xs font-semibold"
-            :class="signal.type === 'buy'
-              ? 'text-success-600 dark:text-success-400'
-              : 'text-error-600 dark:text-error-400'"
+          <button
+            v-for="ft in FORM_TYPES"
+            :key="ft"
+            class="text-[11px] font-medium px-2 py-1 rounded cursor-pointer whitespace-nowrap shrink-0"
+            :class="
+              activeFormTypes.has(ft)
+                ? 'bg-elevated text-highlighted shadow-sm'
+                : 'text-muted'
+            "
+            @click="toggleFormType(ft)"
           >
-            {{ $t(`stockDetail.insiders.cluster.${signal.type}`, {
-              n: signal.insiderCount,
-              value: formatCompact(signal.totalValue, props.currency),
-            }) }}
-          </p>
-          <p class="text-[11px] text-muted mt-0.5">
-            {{ formatDate(signal.windowStart) }} — {{ formatDate(signal.windowEnd) }}
-          </p>
+            Form {{ ft }}
+          </button>
         </div>
-      </div>
+
+        <!-- Range -->
+        <ViewToggle
+          v-model="insiderRange"
+          :items="INSIDER_RANGE_ITEMS"
+        />
+      </ScrollPills>
     </div>
 
     <!-- Summary cards -->
@@ -94,83 +49,100 @@
     >
       <div class="bg-elevated rounded-xl px-4 py-3">
         <div class="flex items-center gap-2 mb-1">
-          <div class="flex items-center justify-center size-6 rounded-md bg-success-100 dark:bg-success-800/30">
+          <div
+            class="flex items-center justify-center size-6 rounded-md bg-success-100 dark:bg-success-800/30"
+          >
             <UIcon
               name="i-lucide-arrow-up-right"
               class="size-3.5 text-success-600 dark:text-success-400"
             />
           </div>
           <p class="text-[11px] text-dimmed uppercase tracking-wider">
-            {{ $t('stockDetail.insiders.summary.buys') }}
+            {{ $t("stockDetail.insiders.summary.buys") }}
           </p>
         </div>
-        <p class="text-lg font-bold text-success-600 dark:text-success-400 tabular-nums">
+        <p
+          class="text-lg font-bold text-success-600 dark:text-success-400 tabular-nums"
+        >
           {{ formatCompact(summary.totalBuyValue, props.currency) }}
         </p>
         <p class="text-[11px] text-muted">
-          {{ summary.buyCount }} {{ $t('stockDetail.insiders.summary.trades') }}
+          {{ summary.buyCount }} {{ $t("stockDetail.insiders.summary.trades") }}
         </p>
       </div>
       <div class="bg-elevated rounded-xl px-4 py-3">
         <div class="flex items-center gap-2 mb-1">
-          <div class="flex items-center justify-center size-6 rounded-md bg-error-100 dark:bg-error-800/30">
+          <div
+            class="flex items-center justify-center size-6 rounded-md bg-error-100 dark:bg-error-800/30"
+          >
             <UIcon
               name="i-lucide-arrow-down-right"
               class="size-3.5 text-error-600 dark:text-error-400"
             />
           </div>
           <p class="text-[11px] text-dimmed uppercase tracking-wider">
-            {{ $t('stockDetail.insiders.summary.sells') }}
+            {{ $t("stockDetail.insiders.summary.sells") }}
           </p>
         </div>
-        <p class="text-lg font-bold text-error-600 dark:text-error-400 tabular-nums">
+        <p
+          class="text-lg font-bold text-error-600 dark:text-error-400 tabular-nums"
+        >
           {{ formatCompact(summary.totalSellValue, props.currency) }}
         </p>
         <p class="text-[11px] text-muted">
-          {{ summary.sellCount }} {{ $t('stockDetail.insiders.summary.trades') }}
+          {{ summary.sellCount }}
+          {{ $t("stockDetail.insiders.summary.trades") }}
         </p>
       </div>
       <div class="bg-elevated rounded-xl px-4 py-3">
         <div class="flex items-center gap-2 mb-1">
-          <div class="flex items-center justify-center size-6 rounded-md bg-accented">
+          <div
+            class="flex items-center justify-center size-6 rounded-md bg-accented"
+          >
             <UIcon
               name="i-lucide-scale"
               class="size-3.5 text-muted"
             />
           </div>
           <p class="text-[11px] text-dimmed uppercase tracking-wider">
-            {{ $t('stockDetail.insiders.summary.net') }}
+            {{ $t("stockDetail.insiders.summary.net") }}
           </p>
         </div>
         <p
           class="text-lg font-bold tabular-nums"
-          :class="summary.netValue >= 0
-            ? 'text-success-600 dark:text-success-400'
-            : 'text-error-600 dark:text-error-400'"
+          :class="
+            summary.netValue >= 0
+              ? 'text-success-600 dark:text-success-400'
+              : 'text-error-600 dark:text-error-400'
+          "
         >
-          {{ summary.netValue >= 0 ? '+' : '' }}{{ formatCompact(summary.netValue, props.currency) }}
+          {{ summary.netValue >= 0 ? "+" : ""
+          }}{{ formatCompact(summary.netValue, props.currency) }}
         </p>
         <p class="text-[11px] text-muted">
-          {{ $t('stockDetail.insiders.summary.buyMinusSell') }}
+          {{ $t("stockDetail.insiders.summary.buyMinusSell") }}
         </p>
       </div>
       <div class="bg-elevated rounded-xl px-4 py-3">
         <div class="flex items-center gap-2 mb-1">
-          <div class="flex items-center justify-center size-6 rounded-md bg-accented">
+          <div
+            class="flex items-center justify-center size-6 rounded-md bg-accented"
+          >
             <UIcon
               name="i-lucide-users"
               class="size-3.5 text-muted"
             />
           </div>
           <p class="text-[11px] text-dimmed uppercase tracking-wider">
-            {{ $t('stockDetail.insiders.summary.insiders') }}
+            {{ $t("stockDetail.insiders.summary.insiders") }}
           </p>
         </div>
         <p class="text-lg font-bold text-highlighted tabular-nums">
           {{ summary.uniqueInsiders }}
         </p>
         <p class="text-[11px] text-muted">
-          {{ summary.totalTrades }} {{ $t('stockDetail.insiders.summary.totalTrades') }}
+          {{ summary.totalTrades }}
+          {{ $t("stockDetail.insiders.summary.totalTrades") }}
         </p>
       </div>
     </div>
@@ -178,7 +150,7 @@
     <!-- Top insiders -->
     <div v-if="topInsiders.length">
       <p class="text-[11px] text-dimmed uppercase tracking-wider mb-2">
-        {{ $t('stockDetail.insiders.topInsiders.title') }}
+        {{ $t("stockDetail.insiders.topInsiders.title") }}
       </p>
       <div class="flex gap-3 overflow-x-auto scrollbar-hide pb-1 -mx-1 px-1">
         <div
@@ -187,11 +159,15 @@
           class="bg-elevated rounded-xl px-4 py-3 min-w-[200px] sm:min-w-0 sm:flex-1 shrink-0"
         >
           <div class="flex items-center gap-2.5 mb-2">
-            <div class="flex items-center justify-center size-8 rounded-full bg-accented shrink-0">
+            <div
+              class="flex items-center justify-center size-8 rounded-full bg-accented shrink-0"
+            >
               <span class="text-xs font-bold text-muted">{{ idx + 1 }}</span>
             </div>
             <div class="min-w-0">
-              <p class="text-sm font-medium text-highlighted truncate leading-tight">
+              <p
+                class="text-sm font-medium text-highlighted truncate leading-tight"
+              >
                 {{ insider.name }}
               </p>
               <p class="text-[11px] text-dimmed truncate leading-tight">
@@ -201,27 +177,31 @@
           </div>
           <div class="flex items-center gap-2 flex-wrap">
             <span
-              v-if="insider.buyValue > 0"
+              v-if="insider.buyPct > 0"
               class="inline-flex items-center gap-1 text-[11px] font-medium text-success-600 dark:text-success-400 tabular-nums bg-success-50 dark:bg-success-900/20 rounded-md px-1.5 py-0.5"
             >
               <UIcon
                 name="i-lucide-arrow-up"
                 class="size-3"
               />
-              {{ formatCompact(insider.buyValue, props.currency) }}
+              {{ formatPercent(insider.buyPct) }}
             </span>
             <span
-              v-if="insider.sellValue > 0"
+              v-if="insider.sellPct > 0"
               class="inline-flex items-center gap-1 text-[11px] font-medium text-error-600 dark:text-error-400 tabular-nums bg-error-50 dark:bg-error-900/20 rounded-md px-1.5 py-0.5"
             >
               <UIcon
                 name="i-lucide-arrow-down"
                 class="size-3"
               />
-              {{ formatCompact(insider.sellValue, props.currency) }}
+              {{ formatPercent(insider.sellPct) }}
             </span>
             <span class="text-[11px] text-dimmed tabular-nums">
-              {{ $t('stockDetail.insiders.topInsiders.trades', { n: insider.tradeCount }) }}
+              {{
+                $t("stockDetail.insiders.topInsiders.trades", {
+                  n: insider.tradeCount,
+                })
+              }}
             </span>
           </div>
         </div>
@@ -231,9 +211,11 @@
     <!-- Notable trades -->
     <div v-if="notableTrades.length">
       <p class="text-[11px] text-dimmed uppercase tracking-wider mb-2">
-        {{ $t('stockDetail.insiders.notable.title') }}
+        {{ $t("stockDetail.insiders.notable.title") }}
       </p>
-      <div class="bg-elevated rounded-xl divide-y divide-[var(--ui-border-muted)]">
+      <div
+        class="bg-elevated rounded-xl max-h-[320px] overflow-y-auto divide-y divide-muted"
+      >
         <div
           v-for="{ trade, rank } in notableTrades"
           :key="`${trade.reportingCik}-${trade.transactionDate}-${rank}`"
@@ -242,13 +224,22 @@
           <div
             class="flex items-center justify-center size-7 rounded-full shrink-0"
             :style="{
-              backgroundColor: CATEGORY_COLORS[trade.transactionCategory as InsiderCategory] + '20',
+              backgroundColor:
+                CATEGORY_COLORS[trade.transactionCategory as InsiderCategory]
+                + '20',
             }"
           >
             <UIcon
-              :name="trade.transactionCategory === 'OpenMarketBuy' ? 'i-lucide-arrow-up' : 'i-lucide-arrow-down'"
+              :name="
+                trade.transactionCategory === 'OpenMarketBuy'
+                  ? 'i-lucide-arrow-up'
+                  : 'i-lucide-arrow-down'
+              "
               class="size-3.5"
-              :style="{ color: CATEGORY_COLORS[trade.transactionCategory as InsiderCategory] }"
+              :style="{
+                color:
+                  CATEGORY_COLORS[trade.transactionCategory as InsiderCategory],
+              }"
             />
           </div>
           <div class="flex-1 min-w-0">
@@ -256,13 +247,60 @@
               {{ trade.reportingName }}
             </p>
             <p class="text-[11px] text-dimmed truncate">
-              {{ $t(`stockDetail.insiders.cat.${trade.transactionCategory}`) }} · {{ formatDate(trade.transactionDate) }}
+              {{
+                $t(`stockDetail.insiders.cat.${trade.transactionCategory}`)
+              }}
+              · {{ formatDate(trade.transactionDate) }}
             </p>
           </div>
-          <span class="text-sm font-semibold tabular-nums text-highlighted shrink-0">
+          <span
+            v-if="trade.percentageOfHoldings != null"
+            class="text-[11px] font-medium tabular-nums shrink-0"
+            :class="
+              trade.transactionCategory === 'OpenMarketBuy'
+                ? 'text-success-600 dark:text-success-400'
+                : 'text-error-600 dark:text-error-400'
+            "
+          >
+            {{ formatPercent(trade.percentageOfHoldings) }}
+          </span>
+          <span
+            class="text-sm font-semibold tabular-nums text-highlighted shrink-0"
+          >
             {{ formatCompact(trade.transactionValue, props.currency) }}
           </span>
         </div>
+      </div>
+    </div>
+
+    <!-- Section heading + category filter + view toggle -->
+    <div class="border-t border-muted pt-4">
+      <div
+        class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2"
+      >
+        <div class="flex items-center gap-1 overflow-x-auto scrollbar-hide min-w-0">
+          <button
+            v-for="cat in CATEGORIES"
+            :key="cat"
+            class="text-[11px] font-medium px-2 py-1 rounded-md cursor-pointer whitespace-nowrap flex items-center gap-1 transition-colors"
+            :class="
+              activeCategories.has(cat)
+                ? 'bg-elevated text-highlighted shadow-sm'
+                : 'text-dimmed'
+            "
+            @click="toggleCategory(cat)"
+          >
+            <span
+              class="inline-block size-2 rounded-full"
+              :style="{ backgroundColor: CATEGORY_COLORS[cat] }"
+            />
+            {{ $t(`stockDetail.insiders.cat.${cat}`) }}
+          </button>
+        </div>
+        <ViewToggle
+          v-model="viewMode"
+          class="self-end sm:self-auto shrink-0"
+        />
       </div>
     </div>
 
@@ -296,7 +334,7 @@
         <div class="overflow-x-auto overflow-y-auto max-h-[70vh]">
           <UTable
             v-model:sorting="sorting"
-            :data="filtered"
+            :data="categoryFilteredForTable"
             :columns="columns"
             :column-pinning="{ left: ['date'] }"
             class="w-full"
@@ -321,13 +359,27 @@
             <template #category-cell="{ row }">
               <span
                 class="inline-flex items-center gap-1 text-xs font-medium"
-                :style="{ color: CATEGORY_COLORS[row.original.transactionCategory as InsiderCategory] }"
+                :style="{
+                  color:
+                    CATEGORY_COLORS[
+                      row.original.transactionCategory as InsiderCategory
+                    ],
+                }"
               >
                 <span
                   class="inline-block size-2 rounded-full"
-                  :style="{ backgroundColor: CATEGORY_COLORS[row.original.transactionCategory as InsiderCategory] }"
+                  :style="{
+                    backgroundColor:
+                      CATEGORY_COLORS[
+                        row.original.transactionCategory as InsiderCategory
+                      ],
+                  }"
                 />
-                {{ $t(`stockDetail.insiders.cat.${row.original.transactionCategory}`) }}
+                {{
+                  $t(
+                    `stockDetail.insiders.cat.${row.original.transactionCategory}`,
+                  )
+                }}
               </span>
             </template>
 
@@ -358,16 +410,22 @@
 
             <template #marketPrice-cell="{ row }">
               <span class="tabular-nums text-toned">
-                {{ closePriceCache.get(row.index) != null
-                  ? formatPrice(closePriceCache.get(row.index)!, props.currency)
-                  : '--'
+                {{
+                  closePriceCache.get(row.index) != null
+                    ? formatPrice(
+                      closePriceCache.get(row.index)!,
+                      props.currency,
+                    )
+                    : "--"
                 }}
               </span>
             </template>
 
             <template #value-cell="{ row }">
               <span class="tabular-nums text-toned">
-                {{ formatCompact(row.original.transactionValue, props.currency) }}
+                {{
+                  formatCompact(row.original.transactionValue, props.currency)
+                }}
               </span>
             </template>
 
@@ -375,8 +433,7 @@
               <a
                 :href="row.original.url"
                 target="_blank"
-                class="text-primary-500 hover:text-primary-600
-                  dark:text-primary-400 dark:hover:text-primary-300"
+                class="text-primary-500 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-300"
               >
                 <UIcon
                   name="i-lucide-external-link"
@@ -403,7 +460,7 @@ import SortableHeader from '~/components/SortableHeader.vue'
 import {
   INSIDER_RANGE_ITEMS,
   FORM_TYPES,
-  SENTIMENTS,
+  CATEGORIES,
   CATEGORY_COLORS,
   type InsiderCategory,
   type FormTypeBase,
@@ -419,6 +476,7 @@ const insiderRange = ref('3M')
 
 const {
   filtered,
+  filteredForChart,
   error,
   status,
   refresh,
@@ -430,10 +488,9 @@ const {
   closePriceCache,
   summary,
   topInsiders,
-  clusterSignals,
   notableTrades,
   activeFormTypes,
-  activeSentiment,
+  activeCategories,
   formatPrice,
   formatCompact,
   formatInteger,
@@ -442,7 +499,7 @@ const {
 } = useInsiderData(symbolRef, currencyRef, insiderRange)
 
 const { chartOption } = useInsiderChart({
-  filtered,
+  filtered: filteredForChart,
   priceData,
   toDateKey,
   resolveClose,
@@ -452,16 +509,25 @@ const { chartOption } = useInsiderChart({
 const viewMode = ref<'chart' | 'table'>('chart')
 const sorting = ref<SortingState>([{ id: 'date', desc: true }])
 
-const sentimentItems = SENTIMENTS.map(s => ({
-  label: s === 'All' ? t('stockDetail.insiders.sentimentAll') : s,
-  value: s,
-}))
+// Category filter applies to both chart and table
+const categoryFilteredForTable = computed(() =>
+  filtered.value.filter(tr =>
+    activeCategories.value.has(tr.transactionCategory as InsiderCategory),
+  ),
+)
 
 function toggleFormType(ft: FormTypeBase) {
   const set = new Set(activeFormTypes.value)
   if (set.has(ft)) set.delete(ft)
   else set.add(ft)
   if (set.size > 0) activeFormTypes.value = set
+}
+
+function toggleCategory(cat: InsiderCategory) {
+  const set = new Set(activeCategories.value)
+  if (set.has(cat)) set.delete(cat)
+  else set.add(cat)
+  if (set.size > 0) activeCategories.value = set
 }
 
 function sortableHeader(label: string, align: 'left' | 'right' = 'left') {
@@ -503,7 +569,12 @@ const columns = [
     accessorFn: (row: InsiderTrade) => row.percentageOfHoldings,
     enableSorting: true,
     sortDescFirst: true,
-    meta: { class: { td: 'text-right hidden sm:table-cell', th: 'text-right hidden sm:table-cell' } },
+    meta: {
+      class: {
+        td: 'text-right hidden sm:table-cell',
+        th: 'text-right hidden sm:table-cell',
+      },
+    },
   },
   {
     accessorKey: 'price',
@@ -519,7 +590,12 @@ const columns = [
     accessorFn: (row: InsiderTrade) => resolveClose(row.transactionDate),
     enableSorting: true,
     sortDescFirst: true,
-    meta: { class: { td: 'text-right hidden sm:table-cell', th: 'text-right hidden sm:table-cell' } },
+    meta: {
+      class: {
+        td: 'text-right hidden sm:table-cell',
+        th: 'text-right hidden sm:table-cell',
+      },
+    },
   },
   {
     id: 'value',
@@ -534,7 +610,12 @@ const columns = [
     header: '',
     accessorKey: 'url',
     enableSorting: false,
-    meta: { class: { td: 'text-center w-10 hidden sm:table-cell', th: 'w-10 hidden sm:table-cell' } },
+    meta: {
+      class: {
+        td: 'text-center w-10 hidden sm:table-cell',
+        th: 'w-10 hidden sm:table-cell',
+      },
+    },
   },
 ]
 </script>

@@ -26,7 +26,10 @@ export const CATEGORIES = [
 
 export type InsiderCategory = (typeof CATEGORIES)[number]
 
-export const DEFAULT_CATEGORIES: Set<InsiderCategory> = new Set(['OpenMarketBuy', 'OpenMarketSell'])
+export const DEFAULT_CATEGORIES: Set<InsiderCategory> = new Set([
+  'OpenMarketBuy',
+  'OpenMarketSell',
+])
 
 export const FORM_TYPES = ['3', '4', '5'] as const
 export type FormTypeBase = (typeof FORM_TYPES)[number]
@@ -36,26 +39,16 @@ export const DEFAULT_FORM_TYPES: Set<FormTypeBase> = new Set(['4'])
 export const SENTIMENTS = ['All', 'Bullish', 'Bearish', 'Neutral'] as const
 export type Sentiment = (typeof SENTIMENTS)[number]
 
-const CLUSTER_WINDOW_DAYS = 14
-const CLUSTER_MIN_INSIDERS = 3
 const TOP_INSIDERS_LIMIT = 5
-const NOTABLE_TRADES_LIMIT = 5
+const NOTABLE_TRADES_LIMIT = 10
 
 export interface TopInsider {
   cik: string
   name: string
   title: string
-  buyValue: number
-  sellValue: number
+  buyPct: number
+  sellPct: number
   tradeCount: number
-}
-
-export interface ClusterSignal {
-  type: 'buy' | 'sell'
-  insiderCount: number
-  windowStart: string
-  windowEnd: string
-  totalValue: number
 }
 
 export interface NotableTrade {
@@ -72,35 +65,67 @@ export const CATEGORY_COLORS: Record<InsiderCategory, string> = {
   Other: '#6B7280',
 }
 
-export function useInsiderData(symbol: Ref<string>, currency: Ref<string>, range: Ref<string>) {
-  const { formatPrice, formatCompact, formatInteger, formatDate, formatPercent }
-    = useFormatters()
+export function useInsiderData(
+  symbol: Ref<string>,
+  currency: Ref<string>,
+  range: Ref<string>,
+) {
+  const {
+    formatPrice,
+    formatCompact,
+    formatInteger,
+    formatDate,
+    formatPercent,
+  } = useFormatters()
 
   const tradeTo = computed(() => DateTime.now().toISODate()!)
-  const tradeFrom = computed(() =>
-    (INSIDER_RANGE_OFFSETS[range.value]?.() ?? DateTime.now().minus({ months: 3 })).toISODate()!,
+  const tradeFrom = computed(
+    () =>
+      (
+        INSIDER_RANGE_OFFSETS[range.value]?.()
+        ?? DateTime.now().minus({ months: 3 })
+      ).toISODate()!,
   )
 
   const { data, error, status, refresh } = useLazyAPI<InsiderTrade[]>(
-    () => `/stocks/${symbol.value}/insider-trading?from=${tradeFrom.value}&to=${tradeTo.value}`,
+    () =>
+      `/stocks/${symbol.value}/insider-trading?from=${tradeFrom.value}&to=${tradeTo.value}`,
     { server: false },
   )
   const hasLoaded = useHasLoaded(status)
 
-  const priceFrom = computed(() => DateTime.fromISO(tradeFrom.value).minus({ days: PRICE_PADDING_DAYS }).toISODate()!)
-  const priceTo = computed(() => DateTime.fromISO(tradeTo.value).plus({ days: PRICE_PADDING_DAYS }).toISODate()!)
-  const { sorted: historicalPrices, status: priceStatus }
-    = useHistoricalPrice(symbol, priceFrom, priceTo)
+  const priceFrom = computed(
+    () =>
+      DateTime.fromISO(tradeFrom.value)
+        .minus({ days: PRICE_PADDING_DAYS })
+        .toISODate()!,
+  )
+  const priceTo = computed(
+    () =>
+      DateTime.fromISO(tradeTo.value)
+        .plus({ days: PRICE_PADDING_DAYS })
+        .toISODate()!,
+  )
+  const { sorted: historicalPrices, status: priceStatus } = useHistoricalPrice(
+    symbol,
+    priceFrom,
+    priceTo,
+  )
 
   function toDateKey(raw: string): string {
     return DateTime.fromISO(raw).toISODate()!
   }
 
   const priceData = computed(() =>
-    historicalPrices.value.map(p => ({ date: toDateKey(p.date), price: p.price })),
+    historicalPrices.value.map(p => ({
+      date: toDateKey(p.date),
+      price: p.price,
+    })),
   )
 
-  const priceMap = computed(() => new Map(priceData.value.map(p => [p.date, p.price])))
+  const priceMap = computed(
+    () => new Map(priceData.value.map(p => [p.date, p.price])),
+  )
 
   function findNearestPrice(dateStr: string): number | null {
     const prices = priceData.value
@@ -113,11 +138,17 @@ export function useInsiderData(symbol: Ref<string>, currency: Ref<string>, range
       if (DateTime.fromISO(prices[mid]!.date) < target) lo = mid + 1
       else hi = mid
     }
-    const candidates = [prices[lo], prices[lo - 1]].filter(Boolean) as typeof prices
+    const candidates = [prices[lo], prices[lo - 1]].filter(
+      Boolean,
+    ) as typeof prices
     let best = candidates[0]!
     for (const c of candidates) {
-      const diffC = Math.abs(DateTime.fromISO(c.date).diff(target, 'days').days)
-      const diffBest = Math.abs(DateTime.fromISO(best.date).diff(target, 'days').days)
+      const diffC = Math.abs(
+        DateTime.fromISO(c.date).diff(target, 'days').days,
+      )
+      const diffBest = Math.abs(
+        DateTime.fromISO(best.date).diff(target, 'days').days,
+      )
       if (diffC < diffBest) best = c
     }
     return best.price
@@ -128,18 +159,34 @@ export function useInsiderData(symbol: Ref<string>, currency: Ref<string>, range
     return priceMap.value.get(key) ?? findNearestPrice(key)
   }
 
-  // Filters (FormType + Sentiment filter the data; category is handled by ECharts legend)
+  // Filters
   const activeFormTypes = ref<Set<FormTypeBase>>(new Set(DEFAULT_FORM_TYPES))
+  const activeCategories = ref<Set<InsiderCategory>>(
+    new Set(DEFAULT_CATEGORIES),
+  )
   const activeSentiment = ref<Sentiment>('All')
 
+  // filtered = form type + sentiment only (used by cards, table, top insiders, notable trades)
   const filtered = computed(() => {
     if (!data.value) return []
     return data.value.filter(tr => {
-      if (!activeFormTypes.value.has(tr.formTypeBase as FormTypeBase)) return false
-      if (activeSentiment.value !== 'All' && tr.sentimentDirection !== activeSentiment.value) return false
+      if (!activeFormTypes.value.has(tr.formTypeBase as FormTypeBase))
+        return false
+      if (
+        activeSentiment.value !== 'All'
+        && tr.sentimentDirection !== activeSentiment.value
+      )
+        return false
       return true
     })
   })
+
+  // filteredForChart = filtered + category filter (only affects chart dots)
+  const filteredForChart = computed(() =>
+    filtered.value.filter(tr =>
+      activeCategories.value.has(tr.transactionCategory as InsiderCategory),
+    ),
+  )
 
   const closePriceCache = computed(() => {
     const map = new Map<number, number | null>()
@@ -180,89 +227,62 @@ export function useInsiderData(symbol: Ref<string>, currency: Ref<string>, range
     }
   })
 
-  // Top insiders — aggregated by reportingCik, sorted by total absolute value
+  // Top insiders — aggregated by reportingCik, buy/sell as % of total volume
   const topInsiders = computed<TopInsider[]>(() => {
-    const map = new Map<string, TopInsider>()
+    const map = new Map<
+      string,
+      {
+        cik: string
+        name: string
+        title: string
+        buyValue: number
+        sellValue: number
+        tradeCount: number
+      }
+    >()
     for (const tr of filtered.value) {
       let entry = map.get(tr.reportingCik)
       if (!entry) {
-        entry = { cik: tr.reportingCik, name: tr.reportingName, title: tr.typeOfOwner, buyValue: 0, sellValue: 0, tradeCount: 0 }
+        entry = {
+          cik: tr.reportingCik,
+          name: tr.reportingName,
+          title: tr.typeOfOwner,
+          buyValue: 0,
+          sellValue: 0,
+          tradeCount: 0,
+        }
         map.set(tr.reportingCik, entry)
       }
       entry.tradeCount++
-      if (tr.transactionCategory === 'OpenMarketBuy') entry.buyValue += tr.transactionValue
-      else if (tr.transactionCategory === 'OpenMarketSell') entry.sellValue += tr.transactionValue
+      if (tr.transactionCategory === 'OpenMarketBuy')
+        entry.buyValue += tr.transactionValue
+      else if (tr.transactionCategory === 'OpenMarketSell')
+        entry.sellValue += tr.transactionValue
     }
+
+    const totalVolume
+      = summary.value.totalBuyValue + summary.value.totalSellValue
     return [...map.values()]
-      .sort((a, b) => (b.buyValue + b.sellValue) - (a.buyValue + a.sellValue))
+      .sort((a, b) => b.buyValue + b.sellValue - (a.buyValue + a.sellValue))
       .slice(0, TOP_INSIDERS_LIMIT)
+      .map(e => ({
+        cik: e.cik,
+        name: e.name,
+        title: e.title,
+        buyPct: totalVolume > 0 ? (e.buyValue / totalVolume) * 100 : 0,
+        sellPct: totalVolume > 0 ? (e.sellValue / totalVolume) * 100 : 0,
+        tradeCount: e.tradeCount,
+      }))
   })
 
-  // Cluster detection — 3+ unique insiders in same direction within 14-day window
-  function detectCluster(category: 'OpenMarketBuy' | 'OpenMarketSell'): ClusterSignal | null {
-    const trades = filtered.value
-      .filter(tr => tr.transactionCategory === category)
-      .sort((a, b) => a.transactionDate.localeCompare(b.transactionDate))
-
-    if (trades.length < CLUSTER_MIN_INSIDERS) return null
-
-    let bestInsiderCount = 0
-    let bestStart = ''
-    let bestEnd = ''
-    let bestValue = 0
-
-    for (let i = 0; i < trades.length; i++) {
-      const windowStart = DateTime.fromISO(trades[i]!.transactionDate)
-      const windowEnd = windowStart.plus({ days: CLUSTER_WINDOW_DAYS })
-      const insiders = new Set<string>()
-      let totalValue = 0
-
-      for (let j = i; j < trades.length; j++) {
-        const tradeDate = DateTime.fromISO(trades[j]!.transactionDate)
-        if (tradeDate > windowEnd) break
-        insiders.add(trades[j]!.reportingCik)
-        totalValue += trades[j]!.transactionValue
-      }
-
-      if (insiders.size >= CLUSTER_MIN_INSIDERS && insiders.size > bestInsiderCount) {
-        bestInsiderCount = insiders.size
-        bestStart = trades[i]!.transactionDate
-        // Find the last trade date within this window
-        let lastDate = trades[i]!.transactionDate
-        for (let j = i; j < trades.length; j++) {
-          if (DateTime.fromISO(trades[j]!.transactionDate) > windowEnd) break
-          lastDate = trades[j]!.transactionDate
-        }
-        bestEnd = lastDate
-        bestValue = totalValue
-      }
-    }
-
-    if (bestInsiderCount < CLUSTER_MIN_INSIDERS) return null
-    return {
-      type: category === 'OpenMarketBuy' ? 'buy' : 'sell',
-      insiderCount: bestInsiderCount,
-      windowStart: bestStart,
-      windowEnd: bestEnd,
-      totalValue: bestValue,
-    }
-  }
-
-  const clusterSignals = computed<ClusterSignal[]>(() => {
-    const signals: ClusterSignal[] = []
-    const buyCluster = detectCluster('OpenMarketBuy')
-    if (buyCluster) signals.push(buyCluster)
-    const sellCluster = detectCluster('OpenMarketSell')
-    if (sellCluster) signals.push(sellCluster)
-    return signals
-  })
-
-  // Notable trades — top 10% by value, min 2× median, capped at 5
+  // Notable trades — top 10% by value, min 2× median, capped at 10
   const notableTrades = computed<NotableTrade[]>(() => {
     const trades = filtered.value
     if (trades.length < 3) return []
 
-    const sorted = [...trades].sort((a, b) => b.transactionValue - a.transactionValue)
+    const sorted = [...trades].sort(
+      (a, b) => b.transactionValue - a.transactionValue,
+    )
     const values = sorted.map(tr => tr.transactionValue)
     const median = values[Math.floor(values.length / 2)]!
     const threshold = median * 2
@@ -272,12 +292,18 @@ export function useInsiderData(symbol: Ref<string>, currency: Ref<string>, range
       .slice(0, topCount)
       .filter(tr => tr.transactionValue >= threshold)
       .slice(0, NOTABLE_TRADES_LIMIT)
+      .sort(
+        (a, b) =>
+          Math.abs(b.percentageOfHoldings ?? 0)
+          - Math.abs(a.percentageOfHoldings ?? 0),
+      )
       .map((trade, i) => ({ trade, rank: i + 1 }))
   })
 
   return {
     data,
     filtered,
+    filteredForChart,
     error,
     status,
     refresh,
@@ -289,9 +315,9 @@ export function useInsiderData(symbol: Ref<string>, currency: Ref<string>, range
     closePriceCache,
     summary,
     topInsiders,
-    clusterSignals,
     notableTrades,
     activeFormTypes,
+    activeCategories,
     activeSentiment,
     formatPrice,
     formatCompact,

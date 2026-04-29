@@ -3,7 +3,30 @@
     "home": "Home",
     "stocks": "Stocks",
     "watchlist": "Watchlist",
-    "calendar": "Calendar"
+    "calendar": "Calendar",
+    "compare": "Compare"
+  },
+  "compare": {
+    "title": "Compare",
+    "subtitle": "Compare financial metrics across multiple stocks",
+    "searchPlaceholder": "Search ticker or company...",
+    "addTicker": "Add ticker...",
+    "metrics": "Metrics",
+    "metricsLimit": "Max {max} metrics — deselect to add another",
+    "mode": {
+      "absolute": "Absolute",
+      "indexed": "Indexed"
+    },
+    "empty": {
+      "noStocks": "Select at least one company to compare",
+      "noMetrics": "Select at least one metric to display"
+    },
+    "groups": {
+      "income": "Income Statement",
+      "perShare": "Per Share",
+      "margins": "Margins",
+      "valuation": "Valuation"
+    }
   },
   "watchlist": {
     "title": "Watchlist",
@@ -216,13 +239,7 @@
       },
       "topInsiders": {
         "title": "Top Insiders",
-        "trades": "{n} trades",
-        "buy": "Buy",
-        "sell": "Sell"
-      },
-      "cluster": {
-        "buy": "Cluster Buy: {n} insiders bought for {value} within 14 days",
-        "sell": "Cluster Sell: {n} insiders sold for {value} within 14 days"
+        "trades": "{n} trades"
       },
       "notable": {
         "title": "Notable Trades"

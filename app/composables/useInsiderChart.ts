@@ -26,10 +26,23 @@ export function useInsiderChart(opts: UseInsiderChartOptions) {
   const { filtered, priceData, toDateKey, resolveClose, currency } = opts
 
   const { t } = useI18n()
-  const { formatPrice, formatInteger, formatPercent, formatDate, formatCompact } = useFormatters()
-  const { colors, axisLabel: axisColor, splitLine: splitColor, tooltipMuted } = useChartTheme()
+  const {
+    formatPrice,
+    formatInteger,
+    formatPercent,
+    formatDate,
+    formatCompact,
+  } = useFormatters()
+  const {
+    colors,
+    axisLabel: axisColor,
+    splitLine: splitColor,
+    tooltipMuted,
+  } = useChartTheme()
   const colorMode = useColorMode()
-  const dotBorder = computed(() => colorMode.value === 'dark' ? '#1e1e1e' : '#fff')
+  const dotBorder = computed(() =>
+    colorMode.value === 'dark' ? '#1e1e1e' : '#fff',
+  )
 
   // Group trades by date + category
   const dotData = computed(() => {
@@ -61,7 +74,10 @@ export function useInsiderChart(opts: UseInsiderChartOptions) {
   })
 
   function tooltipFormatter(params: unknown): string {
-    const p = (Array.isArray(params) ? params[0] : params) as Record<string, unknown>
+    const p = (Array.isArray(params) ? params[0] : params) as Record<
+      string,
+      unknown
+    >
     if (!p) return ''
 
     const pData = p.data as Record<string, unknown> | undefined
@@ -69,51 +85,62 @@ export function useInsiderChart(opts: UseInsiderChartOptions) {
     // Trade scatter tooltip
     if (pData?.trades) {
       const trades = pData.trades as InsiderTrade[]
-      const rows = trades.map(tr => {
-        const catColor = CATEGORY_COLORS[tr.transactionCategory as InsiderCategory] ?? '#6B7280'
-        const pctLine = tr.percentageOfHoldings != null
-          ? `<br/>&nbsp;&nbsp;• ${t('stockDetail.insiders.pctHoldings')}: `
-          + `<b>${formatPercent(tr.percentageOfHoldings)}</b>`
-          : ''
-        return `<div style="margin-top:6px;border-top:1px solid rgba(128,128,128,0.2);padding-top:4px">`
-          + `<b>${tr.reportingName}</b> · `
-          + `<span style="color:${tooltipMuted.value}">${tr.typeOfOwner}</span>`
-          + `<br/>&nbsp;&nbsp;• ${t('stockDetail.insiders.date')}: `
-          + `<b>${formatDate(tr.transactionDate)}</b>`
-          + `<br/>&nbsp;&nbsp;• Action: `
-          + `<b style="color:${catColor}">${t(`stockDetail.insiders.cat.${tr.transactionCategory}`)}</b>`
-          + `<br/>&nbsp;&nbsp;• ${t('stockDetail.insiders.shares')}: `
-          + `<b>${formatInteger(tr.securitiesTransacted)}</b>`
-          + `<br/>&nbsp;&nbsp;• ${t('stockDetail.insiders.price')}: `
-          + `<b>${formatPrice(tr.price, currency.value)}</b>`
-          + `<br/>&nbsp;&nbsp;• ${t('stockDetail.insiders.value')}: `
-          + `<b>${formatCompact(tr.transactionValue, currency.value)}</b>`
-          + pctLine
-          + `<br/>&nbsp;&nbsp;• Form: <b>${tr.formType}</b>`
-          + `<br/>&nbsp;&nbsp;• ${t('stockDetail.insiders.filing')}: `
-          + `<a href="${tr.url}" target="_blank" `
-          + `style="color:#3B82F6;text-decoration:underline">SEC</a>`
-          + `</div>`
-      }).join('')
+      const rows = trades
+        .map(tr => {
+          const catColor
+            = CATEGORY_COLORS[tr.transactionCategory as InsiderCategory]
+              ?? '#6B7280'
+          const pctLine
+            = tr.percentageOfHoldings != null
+              ? `<br/>&nbsp;&nbsp;• ${t('stockDetail.insiders.pctHoldings')}: `
+              + `<b>${formatPercent(tr.percentageOfHoldings)}</b>`
+              : ''
+          return (
+            `<div style="margin-top:6px;border-top:1px solid rgba(128,128,128,0.2);padding-top:4px">`
+            + `<b>${tr.reportingName}</b> · `
+            + `<span style="color:${tooltipMuted.value}">${tr.typeOfOwner}</span>`
+            + `<br/>&nbsp;&nbsp;• ${t('stockDetail.insiders.date')}: `
+            + `<b>${formatDate(tr.transactionDate)}</b>`
+            + `<br/>&nbsp;&nbsp;• Action: `
+            + `<b style="color:${catColor}">${t(`stockDetail.insiders.cat.${tr.transactionCategory}`)}</b>`
+            + `<br/>&nbsp;&nbsp;• ${t('stockDetail.insiders.shares')}: `
+            + `<b>${formatInteger(tr.securitiesTransacted)}</b>`
+            + `<br/>&nbsp;&nbsp;• ${t('stockDetail.insiders.price')}: `
+            + `<b>${formatPrice(tr.price, currency.value)}</b>`
+            + `<br/>&nbsp;&nbsp;• ${t('stockDetail.insiders.value')}: `
+            + `<b>${formatCompact(tr.transactionValue, currency.value)}</b>`
+            + pctLine
+            + `<br/>&nbsp;&nbsp;• Form: <b>${tr.formType}</b>`
+            + `<br/>&nbsp;&nbsp;• ${t('stockDetail.insiders.filing')}: `
+            + `<a href="${tr.url}" target="_blank" `
+            + `style="color:#3B82F6;text-decoration:underline">SEC</a>`
+            + `</div>`
+          )
+        })
+        .join('')
 
       return `<div style="font-size:12px;width:340px;max-height:300px;overflow-y:auto;overflow-x:hidden;word-wrap:break-word">${rows}</div>`
     }
 
     // Price line tooltip
     const pValue = p.value as [string, number] | undefined
-    return `<div style="font-size:12px">`
+    return (
+      `<div style="font-size:12px">`
       + `<b>${formatDate(String(pValue?.[0] ?? ''))}</b><br/>`
       + `${t('stockDetail.insiders.price')}: `
       + `<b>${formatPrice(pValue?.[1] as number, currency.value)}</b>`
       + `</div>`
+    )
   }
 
   const chartOption = computed<ECOption>(() => {
-    const activeCats = CATEGORIES.filter(cat => dotData.value[cat].length > 0)
+    const activeCats = CATEGORIES.filter(
+      cat => dotData.value[cat].length > 0,
+    )
 
     // Scatter series: overlay on price grid, sized by transaction value
     const scatterSeries = activeCats.map(cat => ({
-      name: cat,
+      name: t(`stockDetail.insiders.cat.${cat}`),
       type: 'scatter' as const,
       data: dotData.value[cat].map(d => {
         const closePrice = resolveClose(d.date) ?? d.trades[0]?.price ?? 0
@@ -131,7 +158,11 @@ export function useInsiderChart(opts: UseInsiderChartOptions) {
         opacity: 0.85,
       },
       emphasis: {
-        itemStyle: { borderWidth: 2, shadowBlur: 6, shadowColor: 'rgba(0,0,0,0.3)' },
+        itemStyle: {
+          borderWidth: 2,
+          shadowBlur: 6,
+          shadowColor: 'rgba(0,0,0,0.3)',
+        },
       },
       z: 10,
     }))
@@ -144,7 +175,7 @@ export function useInsiderChart(opts: UseInsiderChartOptions) {
         textStyle: { fontSize: 11, color: axisColor.value },
         selectedMode: 'multiple',
         data: activeCats.map(cat => ({
-          name: cat,
+          name: t(`stockDetail.insiders.cat.${cat}`),
           itemStyle: { color: CATEGORY_COLORS[cat] },
         })),
       },
@@ -184,7 +215,10 @@ export function useInsiderChart(opts: UseInsiderChartOptions) {
           areaStyle: {
             color: {
               type: 'linear',
-              x: 0, y: 0, x2: 0, y2: 1,
+              x: 0,
+              y: 0,
+              x2: 0,
+              y2: 1,
               colorStops: [
                 { offset: 0, color: colors.primary + '33' },
                 { offset: 1, color: colors.primary + '05' },
