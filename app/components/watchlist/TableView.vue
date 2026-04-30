@@ -44,7 +44,7 @@
 
     <template #price-cell="{ row }">
       <span class="inline-block px-3 py-1.5 rounded-full bg-default text-sm font-semibold text-highlighted tabular-nums whitespace-nowrap">
-        {{ formatPrice(row.original.quote?.summary?.price ?? null) }}
+        {{ formatPrice(row.original.quote?.summary?.price ?? null, row.original.quote?.summary?.currency) }}
       </span>
     </template>
 

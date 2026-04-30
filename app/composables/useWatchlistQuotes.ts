@@ -20,7 +20,7 @@ export function useWatchlistQuotes(tickers: Ref<string[]>) {
     quotes.value = { ...quotes.value, ...Object.fromEntries(placeholderEntries) }
 
     const summaries = await $api<StockSummary[]>('/stocks', {
-      query: { tickers: tickersToFetch },
+      query: { tickers: tickersToFetch.join(',') },
     }).catch(() => [] as StockSummary[])
 
     const summaryByTicker = new Map(summaries.map(summary => [summary.ticker, summary]))

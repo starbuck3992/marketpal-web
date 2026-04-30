@@ -862,6 +862,7 @@ export interface StockSummary {
   name: string
   exchange: string
   sector: string
+  currency: string
   logoUrl: string | null
   price: number | null
   change: number | null

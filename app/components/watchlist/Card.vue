@@ -34,7 +34,7 @@
 
       <div class="flex items-center justify-end">
         <span class="px-3 py-1.5 rounded-full bg-default text-sm font-semibold text-highlighted tabular-nums">
-          {{ formatPrice(summary?.price ?? null) }}
+          {{ formatPrice(summary?.price ?? null, summary?.currency) }}
         </span>
       </div>
     </NuxtLink>
