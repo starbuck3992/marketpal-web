@@ -1,0 +1,355 @@
+{
+  "nav": {
+    "home": "Home",
+    "stocks": "Stocks",
+    "watchlist": "Watchlist",
+    "calendar": "Calendar",
+    "compare": "Compare"
+  },
+  "compare": {
+    "title": "Compare",
+    "subtitle": "Compare financial metrics across multiple stocks",
+    "searchPlaceholder": "Search ticker or company...",
+    "addTicker": "Add ticker...",
+    "metrics": "Metrics",
+    "metricsLimit": "Max {max} metrics — deselect to add another",
+    "mode": {
+      "absolute": "Absolute",
+      "indexed": "Indexed"
+    },
+    "empty": {
+      "noStocks": "Select at least one company to compare",
+      "noMetrics": "Select at least one metric to display"
+    },
+    "groups": {
+      "income": "Income Statement",
+      "perShare": "Per Share",
+      "margins": "Margins",
+      "valuation": "Valuation"
+    }
+  },
+  "watchlist": {
+    "title": "Watchlist",
+    "subtitle": "Tracked stocks and custom lists",
+    "noLists": {
+      "title": "You don't have any watchlist yet",
+      "description": "Create your first list and start tracking the stocks that matter to you.",
+      "cta": "Create watchlist"
+    },
+    "noStocks": {
+      "title": "No stocks yet",
+      "description": "Add your first stocks to this watchlist.",
+      "cta": "Add stocks"
+    },
+    "view": {
+      "grid": "Grid",
+      "table": "Table"
+    },
+    "actions": {
+      "create": "Create new list",
+      "rename": "Rename",
+      "delete": "Delete",
+      "addStocks": "Add stocks",
+      "remove": "Remove"
+    },
+    "columns": {
+      "market": "Markets",
+      "change": "Change 1D",
+      "price": "Price"
+    },
+    "create": {
+      "title": "Create watchlist",
+      "namePlaceholder": "List name",
+      "submit": "Create"
+    },
+    "rename": {
+      "title": "Rename watchlist",
+      "submit": "Save"
+    },
+    "delete": {
+      "title": "Delete watchlist?",
+      "description": "Watchlist \"{name}\" will be permanently deleted. This action cannot be undone.",
+      "submit": "Delete"
+    },
+    "addStock": {
+      "title": "Add stocks",
+      "searchPlaceholder": "Search stocks…",
+      "popular": "Popular stocks",
+      "results": "Results",
+      "submit": "Add",
+      "noResults": "No results",
+      "selected": "Selected: {n}",
+      "added": "Added: {n}",
+      "notFound": "Not found: {tickers}"
+    },
+    "form": {
+      "cancel": "Cancel"
+    },
+    "errors": {
+      "duplicateName": "A watchlist with this name already exists.",
+      "invalidName": "Name must be 1–50 characters.",
+      "generic": "The operation failed. Please try again."
+    }
+  },
+  "calendar": {
+    "title": "Earnings calendar",
+    "subtitle": "Company earnings by date",
+    "today": "Today",
+    "month": "Month",
+    "list": "List",
+    "more": "+{n} more | +{n} more | +{n} more",
+    "noEarnings": "No earnings",
+    "watchlistFilter": {
+      "label": "Filter by watchlist",
+      "active": "Watchlists ({n})",
+      "title": "Filter by watchlist",
+      "empty": "No watchlists yet",
+      "clear": "Clear filter",
+      "help": "Show only earnings for stocks in selected watchlists"
+    },
+    "details": {
+      "epsEstimated": "EPS estimate",
+      "epsActual": "EPS actual",
+      "revenueEstimated": "Revenue estimate",
+      "revenueActual": "Revenue actual",
+      "time": "Announcement time",
+      "beat": "Beat",
+      "miss": "Miss",
+      "inline": "In line"
+    },
+    "time": {
+      "bmo": "Before market open",
+      "amc": "After market close",
+      "dmh": "During market hours"
+    }
+  },
+  "search": {
+    "placeholder": "Search stocks...",
+    "groupStocks": "Stocks",
+    "groupStocksMatching": "Stocks matching \"{query}\"...",
+    "groupPopular": "Popular stocks"
+  },
+  "user": {
+    "login": "Log in",
+    "logout": "Log out"
+  },
+  "stockDetail": {
+    "overview": "Instrument overview",
+    "today": "Today",
+    "showMore": "Show more",
+    "showLess": "Show less",
+    "marketCap": "Market Cap",
+    "sector": "Sector",
+    "industry": "Industry",
+    "ceo": "CEO",
+    "employees": "Employees",
+    "country": "Country",
+    "website": "Website",
+    "exchange": "Exchange",
+    "retry": "Try again",
+    "tabs": {
+      "financials": "Financials",
+      "margins": "Margins",
+      "marginsRatios": "Margins & Ratios",
+      "balanceSheet": "Balance Sheet",
+      "cashFlow": "Cash Flow",
+      "incomeStatement": "Income Statement",
+      "chartView": "Chart",
+      "tableView": "Table",
+      "insiders": "Insider Trading",
+      "keyMetrics": "Key Metrics",
+      "segmentation": "Segmentation",
+      "analyst": "Analyst"
+    },
+    "period": {
+      "annual": "Annual",
+      "quarterly": "Quarterly",
+      "q1": "Q1",
+      "q2": "Q2",
+      "q3": "Q3",
+      "q4": "Q4"
+    },
+    "categories": {
+      "all": "All",
+      "revenueProfit": "Revenue & Profit",
+      "earnings": "Earnings",
+      "expenses": "Expenses",
+      "assetsEquity": "Assets & Equity",
+      "debt": "Debt",
+      "cashFlows": "Cash Flows",
+      "capital": "Capital",
+      "returns": "Returns"
+    },
+    "charts": {
+      "revenueVsNet": "Revenue vs Net Income",
+      "eps": "EPS (Earnings Per Share)",
+      "marginTrends": "Margin trends",
+      "assetsVsLiabilities": "Assets vs Liabilities",
+      "debtToEquity": "Debt to Equity",
+      "cashFlowBreakdown": "Cash Flow Breakdown"
+    },
+    "insiders": {
+      "buy": "Buy",
+      "sell": "Sell",
+      "buySingular": "purchase",
+      "buyFew": "purchases",
+      "buyMany": "purchases",
+      "sellSingular": "sale",
+      "sellFew": "sales",
+      "sellMany": "sales",
+      "date": "Date",
+      "insider": "Insider",
+      "type": "Type",
+      "transactionType": "Kind",
+      "category": "Category",
+      "shares": "Shares",
+      "price": "Price",
+      "value": "Value",
+      "pctHoldings": "% of holdings",
+      "ofHoldings": "of holdings",
+      "marketPrice": "Market price",
+      "filing": "Filing",
+      "chartTitle": "Insider Trading",
+      "sentimentAll": "All",
+      "txPurchase": "Purchase",
+      "txSale": "Sale",
+      "txAward": "Award",
+      "txGift": "Gift",
+      "txExercise": "Exercise",
+      "txTax": "Tax",
+      "txConversion": "Conversion",
+      "txWill": "Will",
+      "txOther": "Other",
+      "cat": {
+        "OpenMarketBuy": "Open Market Buy",
+        "OpenMarketSell": "Open Market Sell",
+        "OptionExercise": "Option Exercise",
+        "Award": "Award",
+        "Gift": "Gift",
+        "Other": "Other"
+      },
+      "summary": {
+        "buys": "Buys",
+        "sells": "Sells",
+        "net": "Net",
+        "insiders": "Insiders",
+        "trades": "trades",
+        "totalTrades": "total trades",
+        "buyMinusSell": "buys − sells"
+      },
+      "topInsiders": {
+        "title": "Top Insiders",
+        "trades": "{n} trades"
+      },
+      "notable": {
+        "title": "Notable Trades"
+      }
+    },
+    "metrics": {
+      "valuation": "Valuation",
+      "returns": "Returns",
+      "yields": "Yields",
+      "leverage": "Leverage",
+      "efficiency": "Efficiency",
+      "ratios": "Ratios",
+      "margins": "Margins",
+      "dividend": "Dividend",
+      "perShare": "Per share",
+      "absoluteValue": "Absolute values",
+      "all": "All",
+      "earningsYield": "Earnings Yield",
+      "fcfYield": "FCF Yield",
+      "incomeQuality": "Income quality",
+      "currentRatio": "Current Ratio",
+      "taxBurden": "Tax burden",
+      "interestBurden": "Interest burden",
+      "operatingRoa": "Operating ROA",
+      "rotangibleAssets": "ROA (Tangible)",
+      "inventoryDays": "Inventory days",
+      "operatingCycle": "Operating cycle",
+      "cashConversionCycle": "Cash Conversion Cycle",
+      "intangiblesToAssets": "Intangibles/Assets",
+      "workingCapital": "Working capital",
+      "investedCapital": "Invested capital",
+      "tangibleAssetValue": "Tangible assets",
+      "ncav": "NCAV",
+      "marketCap": "Market Cap"
+    },
+    "segmentation": {
+      "product": "Products",
+      "geographic": "Regions",
+      "segment": "Segment",
+      "chartTitle": "Revenue by segment — {type} ({period})",
+      "other": "Other",
+      "totalRevenue": "Revenue"
+    },
+    "analyst": {
+      "title": "Analyst Estimates",
+      "avg": "Average",
+      "high": "High",
+      "low": "Low",
+      "estimate": "Estimate",
+      "actual": "Actual",
+      "beat": "Beat",
+      "miss": "Miss",
+      "surprise": "Surprise",
+      "priceTarget": "Price Target",
+      "consensus": "Consensus",
+      "median": "Median",
+      "current": "Current price",
+      "upside": "Upside",
+      "downside": "Downside",
+      "ratings": "Analyst Ratings",
+      "strongBuy": "Strong Buy",
+      "buy": "Buy",
+      "hold": "Hold",
+      "sell": "Sell",
+      "strongSell": "Strong Sell",
+      "totalRatings": "Total ratings",
+      "estimates": "Estimates"
+    },
+    "sidebar": {
+      "latestNews": "Latest news",
+      "pressReleases": "Press releases"
+    },
+    "watchlistPicker": {
+      "title": "Add to watchlist",
+      "empty": "No watchlists yet",
+      "addLabel": "Add to watchlist",
+      "manageLabel": "Manage watchlists"
+    },
+    "meta": {
+      "description": "{name} ({ticker}) — {price} | Market Cap: {marketCap} | {sector} | {exchange}",
+      "fallbackDescription": "Stock detail {symbol}"
+    }
+  },
+  "empty": {
+    "title": "No data to display",
+    "description": "No financial data is available for this instrument yet."
+  },
+  "error": {
+    "title": "Something went wrong",
+    "description": "Could not load data. Please try again.",
+    "retry": "Try again",
+    "goHome": "Back to home"
+  },
+  "home": {
+    "subtitle": "Stock analysis in one place",
+    "popularStocks": "Popular stocks"
+  },
+  "maintenance": {
+    "title": "Maintenance in progress",
+    "description": "We're working on improvements. We'll be back soon.",
+    "note": "Thanks for your patience"
+  },
+  "landing": {
+    "headline": "We're preparing something amazing.",
+    "status": "Actively under development",
+    "partnership": "together with Chytrá Opice",
+    "tagline": "Your guide to the world of investing",
+    "discordCta": "Continue with Discord",
+    "noDiscord": "Don't have Discord yet?",
+    "joinPatreon": "Join us here!",
+    "notPatreonMember": "You are not a member of the Chytrá Opice Patreon community."
+  }
+}

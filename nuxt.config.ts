@@ -114,7 +114,10 @@ export default defineNuxtConfig({
   i18n: {
     defaultLocale: 'cs',
     langDir: '../i18n/locales',
-    locales: [{ code: 'cs', language: 'cs-CZ', file: 'cs.json', name: 'Čeština' }],
+    locales: [
+      { code: 'cs', language: 'cs-CZ', file: 'cs.json', name: 'Čeština' },
+      { code: 'en', language: 'en-US', file: 'en.json', name: 'English' },
+    ],
     strategy: 'no_prefix',
     vueI18n: './i18n.config.ts',
   },
@@ -147,6 +150,9 @@ export default defineNuxtConfig({
   },
 
   runtimeConfig: {
+    basicAuthEnabled: '',
+    basicAuthUser: '',
+    basicAuthPass: '',
     public: {
       apiBase: '',
       discordClientId: '',

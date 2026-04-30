@@ -2,7 +2,94 @@
   "nav": {
     "home": "Domů",
     "stocks": "Akcie",
-    "calendar": "Kalendář"
+    "watchlist": "Watchlist",
+    "calendar": "Kalendář",
+    "compare": "Porovnat"
+  },
+  "compare": {
+    "title": "Porovnat",
+    "subtitle": "Porovnejte finanční metriky napříč akciemi",
+    "searchPlaceholder": "Hledat ticker nebo společnost...",
+    "addTicker": "Přidat ticker...",
+    "metrics": "Metriky",
+    "metricsLimit": "Max {max} metrik — odeberte jednu pro přidání další",
+    "mode": {
+      "absolute": "Absolutní",
+      "indexed": "Indexovaný"
+    },
+    "empty": {
+      "noStocks": "Vyberte alespoň jednu společnost pro porovnání",
+      "noMetrics": "Vyberte alespoň jednu metriku k zobrazení"
+    },
+    "groups": {
+      "income": "Výkaz zisku a ztráty",
+      "perShare": "Na akcii",
+      "margins": "Marže",
+      "valuation": "Valuace"
+    }
+  },
+  "watchlist": {
+    "title": "Watchlist",
+    "subtitle": "Sledované akcie a vlastní watchlisty",
+    "noLists": {
+      "title": "Zatím nemáš žádný watchlist",
+      "description": "Vytvoř si svůj první watchlist a začni sledovat důležité akcie.",
+      "cta": "Vytvořit watchlist"
+    },
+    "noStocks": {
+      "title": "Zatím žádné akcie",
+      "description": "Přidej si první akcie do watchlistu.",
+      "cta": "Přidat akcie"
+    },
+    "view": {
+      "grid": "Dlaždice",
+      "table": "Tabulka"
+    },
+    "actions": {
+      "create": "Vytvořit nový watchlist",
+      "rename": "Přejmenovat",
+      "delete": "Smazat",
+      "addStocks": "Přidat akcie",
+      "remove": "Odebrat"
+    },
+    "columns": {
+      "market": "Stocks",
+      "change": "Změna 1D",
+      "price": "Cena"
+    },
+    "create": {
+      "title": "Vytvořit watchlist",
+      "namePlaceholder": "Název watchlistu",
+      "submit": "Vytvořit"
+    },
+    "rename": {
+      "title": "Přejmenovat watchlist",
+      "submit": "Uložit"
+    },
+    "delete": {
+      "title": "Smazat watchlist?",
+      "description": "Watchlist „{name}“ bude trvale smazán. Tuto akci nelze vrátit zpět.",
+      "submit": "Smazat"
+    },
+    "addStock": {
+      "title": "Přidat akcie",
+      "searchPlaceholder": "Vyhledat akcie…",
+      "popular": "Populární akcie",
+      "results": "Výsledky",
+      "submit": "Přidat",
+      "noResults": "Žádné výsledky",
+      "selected": "Vybráno: {n}",
+      "added": "Přidáno: {n}",
+      "notFound": "Nenalezeno: {tickers}"
+    },
+    "form": {
+      "cancel": "Zrušit"
+    },
+    "errors": {
+      "duplicateName": "Watchlist s tímto názvem už existuje.",
+      "invalidName": "Název musí mít 1–50 znaků.",
+      "generic": "Operace se nepodařila. Zkuste to znovu."
+    }
   },
   "calendar": {
     "title": "Kalendář výsledků",
@@ -12,8 +99,14 @@
     "list": "Seznam",
     "more": "+{n} další | +{n} další | +{n} dalších",
     "noEarnings": "Žádné výsledky",
-    "favoritesFilter": "Pouze oblíbené",
-    "favoritesFilterHelp": "Zobrazit pouze earnings pro akcie ve vašem watchlistu",
+    "watchlistFilter": {
+      "label": "Filtrovat podle watchlistu",
+      "active": "Watchlisty ({n})",
+      "title": "Filtr podle watchlistu",
+      "empty": "Zatím nemáš žádný watchlist",
+      "clear": "Zrušit filtr",
+      "help": "Zobrazit pouze earnings pro akcie ve vybraných watchlistech"
+    },
     "details": {
       "epsEstimated": "EPS odhad",
       "epsActual": "EPS skutečnost",
@@ -45,8 +138,6 @@
     "today": "Dnes",
     "showMore": "Zobrazit více",
     "showLess": "Zobrazit méně",
-    "favorite": "Přidat do oblíbených",
-    "unfavorite": "Odebrat z oblíbených",
     "marketCap": "Market Cap",
     "sector": "Sektor",
     "industry": "Odvětví",
@@ -100,33 +191,41 @@
     "insiders": {
       "buy": "Nákup",
       "sell": "Prodej",
-      "buySingular": "nákup",
-      "buyFew": "nákupy",
-      "buyMany": "nákupů",
-      "sellSingular": "prodej",
-      "sellFew": "prodeje",
-      "sellMany": "prodejů",
       "date": "Datum",
       "insider": "Insider",
-      "type": "Typ",
-      "transactionType": "Druh",
+      "category": "Kategorie",
       "shares": "Akcie",
       "price": "Cena",
       "value": "Hodnota",
       "pctHoldings": "% podílu",
-      "ofHoldings": "podílu",
       "marketPrice": "Tržní cena",
       "filing": "Filing",
       "chartTitle": "Insider Trading",
-      "txPurchase": "Nákup",
-      "txSale": "Prodej",
-      "txAward": "Award",
-      "txGift": "Gift",
-      "txExercise": "Exercise",
-      "txTax": "Tax",
-      "txConversion": "Conversion",
-      "txWill": "Will",
-      "txOther": "Ostatní"
+      "sentimentAll": "Vše",
+      "cat": {
+        "OpenMarketBuy": "Open Market Buy",
+        "OpenMarketSell": "Open Market Sell",
+        "OptionExercise": "Option Exercise",
+        "Award": "Award",
+        "Gift": "Gift",
+        "Other": "Other"
+      },
+      "summary": {
+        "buys": "Nákupy",
+        "sells": "Prodeje",
+        "net": "Net",
+        "insiders": "Insideři",
+        "trades": "obchodů",
+        "totalTrades": "celkem obchodů",
+        "buyMinusSell": "nákupy − prodeje"
+      },
+      "topInsiders": {
+        "title": "Top insideři",
+        "trades": "{n} obchodů"
+      },
+      "notable": {
+        "title": "Významné obchody"
+      }
     },
     "metrics": {
       "valuation": "Valuace",
@@ -194,6 +293,12 @@
     "sidebar": {
       "latestNews": "Nejnovější zprávy",
       "pressReleases": "Tiskové zprávy"
+    },
+    "watchlistPicker": {
+      "title": "Přidat do watchlistu",
+      "empty": "Zatím nemáš žádný watchlist",
+      "addLabel": "Přidat do watchlistu",
+      "manageLabel": "Spravovat watchlisty"
     },
     "meta": {
       "description": "{name} ({ticker}) — {price} | Market Cap: {marketCap} | {sector} | {exchange}",

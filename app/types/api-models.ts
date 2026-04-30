@@ -718,6 +718,12 @@ export interface InsiderTrade {
   price: number
   securityName: string | null
   url: string
+  // Computed by BE
+  transactionValue: number
+  percentageOfHoldings: number | null
+  transactionCategory: string
+  sentimentDirection: string
+  formTypeBase: string
 }
 
 // GET /stocks/{ticker}/news?limit={limit}&page={page}
@@ -797,6 +803,50 @@ export interface CurrentUser {
   tier: string
 }
 
+// GET /watchlist
+export interface Watchlist {
+  id: string
+  name: string
+  createdAt: string
+}
+
+// POST /watchlist → request body
+export interface CreateWatchlistRequest {
+  name: string
+}
+
+// POST /watchlist → response body (201 Created)
+export interface CreateWatchlistResponse {
+  id: string
+}
+
+// PATCH /watchlist/{id} → request body (204 No Content on success)
+export interface RenameWatchlistRequest {
+  name: string
+}
+
+// DELETE /watchlist/{id} → 204 No Content, no response body
+
+// GET /watchlist/{id}/stocks → string[] (list of tickers in UPPER case)
+
+// POST   /watchlist/{id}/stocks → request body (batch add)
+// DELETE /watchlist/{id}/stocks → request body (batch remove)
+export interface WatchlistTickersRequest {
+  tickers: string[]
+}
+
+// POST /watchlist/{id}/stocks → response body
+export interface AddStocksToWatchlistResponse {
+  addedCount: number
+  notFoundTickers: string[]
+}
+
+// DELETE /watchlist/{id}/stocks → response body
+export interface RemoveStocksFromWatchlistResponse {
+  removedCount: number
+}
+
+// Legacy — to be removed after FE migrates to watchlists
 // POST /watchlist/favorite/{ticker} → toggle response
 // GET  /watchlist/favorite/{ticker} → check response
 export interface FavoriteResult {
@@ -804,3 +854,20 @@ export interface FavoriteResult {
 }
 
 // GET /watchlist/favorites → string[] (list of tickers)
+
+// GET /stocks?tickers=AAPL,MSFT,GOOGL
+export interface StockSummary {
+  id: string
+  ticker: string
+  name: string
+  exchange: string
+  sector: string
+  logoUrl: string | null
+  price: number | null
+  change: number | null
+  changePct: number | null
+  marketCap: number | null
+}
+
+// GET /watchlist/contains/{ticker} → Watchlist[] (watchlists containing the ticker)
+// Returns empty array if the ticker is not in any watchlist

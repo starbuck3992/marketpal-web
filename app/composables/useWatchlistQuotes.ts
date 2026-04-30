@@ -1,0 +1,49 @@
+import type { StockSummary } from '~/types/api-models'
+
+export interface TickerQuote {
+  ticker: string
+  summary: StockSummary | null
+  loading: boolean
+}
+
+export function useWatchlistQuotes(tickers: Ref<string[]>) {
+  const { $api } = useNuxtApp()
+  const quotes = ref<Record<string, TickerQuote>>({})
+
+  async function fetchQuotesForTickers(tickersToFetch: string[]) {
+    if (tickersToFetch.length === 0) return
+
+    const placeholderEntries = tickersToFetch.map(ticker => [
+      ticker,
+      { ticker, summary: null, loading: true } as TickerQuote,
+    ] as const)
+    quotes.value = { ...quotes.value, ...Object.fromEntries(placeholderEntries) }
+
+    const summaries = await $api<StockSummary[]>('/stocks', {
+      query: { tickers: tickersToFetch },
+    }).catch(() => [] as StockSummary[])
+
+    const summaryByTicker = new Map(summaries.map(summary => [summary.ticker, summary]))
+    const resolvedEntries = tickersToFetch.map(ticker => [
+      ticker,
+      { ticker, summary: summaryByTicker.get(ticker) ?? null, loading: false } as TickerQuote,
+    ] as const)
+    quotes.value = { ...quotes.value, ...Object.fromEntries(resolvedEntries) }
+  }
+
+  watch(tickers, (currentTickers) => {
+    if (!import.meta.client) return
+    const activeTickerSet = new Set(currentTickers)
+
+    const preservedQuotes: Record<string, TickerQuote> = {}
+    for (const [ticker, quote] of Object.entries(quotes.value)) {
+      if (activeTickerSet.has(ticker)) preservedQuotes[ticker] = quote
+    }
+    quotes.value = preservedQuotes
+
+    const tickersMissingQuote = currentTickers.filter(ticker => !quotes.value[ticker])
+    if (tickersMissingQuote.length > 0) fetchQuotesForTickers(tickersMissingQuote)
+  }, { immediate: true, deep: true })
+
+  return { quotes }
+}
