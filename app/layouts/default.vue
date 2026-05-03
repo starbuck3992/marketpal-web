@@ -19,7 +19,9 @@
             alt="MarketPal"
             class="size-8 shrink-0 hidden dark:block"
           />
-          <span class="text-lg font-bold text-highlighted tracking-tight truncate">
+          <span
+            class="text-lg font-bold text-highlighted tracking-tight truncate"
+          >
             MarketPal
           </span>
         </NuxtLink>
@@ -86,30 +88,41 @@ const { discordOAuthUrl } = useAuthConfig()
 const authStore = useAuthStore()
 
 const route = useRoute()
-const isHomeActive = computed(() => route.path === '/' || route.path.startsWith('/home'))
+const isHomeActive = computed(
+  () => route.path === '/' || route.path.startsWith('/home'),
+)
 const isWatchlistActive = computed(() => route.path.startsWith('/watchlist'))
+const isCompareActive = computed(() => route.path.startsWith('/compare'))
 const isCalendarActive = computed(() => route.path.startsWith('/calendar'))
 
-const navItems = computed(() => [[
-  {
-    label: t('nav.home'),
-    icon: 'i-lucide-home',
-    to: '/home',
-    active: isHomeActive.value,
-  },
-  {
-    label: t('nav.watchlist'),
-    icon: 'i-lucide-bookmark',
-    to: '/watchlist',
-    active: isWatchlistActive.value,
-  },
-  {
-    label: t('nav.calendar'),
-    icon: 'i-lucide-calendar-days',
-    to: '/calendar',
-    active: isCalendarActive.value,
-  },
-]])
+const navItems = computed(() => [
+  [
+    {
+      label: t('nav.home'),
+      icon: 'i-lucide-home',
+      to: '/home',
+      active: isHomeActive.value,
+    },
+    {
+      label: t('nav.watchlist'),
+      icon: 'i-lucide-bookmark',
+      to: '/watchlist',
+      active: isWatchlistActive.value,
+    },
+    {
+      label: t('nav.compare'),
+      icon: 'i-lucide-chart-line',
+      to: '/compare',
+      active: isCompareActive.value,
+    },
+    {
+      label: t('nav.calendar'),
+      icon: 'i-lucide-calendar-days',
+      to: '/calendar',
+      active: isCalendarActive.value,
+    },
+  ],
+])
 
 function openSearch() {
   hooks.callHook('dashboard:search:toggle')
