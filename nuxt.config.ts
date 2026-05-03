@@ -90,6 +90,8 @@ export default defineNuxtConfig({
       'DatasetComponent',
       'MarkLineComponent',
       'MarkPointComponent',
+      'DataZoomComponent',
+      'ToolboxComponent',
     ],
   },
 

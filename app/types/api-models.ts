@@ -38,43 +38,43 @@ export interface StockDetail {
   employees: number | null
 }
 
-// GET /stocks/{ticker}/income-statements?period={period}&limit={limit}
+// GET /stocks/{ticker}/income-statements?period={period}&limit={limit}&properties[]={field}
 export interface IncomeStatement {
   date: string
   period: string
   fiscalYear: number
   reportedCurrency: string
-  revenue: number
-  costOfRevenue: number
-  grossProfit: number
-  researchAndDevelopmentExpenses: number
-  generalAndAdministrativeExpenses: number
-  sellingAndMarketingExpenses: number
-  sellingGeneralAndAdministrativeExpenses: number
-  otherExpenses: number
-  operatingExpenses: number
-  costAndExpenses: number
-  netInterestIncome: number
-  interestIncome: number
-  interestExpense: number
-  depreciationAndAmortization: number
-  ebitda: number
-  ebit: number
-  nonOperatingIncomeExcludingInterest: number
-  operatingIncome: number
-  totalOtherIncomeExpensesNet: number
-  incomeBeforeTax: number
-  incomeTaxExpense: number
-  netIncomeFromContinuingOperations: number
-  netIncomeFromDiscontinuedOperations: number
-  otherAdjustmentsToNetIncome: number
-  netIncome: number
-  netIncomeDeductions: number
-  bottomLineNetIncome: number
-  eps: number
-  epsDiluted: number
-  weightedAverageShsOut: number
-  weightedAverageShsOutDil: number
+  revenue: number | null
+  costOfRevenue: number | null
+  grossProfit: number | null
+  researchAndDevelopmentExpenses: number | null
+  generalAndAdministrativeExpenses: number | null
+  sellingAndMarketingExpenses: number | null
+  sellingGeneralAndAdministrativeExpenses: number | null
+  otherExpenses: number | null
+  operatingExpenses: number | null
+  costAndExpenses: number | null
+  netInterestIncome: number | null
+  interestIncome: number | null
+  interestExpense: number | null
+  depreciationAndAmortization: number | null
+  ebitda: number | null
+  ebit: number | null
+  nonOperatingIncomeExcludingInterest: number | null
+  operatingIncome: number | null
+  totalOtherIncomeExpensesNet: number | null
+  incomeBeforeTax: number | null
+  incomeTaxExpense: number | null
+  netIncomeFromContinuingOperations: number | null
+  netIncomeFromDiscontinuedOperations: number | null
+  otherAdjustmentsToNetIncome: number | null
+  netIncome: number | null
+  netIncomeDeductions: number | null
+  bottomLineNetIncome: number | null
+  eps: number | null
+  epsDiluted: number | null
+  weightedAverageShsOut: number | null
+  weightedAverageShsOutDil: number | null
   // YoY growth
   revenueYoyGrowth: number | null
   costOfRevenueYoyGrowth: number | null
@@ -109,65 +109,65 @@ export interface IncomeStatement {
   weightedAverageShsOutDilYoyGrowth: number | null
 }
 
-// GET /stocks/{ticker}/balance-sheets?period={period}&limit={limit}
+// GET /stocks/{ticker}/balance-sheets?period={period}&limit={limit}&properties[]={field}
 export interface BalanceSheet {
   date: string
   period: string
   fiscalYear: number
   reportedCurrency: string
-  cashAndCashEquivalents: number
-  shortTermInvestments: number
-  cashAndShortTermInvestments: number
-  netReceivables: number
-  accountsReceivables: number
-  otherReceivables: number
-  inventory: number
-  prepaids: number
-  otherCurrentAssets: number
-  totalCurrentAssets: number
-  propertyPlantEquipmentNet: number
-  goodwill: number
-  intangibleAssets: number
-  goodwillAndIntangibleAssets: number
-  longTermInvestments: number
-  taxAssets: number
-  otherNonCurrentAssets: number
-  totalNonCurrentAssets: number
-  otherAssets: number
-  totalAssets: number
-  totalPayables: number
-  accountPayables: number
-  otherPayables: number
-  accruedExpenses: number
-  shortTermDebt: number
-  capitalLeaseObligationsCurrent: number
-  taxPayables: number
-  deferredRevenue: number
-  otherCurrentLiabilities: number
-  totalCurrentLiabilities: number
-  longTermDebt: number
-  capitalLeaseObligationsNonCurrent: number
-  deferredRevenueNonCurrent: number
-  deferredTaxLiabilitiesNonCurrent: number
-  otherNonCurrentLiabilities: number
-  totalNonCurrentLiabilities: number
-  otherLiabilities: number
-  capitalLeaseObligations: number
-  totalLiabilities: number
-  treasuryStock: number
-  preferredStock: number
-  commonStock: number
-  retainedEarnings: number
-  additionalPaidInCapital: number
-  accumulatedOtherComprehensiveIncomeLoss: number
-  otherTotalStockholdersEquity: number
-  totalStockholdersEquity: number
-  totalEquity: number
-  minorityInterest: number
-  totalLiabilitiesAndTotalEquity: number
-  totalInvestments: number
-  totalDebt: number
-  netDebt: number
+  cashAndCashEquivalents: number | null
+  shortTermInvestments: number | null
+  cashAndShortTermInvestments: number | null
+  netReceivables: number | null
+  accountsReceivables: number | null
+  otherReceivables: number | null
+  inventory: number | null
+  prepaids: number | null
+  otherCurrentAssets: number | null
+  totalCurrentAssets: number | null
+  propertyPlantEquipmentNet: number | null
+  goodwill: number | null
+  intangibleAssets: number | null
+  goodwillAndIntangibleAssets: number | null
+  longTermInvestments: number | null
+  taxAssets: number | null
+  otherNonCurrentAssets: number | null
+  totalNonCurrentAssets: number | null
+  otherAssets: number | null
+  totalAssets: number | null
+  totalPayables: number | null
+  accountPayables: number | null
+  otherPayables: number | null
+  accruedExpenses: number | null
+  shortTermDebt: number | null
+  capitalLeaseObligationsCurrent: number | null
+  taxPayables: number | null
+  deferredRevenue: number | null
+  otherCurrentLiabilities: number | null
+  totalCurrentLiabilities: number | null
+  longTermDebt: number | null
+  capitalLeaseObligationsNonCurrent: number | null
+  deferredRevenueNonCurrent: number | null
+  deferredTaxLiabilitiesNonCurrent: number | null
+  otherNonCurrentLiabilities: number | null
+  totalNonCurrentLiabilities: number | null
+  otherLiabilities: number | null
+  capitalLeaseObligations: number | null
+  totalLiabilities: number | null
+  treasuryStock: number | null
+  preferredStock: number | null
+  commonStock: number | null
+  retainedEarnings: number | null
+  additionalPaidInCapital: number | null
+  accumulatedOtherComprehensiveIncomeLoss: number | null
+  otherTotalStockholdersEquity: number | null
+  totalStockholdersEquity: number | null
+  totalEquity: number | null
+  minorityInterest: number | null
+  totalLiabilitiesAndTotalEquity: number | null
+  totalInvestments: number | null
+  totalDebt: number | null
+  netDebt: number | null
   // YoY growth
   cashAndCashEquivalentsYoyGrowth: number | null
   shortTermInvestmentsYoyGrowth: number | null
@@ -224,51 +224,51 @@ export interface BalanceSheet {
   netDebtYoyGrowth: number | null
 }
 
-// GET /stocks/{ticker}/cash-flow-statements?period={period}&limit={limit}
+// GET /stocks/{ticker}/cash-flow-statements?period={period}&limit={limit}&properties[]={field}
 export interface CashFlowStatement {
   date: string
   period: string
   fiscalYear: number
   reportedCurrency: string
-  netIncome: number
-  depreciationAndAmortization: number
-  deferredIncomeTax: number
-  stockBasedCompensation: number
-  changeInWorkingCapital: number
-  accountsReceivables: number
-  inventory: number
-  accountsPayables: number
-  otherWorkingCapital: number
-  otherNonCashItems: number
-  netCashProvidedByOperatingActivities: number
-  investmentsInPropertyPlantAndEquipment: number
-  acquisitionsNet: number
-  purchasesOfInvestments: number
-  salesMaturitiesOfInvestments: number
-  otherInvestingActivities: number
-  netCashProvidedByInvestingActivities: number
-  netDebtIssuance: number
-  longTermNetDebtIssuance: number
-  shortTermNetDebtIssuance: number
-  netStockIssuance: number
-  netCommonStockIssuance: number
-  commonStockIssuance: number
-  commonStockRepurchased: number
-  netPreferredStockIssuance: number
-  netDividendsPaid: number
-  commonDividendsPaid: number
-  preferredDividendsPaid: number
-  otherFinancingActivities: number
-  netCashProvidedByFinancingActivities: number
-  effectOfForexChangesOnCash: number
-  netChangeInCash: number
-  cashAtEndOfPeriod: number
-  cashAtBeginningOfPeriod: number
-  operatingCashFlow: number
-  capitalExpenditure: number
-  freeCashFlow: number
-  incomeTaxesPaid: number
-  interestPaid: number
+  netIncome: number | null
+  depreciationAndAmortization: number | null
+  deferredIncomeTax: number | null
+  stockBasedCompensation: number | null
+  changeInWorkingCapital: number | null
+  accountsReceivables: number | null
+  inventory: number | null
+  accountsPayables: number | null
+  otherWorkingCapital: number | null
+  otherNonCashItems: number | null
+  netCashProvidedByOperatingActivities: number | null
+  investmentsInPropertyPlantAndEquipment: number | null
+  acquisitionsNet: number | null
+  purchasesOfInvestments: number | null
+  salesMaturitiesOfInvestments: number | null
+  otherInvestingActivities: number | null
+  netCashProvidedByInvestingActivities: number | null
+  netDebtIssuance: number | null
+  longTermNetDebtIssuance: number | null
+  shortTermNetDebtIssuance: number | null
+  netStockIssuance: number | null
+  netCommonStockIssuance: number | null
+  commonStockIssuance: number | null
+  commonStockRepurchased: number | null
+  netPreferredStockIssuance: number | null
+  netDividendsPaid: number | null
+  commonDividendsPaid: number | null
+  preferredDividendsPaid: number | null
+  otherFinancingActivities: number | null
+  netCashProvidedByFinancingActivities: number | null
+  effectOfForexChangesOnCash: number | null
+  netChangeInCash: number | null
+  cashAtEndOfPeriod: number | null
+  cashAtBeginningOfPeriod: number | null
+  operatingCashFlow: number | null
+  capitalExpenditure: number | null
+  freeCashFlow: number | null
+  incomeTaxesPaid: number | null
+  interestPaid: number | null
   // YoY growth
   netIncomeYoyGrowth: number | null
   depreciationAndAmortizationYoyGrowth: number | null
@@ -311,7 +311,7 @@ export interface CashFlowStatement {
   interestPaidYoyGrowth: number | null
 }
 
-// GET /stocks/{ticker}/key-metrics?period={period}&limit={limit}
+// GET /stocks/{ticker}/key-metrics?period={period}&limit={limit}&properties[]={field}
 export interface KeyMetrics {
   date: string
   fiscalYear: number
@@ -404,53 +404,7 @@ export interface KeyMetrics {
   netCurrentAssetValueYoyGrowth: number | null
 }
 
-// GET /stocks/{ticker}/key-metrics-ttm
-export interface KeyMetricsTtm {
-  marketCap: number | null
-  enterpriseValue: number | null
-  evToSales: number | null
-  evToOperatingCashFlow: number | null
-  evToFreeCashFlow: number | null
-  evToEbitda: number | null
-  netDebtToEbitda: number | null
-  currentRatio: number | null
-  incomeQuality: number | null
-  grahamNumber: number | null
-  grahamNetNet: number | null
-  taxBurden: number | null
-  interestBurden: number | null
-  workingCapital: number | null
-  investedCapital: number | null
-  returnOnAssets: number | null
-  operatingReturnOnAssets: number | null
-  returnOnTangibleAssets: number | null
-  returnOnEquity: number | null
-  returnOnInvestedCapital: number | null
-  returnOnCapitalEmployed: number | null
-  earningsYield: number | null
-  freeCashFlowYield: number | null
-  capexToOperatingCashFlow: number | null
-  capexToDepreciation: number | null
-  capexToRevenue: number | null
-  sgaToRevenue: number | null
-  rndToRevenue: number | null
-  stockBasedCompensationToRevenue: number | null
-  intangiblesToTotalAssets: number | null
-  averageReceivables: number | null
-  averagePayables: number | null
-  averageInventory: number | null
-  daysOfSalesOutstanding: number | null
-  daysOfPayablesOutstanding: number | null
-  daysOfInventoryOutstanding: number | null
-  operatingCycle: number | null
-  cashConversionCycle: number | null
-  freeCashFlowToEquity: number | null
-  freeCashFlowToFirm: number | null
-  tangibleAssetValue: number | null
-  netCurrentAssetValue: number | null
-}
-
-// GET /stocks/{ticker}/ratios?period={period}&limit={limit}
+// GET /stocks/{ticker}/ratios?period={period}&limit={limit}&properties[]={field}
 export interface Ratios {
   date: string
   fiscalYear: number
@@ -580,78 +534,6 @@ export interface Ratios {
   debtToMarketCapYoyGrowth: number | null
   effectiveTaxRateYoyGrowth: number | null
   enterpriseValueMultipleYoyGrowth: number | null
-}
-
-// GET /stocks/{ticker}/ratios-ttm
-export interface RatiosTtm {
-  // Profitability margins
-  grossProfitMargin: number | null
-  ebitMargin: number | null
-  ebitdaMargin: number | null
-  operatingProfitMargin: number | null
-  pretaxProfitMargin: number | null
-  continuousOperationsProfitMargin: number | null
-  netProfitMargin: number | null
-  bottomLineProfitMargin: number | null
-  // Efficiency / turnover
-  receivablesTurnover: number | null
-  payablesTurnover: number | null
-  inventoryTurnover: number | null
-  fixedAssetTurnover: number | null
-  assetTurnover: number | null
-  // Liquidity
-  currentRatio: number | null
-  quickRatio: number | null
-  solvencyRatio: number | null
-  cashRatio: number | null
-  // Valuation
-  priceToEarningsRatio: number | null
-  priceToEarningsGrowthRatio: number | null
-  forwardPriceToEarningsGrowthRatio: number | null
-  priceToBookRatio: number | null
-  priceToSalesRatio: number | null
-  priceToFreeCashFlowRatio: number | null
-  priceToOperatingCashFlowRatio: number | null
-  // Leverage
-  debtToAssetsRatio: number | null
-  debtToEquityRatio: number | null
-  debtToCapitalRatio: number | null
-  longTermDebtToCapitalRatio: number | null
-  financialLeverageRatio: number | null
-  // Cash flow
-  workingCapitalTurnoverRatio: number | null
-  operatingCashFlowRatio: number | null
-  operatingCashFlowSalesRatio: number | null
-  freeCashFlowOperatingCashFlowRatio: number | null
-  debtServiceCoverageRatio: number | null
-  interestCoverageRatio: number | null
-  shortTermOperatingCashFlowCoverageRatio: number | null
-  operatingCashFlowCoverageRatio: number | null
-  capitalExpenditureCoverageRatio: number | null
-  // Dividend
-  dividendPaidAndCapexCoverageRatio: number | null
-  dividendPayoutRatio: number | null
-  dividendYield: number | null
-  dividendPerShare: number | null
-  // Per-share
-  enterpriseValue: number | null
-  revenuePerShare: number | null
-  netIncomePerShare: number | null
-  interestDebtPerShare: number | null
-  cashPerShare: number | null
-  bookValuePerShare: number | null
-  tangibleBookValuePerShare: number | null
-  shareholdersEquityPerShare: number | null
-  operatingCashFlowPerShare: number | null
-  capexPerShare: number | null
-  freeCashFlowPerShare: number | null
-  // Other
-  netIncomePerEbt: number | null
-  ebtPerEbit: number | null
-  priceToFairValue: number | null
-  debtToMarketCap: number | null
-  effectiveTaxRate: number | null
-  enterpriseValueMultiple: number | null
 }
 
 // GET /stocks/{ticker}/revenue-product-segmentation?period={period}&limit={limit}
