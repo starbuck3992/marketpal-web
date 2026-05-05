@@ -49,7 +49,7 @@ export function useCompareData(
   const loading = ref(false)
   const error = ref<unknown>(null)
 
-  const fetchLimit = computed(() => (period.value === 'quarter' ? 20 : 10))
+  const fetchLimit = computed(() => (period.value === 'quarter' ? 20 : 5))
 
   function cacheKey(sym: string, endpoint: string) {
     return `${sym}-${endpoint}-${period.value}`
@@ -295,8 +295,8 @@ export function useCompareData(
           plotValues
             = base != null
               ? rawValues.map(v =>
-                  v != null ? +((v / base) * 100).toFixed(2) : null,
-                )
+                v != null ? +((v / base) * 100).toFixed(2) : null,
+              )
               : rawValues
         }
 
@@ -306,8 +306,8 @@ export function useCompareData(
         const symCurrency = currencyMap.value.get(sym) ?? ''
         const showCurrency
           = !isIndexed
-            && (metric.unit === 'usd' || metric.unit === 'usd_ps')
-            && symCurrency
+          && (metric.unit === 'usd' || metric.unit === 'usd_ps')
+          && symCurrency
         const seriesName = showCurrency
           ? `${sym} · ${metric.label} (${symCurrency})`
           : `${sym} · ${metric.label}`
