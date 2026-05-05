@@ -317,7 +317,9 @@ function readUrlState() {
   const mode = route.query.mode as string | undefined
   const period = route.query.period as string | undefined
   return {
-    symbols: s ? s.split(',').filter(Boolean) : null,
+    symbols: s
+      ? [...new Set(s.split(',').filter(Boolean).map(t => t.replace(/[^A-Za-z0-9.\-]/g, '').toUpperCase()).filter(Boolean))]
+      : null,
     metrics: m ? m.split(',').filter(Boolean) : null,
     mode: mode === 'indexed' || mode === 'absolute' ? mode : null,
     period: period === 'FY' || period === 'quarter' ? period : null,

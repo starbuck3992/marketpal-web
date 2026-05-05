@@ -7,28 +7,14 @@ import {
   type CompareUnit,
 } from '~/config/compareMetrics'
 
+// Metrics where lower values are better (valuation ratios)
+const LOWER_IS_BETTER = new Set(['pe', 'ps', 'pb', 'evEbitda'])
+
 interface FetchedRow {
   period: string
   fiscalYear: number
   reportedCurrency: string
   [field: string]: unknown
-}
-
-export interface CompareSeries {
-  name: string
-  symbol: string
-  metricKey: string
-  type: 'line'
-  yAxisIndex: number
-  data: (number | null)[]
-  smooth: boolean
-  symbol_: string
-  symbolSize: number
-  lineStyle: { width: number, color: string, type: string | number[] }
-  itemStyle: { color: string }
-  emphasis: { focus: string, lineStyle: { width: number } }
-  markLine?: Record<string, unknown>
-  _meta: { format: CompareUnit, rawValues: (number | null)[] }
 }
 
 export function useCompareData(
@@ -45,6 +31,10 @@ export function useCompareData(
   } = useChartTheme()
   const { formatCompact } = useFormatters()
 
+  function escapeHtml(str: string): string {
+    return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;')
+  }
+
   const cache = ref<Map<string, FetchedRow[]>>(new Map())
   const loading = ref(false)
   const error = ref<unknown>(null)
@@ -55,7 +45,6 @@ export function useCompareData(
     return `${sym}-${endpoint}-${period.value}`
   }
 
-  // Group selected metrics by endpoint to minimize API calls
   function groupMetricsByEndpoint(
     keys: string[],
   ): Map<CompareEndpoint, CompareMetric[]> {
@@ -76,7 +65,7 @@ export function useCompareData(
     error.value = null
 
     const grouped = groupMetricsByEndpoint(metricKeys.value)
-    const fetches: Promise<void>[] = []
+    const fetches: { key: string, promise: Promise<FetchedRow[] | null> }[] = []
 
     for (const sym of symbols.value) {
       for (const [endpoint, metrics] of grouped) {
@@ -90,30 +79,32 @@ export function useCompareData(
           properties,
         }
 
-        fetches.push(
-          $api<FetchedRow[]>(`/stocks/${sym}/${endpoint}`, { params })
-            .then(rows => {
-              const updated = new Map(cache.value)
-              updated.set(key, rows)
-              cache.value = updated
-            })
-            .catch(() => {
-              /* individual fetch failure — series just won't appear */
-            }),
-        )
+        fetches.push({
+          key,
+          promise: $api<FetchedRow[]>(`/stocks/${sym}/${endpoint}`, { params })
+            .catch(() => null),
+        })
       }
     }
 
-    try {
-      await Promise.all(fetches)
-    } catch (e) {
-      error.value = e
-    } finally {
-      loading.value = false
+    const results = await Promise.all(fetches.map(f => f.promise))
+
+    const updated = new Map(cache.value)
+    let failCount = 0
+    for (let i = 0; i < fetches.length; i++) {
+      const rows = results[i]
+      if (rows) updated.set(fetches[i]!.key, rows)
+      else failCount++
     }
+    cache.value = updated
+
+    if (failCount > 0 && failCount === fetches.length) {
+      error.value = new Error('All data fetches failed')
+    }
+
+    loading.value = false
   }
 
-  // Clear cache entries for removed symbols/endpoints
   function pruneCache() {
     const grouped = groupMetricsByEndpoint(metricKeys.value)
     const validKeys = new Set<string>()
@@ -129,7 +120,6 @@ export function useCompareData(
     cache.value = pruned
   }
 
-  // Trigger fetch on mount + changes
   watch(
     [symbols, metricKeys, period],
     () => {
@@ -139,7 +129,6 @@ export function useCompareData(
     { deep: true, immediate: true },
   )
 
-  // Extract reportedCurrency per symbol from cached data
   const currencyMap = computed<Map<string, string>>(() => {
     const map = new Map<string, string>()
     for (const sym of symbols.value) {
@@ -155,7 +144,6 @@ export function useCompareData(
     return map
   })
 
-  // Check if any currency-dependent metrics are selected
   const hasCurrencyMetrics = computed(() =>
     metricKeys.value.some(k => {
       const m = COMPARE_METRICS.find(x => x.key === k)
@@ -163,37 +151,47 @@ export function useCompareData(
     }),
   )
 
-  // Unique currencies across selected symbols
   const uniqueCurrencies = computed(() => [...new Set(currencyMap.value.values())])
 
-  // Mixed currencies detected (only matters for currency-dependent metrics)
   const isMixedCurrency = computed(
     () => hasCurrencyMetrics.value && uniqueCurrencies.value.length > 1,
   )
 
-  // Effective mode — currently same as user selection.
-  // Warning banner informs the user; no auto-override.
-  const effectiveMode = computed(() => mode.value)
+  function rowLabel(r: FetchedRow): string {
+    if (period.value === 'quarter')
+      return `${r.period} '${String(r.fiscalYear).slice(-2)}`
+    return String(r.fiscalYear)
+  }
 
-  // Build x-axis labels from the first available dataset
+  function rowSortKey(r: FetchedRow): number {
+    if (period.value === 'quarter') {
+      const q = parseInt(String(r.period).replace(/\D/g, '')) || 0
+      return r.fiscalYear * 10 + q
+    }
+    return r.fiscalYear
+  }
+
   const xLabels = computed(() => {
+    const labelMap = new Map<string, number>()
+    const grouped = groupMetricsByEndpoint(metricKeys.value)
+
     for (const sym of symbols.value) {
-      const grouped = groupMetricsByEndpoint(metricKeys.value)
       for (const endpoint of grouped.keys()) {
         const rows = cache.value.get(cacheKey(sym, endpoint))
-        if (rows?.length) {
-          return [...rows].reverse().map(r => {
-            if (period.value === 'quarter')
-              return `${r.period} '${String(r.fiscalYear).slice(-2)}`
-            return String(r.fiscalYear)
-          })
+        if (!rows?.length) continue
+        for (const r of rows) {
+          const label = rowLabel(r)
+          const key = rowSortKey(r)
+          if (!labelMap.has(label)) labelMap.set(label, key)
         }
       }
     }
-    return []
+
+    return [...labelMap.entries()]
+      .sort((a, b) => a[1] - b[1])
+      .map(([label]) => label)
   })
 
-  // Determine which Y-axis units are in use
   const unitsInUse = computed<(CompareUnit | 'indexed')[]>(() => {
     if (mode.value === 'indexed') return ['indexed']
     const seen = new Set<CompareUnit>()
@@ -245,11 +243,9 @@ export function useCompareData(
     }
   }
 
-  // Dynamic Y-axis name based on actual currencies
   function axisName(unit: CompareUnit | 'indexed'): string {
     if (unit === 'indexed') return UNIT_LABELS.indexed.name
     if (unit === 'percent' || unit === 'ratio') return UNIT_LABELS[unit].name
-    // For usd / usd_ps: show actual currency or "Mixed"
     const currencies = uniqueCurrencies.value
     if (currencies.length === 1) {
       const c = currencies[0]!
@@ -262,98 +258,118 @@ export function useCompareData(
     return UNIT_LABELS[unit].name
   }
 
-  // Build ECharts series
   const chartOption = computed<ECOption>(() => {
     if (!xLabels.value.length) return {}
 
-    const isIndexed = effectiveMode.value === 'indexed'
+    const isIndexed = mode.value === 'indexed'
     const units = unitsInUse.value
     const allSeries: Record<string, unknown>[] = []
     let isFirstSeries = true
 
+    const preSeries: {
+      sym: string
+      symIdx: number
+      mIdx: number
+      metric: CompareMetric
+      rawValues: (number | null)[]
+    }[] = []
+
     for (let symIdx = 0; symIdx < symbols.value.length; symIdx++) {
       const sym = symbols.value[symIdx]!
-      const color = segmentColors[symIdx % segmentColors.length]!
-
       for (let mIdx = 0; mIdx < metricKeys.value.length; mIdx++) {
         const mKey = metricKeys.value[mIdx]!
         const metric = COMPARE_METRICS.find(x => x.key === mKey)
         if (!metric) continue
-
         const rows = cache.value.get(cacheKey(sym, metric.endpoint))
         if (!rows?.length) continue
 
-        const sorted = [...rows].reverse()
-        const rawValues = sorted.map(r => {
+        const valueMap = new Map<string, number | null>()
+        for (const r of rows) {
           const val = r[metric.field]
-          return val != null ? Number(val) : null
-        })
-
-        let plotValues = rawValues
-        if (isIndexed) {
-          const base = rawValues.find(v => v != null && v !== 0)
-          plotValues
-            = base != null
-              ? rawValues.map(v =>
-                v != null ? +((v / base) * 100).toFixed(2) : null,
-              )
-              : rawValues
+          valueMap.set(rowLabel(r), val != null ? Number(val) : null)
         }
-
-        const yIdx = isIndexed ? 0 : units.indexOf(metric.unit)
-        const dashStyle = LINE_STYLES[mIdx % LINE_STYLES.length]!
-
-        const symCurrency = currencyMap.value.get(sym) ?? ''
-        const showCurrency
-          = !isIndexed
-          && (metric.unit === 'usd' || metric.unit === 'usd_ps')
-          && symCurrency
-        const seriesName = showCurrency
-          ? `${sym} · ${metric.label} (${symCurrency})`
-          : `${sym} · ${metric.label}`
-
-        const series: Record<string, unknown> = {
-          name: seriesName,
-          type: 'line',
-          yAxisIndex: yIdx,
-          symbol: 'circle',
-          symbolSize: 4,
-          smooth: true,
-          lineStyle: { width: 1.8, color, type: dashStyle },
-          itemStyle: { color },
-          emphasis: { focus: 'series', lineStyle: { width: 2.6 } },
-          data: plotValues,
-          _rawValues: rawValues,
-          _unit: metric.unit,
-          _symbol: sym,
-          _metricLabel: metric.label,
-        }
-
-        // Add baseline marker on first series only in indexed mode
-        if (isIndexed && isFirstSeries) {
-          series.markLine = {
-            silent: true,
-            symbol: 'none',
-            lineStyle: { color: splitColor.value, type: 'solid', width: 1 },
-            label: {
-              show: true,
-              position: 'insideEndTop',
-              color: axisColor.value,
-              fontSize: 9,
-              formatter: 'BASE 100',
-            },
-            data: [{ yAxis: 100 }],
-          }
-        }
-        isFirstSeries = false
-
-        allSeries.push(series)
+        const rawValues = xLabels.value.map(label => valueMap.get(label) ?? null)
+        preSeries.push({ sym, symIdx, mIdx, metric, rawValues })
       }
+    }
+
+    let commonBaseIdx = -1
+    if (isIndexed && preSeries.length > 0) {
+      for (let i = 0; i < xLabels.value.length; i++) {
+        if (preSeries.every(s => s.rawValues[i] != null && s.rawValues[i] !== 0)) {
+          commonBaseIdx = i
+          break
+        }
+      }
+    }
+
+    for (const { sym, symIdx, mIdx, metric, rawValues } of preSeries) {
+      const color = segmentColors[symIdx % segmentColors.length]!
+
+      let plotValues = rawValues
+      if (isIndexed) {
+        const baseIdx = commonBaseIdx >= 0 ? commonBaseIdx : rawValues.findIndex(v => v != null && v !== 0)
+        const base = baseIdx >= 0 ? rawValues[baseIdx] : null
+        plotValues
+          = base != null
+            ? rawValues.map(v =>
+              v != null ? +((v / base) * 100).toFixed(2) : null,
+            )
+            : rawValues
+      }
+
+      const yIdx = isIndexed ? 0 : units.indexOf(metric.unit)
+      const dashStyle = LINE_STYLES[mIdx % LINE_STYLES.length]!
+
+      const symCurrency = currencyMap.value.get(sym) ?? ''
+      const showCurrency
+        = !isIndexed
+        && (metric.unit === 'usd' || metric.unit === 'usd_ps')
+        && symCurrency
+      const seriesName = showCurrency
+        ? `${sym} · ${metric.label} (${symCurrency})`
+        : `${sym} · ${metric.label}`
+
+      const series: Record<string, unknown> = {
+        name: seriesName,
+        type: 'line',
+        yAxisIndex: yIdx,
+        symbol: 'circle',
+        symbolSize: 4,
+        smooth: true,
+        lineStyle: { width: 1.8, color, type: dashStyle },
+        itemStyle: { color },
+        emphasis: { focus: 'series', lineStyle: { width: 2.6 } },
+        data: plotValues,
+        _rawValues: rawValues,
+        _unit: metric.unit,
+        _symbol: sym,
+        _metricKey: metric.key,
+        _metricLabel: metric.label,
+      }
+
+      if (isIndexed && isFirstSeries) {
+        series.markLine = {
+          silent: true,
+          symbol: 'none',
+          lineStyle: { color: splitColor.value, type: 'solid', width: 1 },
+          label: {
+            show: true,
+            position: 'insideEndTop',
+            color: axisColor.value,
+            fontSize: 9,
+            formatter: 'BASE 100',
+          },
+          data: [{ yAxis: 100 }],
+        }
+      }
+      isFirstSeries = false
+
+      allSeries.push(series)
     }
 
     if (!allSeries.length) return {}
 
-    // Build Y axes
     const yAxes = units.map((unit, i) => {
       const isRight = i % 2 === 1
       const offset = Math.floor(i / 2) * 60
@@ -379,11 +395,9 @@ export function useCompareData(
 
     const leftAxes = units.filter((_, i) => i % 2 === 0).length
     const rightAxes = units.filter((_, i) => i % 2 === 1).length
-    const isMobile = typeof window !== 'undefined'
-      && window.innerWidth < 640
-    const axisWidth = isMobile ? 40 : 60
-    const leftMargin = (isMobile ? 8 : 20) + leftAxes * axisWidth
-    const rightMargin = (isMobile ? 8 : 16) + rightAxes * axisWidth
+    const axisWidth = 60
+    const leftMargin = 20 + leftAxes * axisWidth
+    const rightMargin = 16 + rightAxes * axisWidth
 
     return {
       grid: { left: leftMargin, right: rightMargin, top: 64, bottom: 70 },
@@ -430,10 +444,10 @@ export function useCompareData(
 
           const idx = (items[0] as { dataIndex: number }).dataIndex
           const header = xLabels.value[idx] ?? ''
-          let html = `<div style="font-size:11px;font-weight:600;margin-bottom:6px">${header}</div>`
+          let html = `<div style="font-size:11px;font-weight:600;margin-bottom:6px">${escapeHtml(header)}</div>`
 
-          // Group by metric to find best/worst per metric
           const byMetric = new Map<string, {
+            metricKey: string
             values: { html: string, raw: number | null }[]
           }>()
           for (const item of items) {
@@ -441,6 +455,7 @@ export function useCompareData(
             if (!s) continue
             const unit = s._unit as CompareUnit
             const sym = s._symbol as string
+            const metricKey = s._metricKey as string
             const metricLabel = s._metricLabel as string
             const rawArr = s._rawValues as (number | null)[]
             const raw = rawArr?.[idx] ?? null
@@ -449,31 +464,32 @@ export function useCompareData(
               : formatTooltipValue(raw, unit, sym)
 
             if (!byMetric.has(metricLabel)) {
-              byMetric.set(metricLabel, { values: [] })
+              byMetric.set(metricLabel, { metricKey, values: [] })
             }
             const dot = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${item.color};margin-right:6px"></span>`
             byMetric.get(metricLabel)!.values.push({
-              html: `${dot}<span style="flex:1">${sym}</span><span style="font-weight:600">${formatted}</span>`,
+              html: `${dot}<span style="flex:1">${escapeHtml(sym)}</span><span style="font-weight:600">${escapeHtml(formatted)}</span>`,
               raw,
             })
           }
 
           for (const [label, group] of byMetric) {
-            // Find best/worst for highlighting
             const numericVals = group.values
               .map(v => v.raw)
               .filter((v): v is number => v != null)
-            const best = numericVals.length > 1
-              ? Math.max(...numericVals)
-              : null
-            const worst = numericVals.length > 1
-              ? Math.min(...numericVals)
-              : null
 
-            html += `<div style="font-size:10px;color:#888;margin:6px 0 2px">${label}</div>`
+            let best: number | null = null
+            let worst: number | null = null
+            if (numericVals.length > 1) {
+              const lowerIsBetter = LOWER_IS_BETTER.has(group.metricKey)
+              best = lowerIsBetter ? Math.min(...numericVals) : Math.max(...numericVals)
+              worst = lowerIsBetter ? Math.max(...numericVals) : Math.min(...numericVals)
+            }
+
+            html += `<div style="font-size:10px;color:#888;margin:6px 0 2px">${escapeHtml(label)}</div>`
             for (const v of group.values) {
               let bg = ''
-              if (numericVals.length > 1 && v.raw != null) {
+              if (best != null && worst != null && v.raw != null) {
                 if (v.raw === best) bg = 'background:rgba(16,185,129,0.1);'
                 else if (v.raw === worst) bg = 'background:rgba(239,68,68,0.1);'
               }
@@ -528,6 +544,5 @@ export function useCompareData(
     fetchAll,
     isMixedCurrency,
     uniqueCurrencies,
-    effectiveMode,
   }
 }
