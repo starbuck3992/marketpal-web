@@ -26,7 +26,13 @@
       "perShare": "Na akcii",
       "margins": "Marže",
       "valuation": "Valuace"
-    }
+    },
+    "popular": "Populární",
+    "noResults": "Žádné výsledky",
+    "quarter": "Kvartálně",
+    "currencyWarning": "Vybrané akcie mají různé měny ({currencies}). Absolutní hodnoty nelze přímo porovnat — zvažte indexovaný režim nebo porovnávejte procentuální metriky.",
+    "currencyMixed": "Smíšené",
+    "stocksLimit": "Max {max} akcií — odeberte jednu pro přidání další"
   },
   "watchlist": {
     "title": "Watchlist",

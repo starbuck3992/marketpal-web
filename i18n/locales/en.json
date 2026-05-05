@@ -26,7 +26,13 @@
       "perShare": "Per Share",
       "margins": "Margins",
       "valuation": "Valuation"
-    }
+    },
+    "popular": "Popular",
+    "noResults": "No results",
+    "quarter": "Quarterly",
+    "currencyWarning": "Selected stocks report in different currencies ({currencies}). Absolute values are not directly comparable — consider indexed mode or percentage metrics.",
+    "currencyMixed": "Mixed",
+    "stocksLimit": "Max {max} stocks — remove one to add another"
   },
   "watchlist": {
     "title": "Watchlist",
