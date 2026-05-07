@@ -318,7 +318,12 @@ function readUrlState() {
   const period = route.query.period as string | undefined
   return {
     symbols: s
-      ? [...new Set(s.split(',').filter(Boolean).map(t => t.replace(/[^A-Za-z0-9.\-]/g, '').toUpperCase()).filter(Boolean))]
+      ? [...new Set(
+          s.split(',')
+            .filter(Boolean)
+            .map(t => t.replace(/[^A-Za-z0-9.-]/g, '').toUpperCase())
+            .filter(Boolean),
+        )]
       : null,
     metrics: m ? m.split(',').filter(Boolean) : null,
     mode: mode === 'indexed' || mode === 'absolute' ? mode : null,
@@ -329,7 +334,7 @@ function readUrlState() {
 const initial = readUrlState()
 
 // --- State ---
-const symbols = ref<string[]>(initial.symbols ?? ['NVDA', 'AAPL'])
+const symbols = ref<string[]>(initial.symbols ?? ['AAPL', 'MSFT'])
 const selectedMetrics = ref<string[]>(
   initial.metrics
     ?.filter(k => COMPARE_METRICS.some(m => m.key === k))
