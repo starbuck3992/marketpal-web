@@ -7,8 +7,6 @@ import {
   type CompareUnit,
 } from '~/config/compareMetrics'
 
-const LOWER_IS_BETTER = new Set(['pe', 'ps', 'pb', 'evEbitda'])
-
 const METRIC_BY_KEY = new Map(COMPARE_METRICS.map(m => [m.key, m]))
 
 interface FetchedRow {
@@ -29,6 +27,7 @@ interface PreparedSeries {
   mIdx: number
   metric: CompareMetric
   rawValues: (number | null)[]
+  yoyValues: (number | null)[]
 }
 
 function escapeHtml(str: string): string {
@@ -85,7 +84,7 @@ export function useCompareData(
     for (const sym of symbols.value) {
       for (const [endpoint, metrics] of grouped) {
         const k = key(sym, endpoint)
-        const needed = [...new Set(metrics.map(m => m.field))]
+        const needed = [...new Set(metrics.flatMap(m => [m.field, m.yoyField]))]
         const entry = cache.value.get(k)
         if (entry && needed.every(f => entry.fields.has(f))) continue
 
@@ -223,23 +222,14 @@ export function useCompareData(
         if (!metric) continue
         const rows = cachedRows(sym, metric.endpoint)
         if (!rows.length) continue
-        result.push({ sym, symIdx, mIdx, metric, rawValues: alignToXAxis(rows, metric.field) })
+        result.push({
+          sym, symIdx, mIdx, metric,
+          rawValues: alignToXAxis(rows, metric.field),
+          yoyValues: alignToXAxis(rows, metric.yoyField),
+        })
       }
     }
     return result
-  }
-
-  function findCommonBaseIdx(series: PreparedSeries[]): number {
-    for (let i = 0; i < xLabels.value.length; i++) {
-      if (series.every(s => s.rawValues[i] != null && s.rawValues[i] !== 0)) return i
-    }
-    return -1
-  }
-
-  function indexValues(raw: (number | null)[], baseIdx: number): (number | null)[] {
-    const base = baseIdx >= 0 ? raw[baseIdx] : null
-    if (base == null) return raw
-    return raw.map(v => v != null ? +((v / base) * 100).toFixed(2) : null)
   }
 
   // ── Formatting ──
@@ -260,7 +250,7 @@ export function useCompareData(
       case 'usd_ps': return value.toFixed(1)
       case 'percent': return `${(value * 100).toFixed(0)}%`
       case 'ratio': return value.toFixed(1)
-      case 'indexed': return value.toFixed(0)
+      case 'indexed': return `${value > 0 ? '+' : ''}${value.toFixed(0)}%`
     }
   }
 
@@ -293,48 +283,41 @@ export function useCompareData(
     items: { data: number | null, color: string, seriesIndex: number, dataIndex: number }[],
     allSeries: Record<string, unknown>[],
     isIndexed: boolean,
+    labels: string[],
   ): string {
     const idx = items[0]!.dataIndex
-    let html = `<div style="font-size:11px;font-weight:600;margin-bottom:6px">${escapeHtml(xLabels.value[idx] ?? '')}</div>`
+    let html = `<div style="font-size:11px;font-weight:600;margin-bottom:6px">${escapeHtml(labels[idx] ?? '')}</div>`
 
-    const groups = new Map<string, { metricKey: string, values: { html: string, raw: number | null }[] }>()
+    const groups = new Map<string, { values: { html: string, raw: number | null }[] }>()
 
     for (const item of items) {
       const s = allSeries[item.seriesIndex] as Record<string, unknown>
       if (!s) continue
       const unit = s._unit as CompareUnit
       const sym = s._symbol as string
-      const mKey = s._metricKey as string
       const mLabel = s._metricLabel as string
       const raw = (s._rawValues as (number | null)[])?.[idx] ?? null
+      const yoyVal = (s._yoyValues as (number | null)[])?.[idx] ?? null
       const formatted = isIndexed
-        ? (item.data != null ? item.data.toFixed(1) : '--')
+        ? (yoyVal != null ? `${yoyVal > 0 ? '+' : ''}${yoyVal.toFixed(1)}%` : '--')
         : formatTooltip(raw, unit, sym)
 
-      if (!groups.has(mLabel)) groups.set(mLabel, { metricKey: mKey, values: [] })
+      if (!groups.has(mLabel)) groups.set(mLabel, { values: [] })
       const dot = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${item.color};margin-right:6px"></span>`
       groups.get(mLabel)!.values.push({
         html: `${dot}<span style="flex:1">${escapeHtml(sym)}</span><span style="font-weight:600">${escapeHtml(formatted)}</span>`,
-        raw,
+        raw: isIndexed ? yoyVal : raw,
       })
     }
 
     for (const [label, group] of groups) {
-      const nums = group.values.map(v => v.raw).filter((v): v is number => v != null)
-      let best: number | null = null
-      let worst: number | null = null
-      if (nums.length > 1) {
-        const flip = LOWER_IS_BETTER.has(group.metricKey)
-        best = flip ? Math.min(...nums) : Math.max(...nums)
-        worst = flip ? Math.max(...nums) : Math.min(...nums)
-      }
-
       html += `<div style="font-size:10px;color:#888;margin:6px 0 2px">${escapeHtml(label)}</div>`
       for (const v of group.values) {
         let bg = ''
-        if (best != null && worst != null && v.raw != null) {
-          if (v.raw === best) bg = 'background:rgba(16,185,129,0.1);'
-          else if (v.raw === worst) bg = 'background:rgba(239,68,68,0.1);'
+        if (isIndexed && v.raw != null) {
+          bg = v.raw > 0
+            ? 'background:rgba(16,185,129,0.1);'
+            : v.raw < 0 ? 'background:rgba(239,68,68,0.1);' : ''
         }
         html += `<div style="display:flex;align-items:center;gap:2px;padding:2px 4px;border-radius:4px;font-size:11px;${bg}">${v.html}</div>`
       }
@@ -352,14 +335,12 @@ export function useCompareData(
     const prepared = prepareSeries()
     if (!prepared.length) return {}
 
-    const commonBase = isIndexed ? findCommonBaseIdx(prepared) : -1
     const allSeries: Record<string, unknown>[] = []
     let isFirst = true
 
-    for (const { sym, symIdx, mIdx, metric, rawValues } of prepared) {
+    for (const { sym, symIdx, mIdx, metric, rawValues, yoyValues } of prepared) {
       const color = segmentColors[symIdx % segmentColors.length]!
-      const baseIdx = commonBase >= 0 ? commonBase : rawValues.findIndex(v => v != null && v !== 0)
-      const plotValues = isIndexed ? indexValues(rawValues, baseIdx) : rawValues
+      const plotValues = isIndexed ? yoyValues : rawValues
 
       const ccy = currencyMap.value.get(sym) ?? ''
       const showCcy = !isIndexed && (metric.unit === 'usd' || metric.unit === 'usd_ps') && ccy
@@ -376,6 +357,7 @@ export function useCompareData(
         emphasis: { focus: 'series', lineStyle: { width: 2.6 } },
         data: plotValues,
         _rawValues: rawValues,
+        _yoyValues: isIndexed ? yoyValues : null,
         _unit: metric.unit,
         _symbol: sym,
         _metricKey: metric.key,
@@ -387,8 +369,8 @@ export function useCompareData(
           silent: true,
           symbol: 'none',
           lineStyle: { color: splitColor.value, type: 'solid', width: 1 },
-          label: { show: true, position: 'insideEndTop', color: axisColor.value, fontSize: 9, formatter: 'BASE 100' },
-          data: [{ yAxis: 100 }],
+          label: { show: true, position: 'insideEndTop', color: axisColor.value, fontSize: 9, formatter: '0%' },
+          data: [{ yAxis: 0 }],
         }
       }
       isFirst = false
@@ -431,9 +413,9 @@ export function useCompareData(
         trigger: 'axis', confine: true,
         axisPointer: { type: 'cross', lineStyle: { color: splitColor.value, type: 'dashed' }, crossStyle: { color: splitColor.value } },
         formatter: (params: unknown) => {
+          if (!Array.isArray(params) || !params.length) return ''
           const items = params as { data: number | null, color: string, seriesIndex: number, dataIndex: number }[]
-          if (!Array.isArray(items) || !items.length) return ''
-          return buildTooltipHtml(items, allSeries, isIndexed)
+          return buildTooltipHtml(items, allSeries, isIndexed, xLabels.value)
         },
       },
       xAxis: {

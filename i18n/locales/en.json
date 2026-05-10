@@ -15,7 +15,7 @@
     "metricsLimit": "Max {max} metrics — deselect to add another",
     "mode": {
       "absolute": "Absolute",
-      "indexed": "Indexed"
+      "indexed": "YoY Relative"
     },
     "empty": {
       "noStocks": "Select at least one company to compare",
