@@ -12,7 +12,7 @@ export function useAnalystEstimates(
   period: Ref<FinancialPeriod>,
 ) {
   const { data, error, status, refresh } = useLazyAPI<AnalystEstimate[]>(
-    () => `/stocks/${symbol.value}/analyst-estimates?period=${period.value}&limit=40`,
+    () => `/stocks/${symbol.value}/analyst-estimates?period=${period.value}&fiscalYearFrom=${new Date().getFullYear() - 5}`,
     { server: false },
   )
 

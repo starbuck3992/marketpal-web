@@ -61,7 +61,7 @@ export function useCompareData(
   const cache = ref<Map<string, CacheEntry>>(new Map())
   const loading = ref(false)
   const error = ref<unknown>(null)
-  const fetchLimit = computed(() => (period.value === 'quarter' ? 20 : 5))
+  const fiscalYearFrom = computed(() => new Date().getFullYear() - 5)
 
   function key(sym: string, endpoint: string) {
     return `${sym}|${endpoint}|${period.value}`
@@ -92,7 +92,7 @@ export function useCompareData(
           cacheKey: k,
           requested: needed,
           promise: $api<FetchedRow[]>(`/stocks/${sym}/${endpoint}`, {
-            params: { period: period.value, limit: fetchLimit.value, properties: needed },
+            params: { period: period.value, fiscalYearFrom: fiscalYearFrom.value, properties: needed },
           }).catch(() => null),
         })
       }
