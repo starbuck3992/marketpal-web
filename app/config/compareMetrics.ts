@@ -179,5 +179,5 @@ export const UNIT_LABELS: Record<CompareUnit | 'indexed', { name: string }> = {
   usd_ps: { name: '/ Share' },
   percent: { name: '%' },
   ratio: { name: 'Ratio' },
-  indexed: { name: 'Indexed (Base = 100)' },
+  indexed: { name: 'YoY %' },
 }

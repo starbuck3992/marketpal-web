@@ -15,7 +15,7 @@
     "metricsLimit": "Max {max} metrik — odeberte jednu pro přidání další",
     "mode": {
       "absolute": "Absolutní",
-      "indexed": "Indexovaný"
+      "indexed": "YoY Relativní"
     },
     "empty": {
       "noStocks": "Vyberte alespoň jednu společnost pro porovnání",
@@ -30,7 +30,7 @@
     "popular": "Populární",
     "noResults": "Žádné výsledky",
     "quarter": "Kvartálně",
-    "currencyWarning": "Vybrané akcie mají různé měny ({currencies}). Absolutní hodnoty nelze přímo porovnat — zvažte indexovaný režim nebo porovnávejte procentuální metriky.",
+    "currencyWarning": "Vybrané akcie mají různé měny ({currencies}). Absolutní hodnoty nelze přímo porovnat — zvažte YoY relativní režim nebo porovnávejte procentuální metriky.",
     "currencyMixed": "Smíšené",
     "stocksLimit": "Max {max} akcií — odeberte jednu pro přidání další"
   },

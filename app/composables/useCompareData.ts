@@ -62,7 +62,7 @@ export function useCompareData(
   const cache = ref<Map<string, CacheEntry>>(new Map())
   const loading = ref(false)
   const error = ref<unknown>(null)
-  const fetchLimit = computed(() => (period.value === 'quarter' ? 20 : 5))
+  const fetchLimit = computed(() => (period.value === 'quarter' ? 24 : 6))
 
   function key(sym: string, endpoint: string) {
     return `${sym}|${endpoint}|${period.value}`
@@ -229,17 +229,14 @@ export function useCompareData(
     return result
   }
 
-  function findCommonBaseIdx(series: PreparedSeries[]): number {
-    for (let i = 0; i < xLabels.value.length; i++) {
-      if (series.every(s => s.rawValues[i] != null && s.rawValues[i] !== 0)) return i
-    }
-    return -1
-  }
-
-  function indexValues(raw: (number | null)[], baseIdx: number): (number | null)[] {
-    const base = baseIdx >= 0 ? raw[baseIdx] : null
-    if (base == null) return raw
-    return raw.map(v => v != null ? +((v / base) * 100).toFixed(2) : null)
+  function yoyGrowth(raw: (number | null)[]): (number | null)[] {
+    const lookback = period.value === 'quarter' ? 4 : 1
+    return raw.map((v, i) => {
+      if (i < lookback) return null
+      const prev = raw[i - lookback]
+      if (v == null || prev == null || prev === 0) return null
+      return +((v - prev) / Math.abs(prev) * 100).toFixed(2)
+    })
   }
 
   // ── Formatting ──
@@ -260,7 +257,7 @@ export function useCompareData(
       case 'usd_ps': return value.toFixed(1)
       case 'percent': return `${(value * 100).toFixed(0)}%`
       case 'ratio': return value.toFixed(1)
-      case 'indexed': return value.toFixed(0)
+      case 'indexed': return `${value > 0 ? '+' : ''}${value.toFixed(0)}%`
     }
   }
 
@@ -293,9 +290,10 @@ export function useCompareData(
     items: { data: number | null, color: string, seriesIndex: number, dataIndex: number }[],
     allSeries: Record<string, unknown>[],
     isIndexed: boolean,
+    labels: string[],
   ): string {
     const idx = items[0]!.dataIndex
-    let html = `<div style="font-size:11px;font-weight:600;margin-bottom:6px">${escapeHtml(xLabels.value[idx] ?? '')}</div>`
+    let html = `<div style="font-size:11px;font-weight:600;margin-bottom:6px">${escapeHtml(labels[idx] ?? '')}</div>`
 
     const groups = new Map<string, { metricKey: string, values: { html: string, raw: number | null }[] }>()
 
@@ -307,15 +305,16 @@ export function useCompareData(
       const mKey = s._metricKey as string
       const mLabel = s._metricLabel as string
       const raw = (s._rawValues as (number | null)[])?.[idx] ?? null
+      const yoyVal = (s._yoyValues as (number | null)[])?.[idx] ?? null
       const formatted = isIndexed
-        ? (item.data != null ? item.data.toFixed(1) : '--')
+        ? (yoyVal != null ? `${yoyVal > 0 ? '+' : ''}${yoyVal.toFixed(1)}%` : '--')
         : formatTooltip(raw, unit, sym)
 
       if (!groups.has(mLabel)) groups.set(mLabel, { metricKey: mKey, values: [] })
       const dot = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${item.color};margin-right:6px"></span>`
       groups.get(mLabel)!.values.push({
         html: `${dot}<span style="flex:1">${escapeHtml(sym)}</span><span style="font-weight:600">${escapeHtml(formatted)}</span>`,
-        raw,
+        raw: isIndexed ? yoyVal : raw,
       })
     }
 
@@ -352,14 +351,18 @@ export function useCompareData(
     const prepared = prepareSeries()
     if (!prepared.length) return {}
 
-    const commonBase = isIndexed ? findCommonBaseIdx(prepared) : -1
+    // In YoY mode, trim the lookback periods (always null — no previous to compare)
+    const lookback = period.value === 'quarter' ? 4 : 1
+    const displayLabels = isIndexed ? xLabels.value.slice(lookback) : xLabels.value
+    if (isIndexed && !displayLabels.length) return {}
+
     const allSeries: Record<string, unknown>[] = []
     let isFirst = true
 
     for (const { sym, symIdx, mIdx, metric, rawValues } of prepared) {
       const color = segmentColors[symIdx % segmentColors.length]!
-      const baseIdx = commonBase >= 0 ? commonBase : rawValues.findIndex(v => v != null && v !== 0)
-      const plotValues = isIndexed ? indexValues(rawValues, baseIdx) : rawValues
+      const yoy = yoyGrowth(rawValues)
+      const plotValues = isIndexed ? yoy.slice(lookback) : rawValues
 
       const ccy = currencyMap.value.get(sym) ?? ''
       const showCcy = !isIndexed && (metric.unit === 'usd' || metric.unit === 'usd_ps') && ccy
@@ -375,7 +378,8 @@ export function useCompareData(
         itemStyle: { color },
         emphasis: { focus: 'series', lineStyle: { width: 2.6 } },
         data: plotValues,
-        _rawValues: rawValues,
+        _rawValues: isIndexed ? rawValues.slice(lookback) : rawValues,
+        _yoyValues: isIndexed ? plotValues : null,
         _unit: metric.unit,
         _symbol: sym,
         _metricKey: metric.key,
@@ -387,8 +391,8 @@ export function useCompareData(
           silent: true,
           symbol: 'none',
           lineStyle: { color: splitColor.value, type: 'solid', width: 1 },
-          label: { show: true, position: 'insideEndTop', color: axisColor.value, fontSize: 9, formatter: 'BASE 100' },
-          data: [{ yAxis: 100 }],
+          label: { show: true, position: 'insideEndTop', color: axisColor.value, fontSize: 9, formatter: '0%' },
+          data: [{ yAxis: 0 }],
         }
       }
       isFirst = false
@@ -431,13 +435,13 @@ export function useCompareData(
         trigger: 'axis', confine: true,
         axisPointer: { type: 'cross', lineStyle: { color: splitColor.value, type: 'dashed' }, crossStyle: { color: splitColor.value } },
         formatter: (params: unknown) => {
+          if (!Array.isArray(params) || !params.length) return ''
           const items = params as { data: number | null, color: string, seriesIndex: number, dataIndex: number }[]
-          if (!Array.isArray(items) || !items.length) return ''
-          return buildTooltipHtml(items, allSeries, isIndexed)
+          return buildTooltipHtml(items, allSeries, isIndexed, displayLabels)
         },
       },
       xAxis: {
-        type: 'category', data: xLabels.value, boundaryGap: false,
+        type: 'category', data: displayLabels, boundaryGap: false,
         axisLine: { show: false }, axisTick: { show: false },
         axisLabel: { fontSize: 10, color: axisColor.value },
       },
