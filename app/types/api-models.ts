@@ -1,4 +1,5 @@
 // GET /stocks/search?query={query}
+// Returns [] when query length < 2
 export interface StockSearchResult {
   id: string
   ticker: string
@@ -38,7 +39,9 @@ export interface StockDetail {
   employees: number | null
 }
 
-// GET /stocks/{ticker}/income-statements?period={period}&limit={limit}&properties[]={field}
+// GET /stocks/{ticker}/income-statements?period={period}&fiscalYearFrom={year}&properties[]={field}
+// period: Q1 | Q2 | Q3 | Q4 | FY | quarter
+// fiscalYearFrom: optional, defaults to 2022
 export interface IncomeStatement {
   date: string
   period: string
@@ -109,7 +112,9 @@ export interface IncomeStatement {
   weightedAverageShsOutDilYoyGrowth: number | null
 }
 
-// GET /stocks/{ticker}/balance-sheets?period={period}&limit={limit}&properties[]={field}
+// GET /stocks/{ticker}/balance-sheets?period={period}&fiscalYearFrom={year}&properties[]={field}
+// period: Q1 | Q2 | Q3 | Q4 | FY | quarter
+// fiscalYearFrom: optional, defaults to 2022
 export interface BalanceSheet {
   date: string
   period: string
@@ -224,7 +229,9 @@ export interface BalanceSheet {
   netDebtYoyGrowth: number | null
 }
 
-// GET /stocks/{ticker}/cash-flow-statements?period={period}&limit={limit}&properties[]={field}
+// GET /stocks/{ticker}/cash-flow-statements?period={period}&fiscalYearFrom={year}&properties[]={field}
+// period: Q1 | Q2 | Q3 | Q4 | FY | quarter
+// fiscalYearFrom: optional, defaults to 2022
 export interface CashFlowStatement {
   date: string
   period: string
@@ -311,7 +318,9 @@ export interface CashFlowStatement {
   interestPaidYoyGrowth: number | null
 }
 
-// GET /stocks/{ticker}/key-metrics?period={period}&limit={limit}&properties[]={field}
+// GET /stocks/{ticker}/key-metrics?period={period}&fiscalYearFrom={year}&properties[]={field}
+// period: FY | quarter
+// fiscalYearFrom: optional, defaults to 2022
 export interface KeyMetrics {
   date: string
   fiscalYear: number
@@ -404,7 +413,9 @@ export interface KeyMetrics {
   netCurrentAssetValueYoyGrowth: number | null
 }
 
-// GET /stocks/{ticker}/ratios?period={period}&limit={limit}&properties[]={field}
+// GET /stocks/{ticker}/ratios?period={period}&fiscalYearFrom={year}&properties[]={field}
+// period: FY | quarter
+// fiscalYearFrom: optional, defaults to 2022
 export interface Ratios {
   date: string
   fiscalYear: number
@@ -536,7 +547,9 @@ export interface Ratios {
   enterpriseValueMultipleYoyGrowth: number | null
 }
 
-// GET /stocks/{ticker}/revenue-product-segmentation?period={period}&limit={limit}
+// GET /stocks/{ticker}/revenue-product-segmentation?period={period}&fiscalYearFrom={year}
+// period: annual | quarter
+// fiscalYearFrom: optional, defaults to 2022
 export interface RevenueProductSegmentation {
   date: string
   period: string
@@ -545,7 +558,9 @@ export interface RevenueProductSegmentation {
   segments: Record<string, number>
 }
 
-// GET /stocks/{ticker}/revenue-geographic-segmentation?period={period}&limit={limit}
+// GET /stocks/{ticker}/revenue-geographic-segmentation?period={period}&fiscalYearFrom={year}
+// period: annual | quarter
+// fiscalYearFrom: optional, defaults to 2022
 export interface RevenueGeographicSegmentation {
   date: string
   period: string
@@ -561,7 +576,9 @@ export interface HistoricalPrice {
   volume: number
 }
 
-// GET /stocks/{ticker}/analyst-estimates?period={period}&limit={limit}
+// GET /stocks/{ticker}/analyst-estimates?period={period}&fiscalYearFrom={year}
+// period: FY | Q1 | Q2 | Q3 | Q4 | quarter
+// fiscalYearFrom: optional, defaults to 2022
 export interface AnalystEstimate {
   date: string
   period: string
@@ -647,7 +664,10 @@ export interface GradesConsensus {
   consensus: string
 }
 
-// GET /earnings-calendar?from={from}&to={to}&limit={limit}
+// GET /earnings-calendar?from={from}&to={to}&limit={limit}&tickers[]={ticker}
+// from/to: ISO date (YYYY-MM-DD)
+// limit: optional, defaults to 5
+// tickers: optional array; when present, only matching tickers are returned
 export interface EarningsCalendarDay {
   date: string
   totalCount: number
@@ -754,3 +774,61 @@ export interface StockSummary {
 
 // GET /watchlist/contains/{ticker} → Watchlist[] (watchlists containing the ticker)
 // Returns empty array if the ticker is not in any watchlist
+
+// ─────────────────────────────────────────────────────────────
+// Reports
+// ─────────────────────────────────────────────────────────────
+
+// Report type discriminator stored on the server in Report.Type.
+// New report categories add a constant here so the value stays consistent
+// across the FE and BE.
+export const ReportType = {
+  WatchlistWeekly: 'WatchlistWeekly',
+} as const
+export type ReportType = (typeof ReportType)[keyof typeof ReportType]
+
+// Per-stock entry within a weekly watchlist report (only stocks Claude wrote about).
+export interface StockReportItem {
+  ticker: string
+  priceChangePct: number
+  headline: string
+  drivers: string[]
+  outlook: 'Bullish' | 'Bearish' | 'Neutral'
+  watchPoints: string[]
+}
+
+// Body of a generated weekly watchlist report.
+export interface WatchlistWeeklyReport {
+  weekStart: string
+  weekEnd: string
+  summary: string
+  stocks: StockReportItem[]
+  quietStocks: string[]
+}
+
+// GET /reports/watchlist/{watchlistId} → ReportSummary[]
+// Lightweight summary (no content payload) for "list reports" views.
+export interface ReportSummary {
+  id: string
+  type: ReportType
+  watchlistId: string | null
+  periodStart: string
+  periodEnd: string
+  createdAt: string
+}
+
+// POST /reports/watchlist/{watchlistId}/weekly → response body
+// 201 Created for fresh report, 200 OK if the same week already exists (idempotent).
+// 400 BadRequest when the watchlist has no stocks; 404 NotFound when the watchlist
+// does not belong to the user.
+export interface GenerateWatchlistReportResponse {
+  id: string
+  report: WatchlistWeeklyReport
+}
+
+// GET /reports/{id} → response body
+// Content is type-discriminated; for now only WatchlistWeekly is supported.
+export interface GetReportResponse {
+  type: ReportType
+  content: WatchlistWeeklyReport
+}

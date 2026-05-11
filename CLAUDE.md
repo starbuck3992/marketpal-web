@@ -180,24 +180,73 @@ Configured in `nuxt.config.ts` via `runtimeConfig.public.apiBase`.
 
 | Method | Path | Returns | Used In |
 |--------|------|---------|---------|
-| GET | `/stocks/search?query=&limit=10` | `StockSearchResult[]` | Search.vue |
+| GET | `/stocks/search?query=` | `StockSearchResult[]` | Search.vue |
+| GET | `/stocks?tickers=AAPL,MSFT` | `StockSummary[]` | watchlist/home views |
 | GET | `/stocks/{ticker}` | `StockDetail` | stocks/[symbol].vue |
-| GET | `/stocks/{ticker}/income-statements?period=FY&limit=10` | `IncomeStatement[]` | useIncomeData |
-| GET | `/stocks/{ticker}/balance-sheets?period=FY&limit=10` | `BalanceSheet[]` | useBalanceData |
-| GET | `/stocks/{ticker}/cash-flow-statements?period=FY&limit=10` | `CashFlowStatement[]` | useCashFlowData |
+| GET | `/stocks/{ticker}/income-statements?period=FY&fiscalYearFrom=2022` | `IncomeStatement[]` | useIncomeData |
+| GET | `/stocks/{ticker}/balance-sheets?period=FY&fiscalYearFrom=2022` | `BalanceSheet[]` | useBalanceData |
+| GET | `/stocks/{ticker}/cash-flow-statements?period=FY&fiscalYearFrom=2022` | `CashFlowStatement[]` | useCashFlowData |
+| GET | `/stocks/{ticker}/key-metrics?period=FY&fiscalYearFrom=2022` | `KeyMetrics[]` | useKeyMetricsData |
+| GET | `/stocks/{ticker}/ratios?period=FY&fiscalYearFrom=2022` | `Ratios[]` | useMarginsData / ratios views |
+| GET | `/stocks/{ticker}/revenue-product-segmentation?period=annual&fiscalYearFrom=2022` | `RevenueProductSegmentation[]` | useSegmentationData |
+| GET | `/stocks/{ticker}/revenue-geographic-segmentation?period=annual&fiscalYearFrom=2022` | `RevenueGeographicSegmentation[]` | useSegmentationData |
+| GET | `/stocks/{ticker}/analyst-estimates?period=FY&fiscalYearFrom=2022` | `AnalystEstimate[]` | useAnalystEstimates |
+| GET | `/stocks/{ticker}/historical-price?from=&to=` | `HistoricalPrice[]` | price chart |
+| GET | `/stocks/{ticker}/insider-trading?from=&to=` | `InsiderTrade[]` | insider trading view |
+| GET | `/stocks/{ticker}/news?limit=20&page=0` | `StockNews[]` | news feed |
+| GET | `/stocks/{ticker}/press-releases?limit=20&page=0` | `PressRelease[]` | press release feed |
+| GET | `/stocks/{ticker}/analysts/price-target-consensus` | `PriceTargetConsensus` | analyst consensus card |
+| GET | `/stocks/{ticker}/analysts/grades-consensus` | `GradesConsensus` | analyst consensus card |
+| GET | `/earnings-calendar?from=&to=&limit=5&tickers[]=` | `EarningsCalendarDay[]` | earnings calendar |
+| POST | `/auth/discord` | `AuthResult` | Discord login |
+| POST | `/auth/logout` | — | logout |
+| GET | `/auth/me` | `CurrentUser` | current user |
+| GET | `/watchlist` | `Watchlist[]` | watchlist list |
+| POST | `/watchlist` | `CreateWatchlistResponse` | create watchlist |
+| PATCH | `/watchlist/{id}` | 204 | rename watchlist |
+| DELETE | `/watchlist/{id}` | 204 | delete watchlist |
+| GET | `/watchlist/{id}/stocks` | `string[]` | watchlist tickers |
+| POST | `/watchlist/{id}/stocks` | `AddStocksToWatchlistResponse` | add tickers |
+| DELETE | `/watchlist/{id}/stocks` | `RemoveStocksFromWatchlistResponse` | remove tickers |
+| GET | `/watchlist/contains/{ticker}` | `Watchlist[]` | watchlist membership |
+| POST | `/reports/watchlist/{watchlistId}/weekly` | `GenerateWatchlistReportResponse` | generate weekly report |
+| GET | `/reports/watchlist/{watchlistId}` | `ReportSummary[]` | list reports for watchlist |
+| GET | `/reports/{id}` | `GetReportResponse` | fetch report detail |
 
 ### Type Models (`types/api-models.ts`)
 
 | Interface | Fields | Purpose |
 |-----------|--------|---------|
 | `StockSearchResult` | 6 | Search results list |
-| `StockDetail` | 61 | Full stock profile + quote |
-| `IncomeStatement` | 47 | Revenue, expenses, EPS, EBITDA |
-| `BalanceSheet` | 65 | Assets, liabilities, equity, debt |
-| `CashFlowStatement` | 50 | Operating, investing, financing flows |
-| `FinancialTableRow` | dynamic | Table row with `_chartData` for inline charts |
-| `FinancialTableColumn` | 2 | `accessorKey` + `header` |
-| `FinancialPeriod` | — | `'FY' \| 'quarter'` |
+| `StockSummary` | 11 | Lightweight list view (watchlists, comparisons) |
+| `StockDetail` | 26 | Full stock profile + quote |
+| `IncomeStatement` | 35 + 31 YoY | Revenue, expenses, EPS, EBITDA |
+| `BalanceSheet` | 57 + 53 YoY | Assets, liabilities, equity, debt |
+| `CashFlowStatement` | 43 + 39 YoY | Operating, investing, financing flows |
+| `KeyMetrics` | 47 + 42 YoY | EV, returns, yields, capex ratios |
+| `Ratios` | 60 + 56 YoY | Margins, turnover, liquidity, valuation, leverage |
+| `RevenueProductSegmentation` | 5 | Revenue by product segment |
+| `RevenueGeographicSegmentation` | 5 | Revenue by region |
+| `HistoricalPrice` | 3 | Daily EOD price + volume |
+| `AnalystEstimate` | 16 | Revenue/EBITDA/EPS analyst estimates |
+| `InsiderTrade` | 20 | Insider transactions + BE-derived fields |
+| `StockNews` | 7 | News articles |
+| `PressRelease` | 7 | Press releases |
+| `PriceTargetConsensus` | 3 | Analyst price target range |
+| `GradesConsensus` | 6 | Analyst grade distribution |
+| `EarningsCalendarDay` | 3 | Earnings grouped by day |
+| `EarningsCalendar` | 8 | Per-stock earnings entry |
+| `AuthResult` / `CurrentUser` | 6 | Auth payloads |
+| `Watchlist` | 3 | Watchlist row |
+| `StockReportItem` | 6 | Per-stock entry in a weekly report |
+| `WatchlistWeeklyReport` | 5 | Weekly watchlist report payload |
+| `ReportSummary` | 6 | Lightweight report listing entry |
+| `GenerateWatchlistReportResponse` | 2 | POST response (id + body) |
+| `GetReportResponse` | 2 | GET report response (type + content) |
+| `ReportType` | const | `'WatchlistWeekly'` discriminator |
+| `FinancialTableRow` | dynamic | Table row with `_chartData` for inline charts (in `types/index.ts`) |
+| `FinancialTableColumn` | 2 | `accessorKey` + `header` (in `types/index.ts`) |
+| `FinancialPeriod` | — | `'FY' \| 'quarter' \| 'Q1' \| 'Q2' \| 'Q3' \| 'Q4'` (in `types/index.ts`) |
 
 ---
 
