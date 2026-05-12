@@ -18,6 +18,12 @@ export interface QuietStockView {
 }
 
 /**
+ * Public shape of a `useWatchlistReport()` call.
+ * Use this when passing the composable instance down to child components.
+ */
+export type WatchlistReportInstance = ReturnType<typeof useWatchlistReport>
+
+/**
  * Orchestrates report state for a single watchlist. Reads/writes through the
  * Pinia store so multiple consumers stay in sync, and triggers API calls
  * lazily — nothing fetches until `ensureLoaded()` is called (typically when

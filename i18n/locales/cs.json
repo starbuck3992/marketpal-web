@@ -51,6 +51,10 @@
       "grid": "Dlaždice",
       "table": "Tabulka"
     },
+    "tabs": {
+      "stocks": "Akcie",
+      "report": "Report"
+    },
     "actions": {
       "create": "Vytvořit nový watchlist",
       "rename": "Přejmenovat",

@@ -11,23 +11,6 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <UButton
-          v-if="selected"
-          icon="i-lucide-plus"
-          color="primary"
-          size="sm"
-          class="cursor-pointer"
-          @click="openAddStockDialog"
-        >
-          <span class="hidden sm:inline">{{ $t('watchlist.actions.addStocks') }}</span>
-        </UButton>
-
-        <ViewToggle
-          v-if="selected && tickers.length > 0"
-          v-model="viewMode"
-          :items="viewToggleItems"
-        />
-
         <UPopover
           v-if="selected"
           mode="click"
@@ -95,46 +78,95 @@
       v-else-if="tickersStatus === 'error'"
       :retry="fetchTickers"
     />
-    <EmptyState
-      v-else-if="tickers.length === 0"
-      :title="$t('watchlist.noStocks.title')"
-      :description="$t('watchlist.noStocks.description')"
-      icon="i-lucide-chart-no-axes-combined"
-    >
-      <UButton
-        color="primary"
-        icon="i-lucide-plus"
-        class="cursor-pointer"
-        @click="openAddStockDialog"
-      >
-        {{ $t('watchlist.noStocks.cta') }}
-      </UButton>
-    </EmptyState>
-    <div v-else>
-      <div
-        v-if="viewMode === 'grid'"
-        class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
-      >
-        <WatchlistCard
-          v-for="ticker in tickers"
-          :key="ticker"
-          :ticker="ticker"
-          :summary="quotes[ticker]?.summary ?? null"
-          @remove="handleRemoveSingleTicker"
-        />
-      </div>
-      <WatchlistTableView
-        v-else
-        :tickers="tickers"
-        :quotes="quotes"
-        @remove="handleRemoveSingleTicker"
-      />
 
-      <WatchlistReportSection
-        v-if="selected"
-        :watchlist-id="selected.id"
-        :tickers="tickers"
-      />
+    <div v-else-if="selected">
+      <UTabs
+        v-model="activeTab"
+        :items="tabItems"
+        :unmount-on-hide="false"
+        variant="link"
+        class="w-full"
+        :ui="{
+          trigger: 'cursor-pointer shrink-0',
+          list: 'overflow-x-auto scrollbar-hide flex-nowrap',
+        }"
+      >
+        <template #stocks>
+          <div class="space-y-4 pt-2">
+            <div
+              v-if="tickers.length > 0"
+              class="flex flex-wrap items-center justify-end gap-2"
+            >
+              <UButton
+                icon="i-lucide-plus"
+                color="primary"
+                size="sm"
+                class="cursor-pointer"
+                @click="openAddStockDialog"
+              >
+                <span class="hidden sm:inline">{{ $t('watchlist.actions.addStocks') }}</span>
+              </UButton>
+
+              <ViewToggle
+                v-model="viewMode"
+                :items="viewToggleItems"
+              />
+            </div>
+
+            <EmptyState
+              v-if="tickers.length === 0"
+              :title="$t('watchlist.noStocks.title')"
+              :description="$t('watchlist.noStocks.description')"
+              icon="i-lucide-chart-no-axes-combined"
+            >
+              <UButton
+                color="primary"
+                icon="i-lucide-plus"
+                class="cursor-pointer"
+                @click="openAddStockDialog"
+              >
+                {{ $t('watchlist.noStocks.cta') }}
+              </UButton>
+            </EmptyState>
+
+            <div
+              v-else-if="viewMode === 'grid'"
+              class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
+            >
+              <WatchlistCard
+                v-for="ticker in tickers"
+                :key="ticker"
+                :ticker="ticker"
+                :summary="quotes[ticker]?.summary ?? null"
+                @remove="handleRemoveSingleTicker"
+              />
+            </div>
+
+            <WatchlistTableView
+              v-else
+              :tickers="tickers"
+              :quotes="quotes"
+              @remove="handleRemoveSingleTicker"
+            />
+          </div>
+        </template>
+
+        <template #report>
+          <div class="space-y-4 pt-2">
+            <WatchlistReportActions
+              :report="report"
+              :has-tickers="tickers.length > 0"
+              @generate="handleGenerateReport"
+              @select-report="handleSelectReport"
+            />
+
+            <WatchlistReportSection
+              :report="report"
+              @generate="handleGenerateReport"
+            />
+          </div>
+        </template>
+      </UTabs>
     </div>
 
     <WatchlistNameDialog
@@ -174,6 +206,9 @@ import { useUiSessionStore } from '~/stores/uiSession'
 definePageMeta({ layout: 'default' })
 
 const { t } = useI18n()
+const route = useRoute()
+const router = useRouter()
+const toast = useToast()
 const auth = useAuthStore()
 const uiSession = useUiSessionStore()
 
@@ -204,6 +239,78 @@ const viewMode = computed({
   get: () => uiSession.watchlistViewMode,
   set: mode => uiSession.setWatchlistViewMode(mode),
 })
+
+// ── Tab state — synced with `?tab=` query param ─────────────────
+// `stocks` is the default, so we omit the query param for it to keep URLs
+// short. Only `?tab=report` appears in the URL.
+
+type WatchlistTab = 'stocks' | 'report'
+
+const activeTab = computed<WatchlistTab>({
+  get: () => (route.query.tab === 'report' ? 'report' : 'stocks'),
+  set: (value) => {
+    const nextQuery = { ...route.query }
+    if (value === 'report') nextQuery.tab = 'report'
+    else delete nextQuery.tab
+    router.replace({ query: nextQuery })
+  },
+})
+
+const tabItems = computed(() => [
+  {
+    label: t('watchlist.tabs.stocks'),
+    value: 'stocks',
+    slot: 'stocks',
+    icon: 'i-lucide-list',
+  },
+  {
+    label: t('watchlist.tabs.report'),
+    value: 'report',
+    slot: 'report',
+    icon: 'i-lucide-newspaper',
+  },
+])
+
+// ── Report orchestration ────────────────────────────────────────
+// The composable instance is created once on the page so both the action bar
+// (Generate + history dropdown) and the content area see the same reactive
+// state. The Pinia store underneath would deduplicate even if it were called
+// twice, but a single instance also dedupes loading flags.
+
+const reportWatchlistId = computed(() => selected.value?.id ?? '')
+const report = useWatchlistReport(reportWatchlistId)
+
+// Lazy-load report history the first time the user switches to the Report
+// tab (or arrives via `?tab=report` deep link). `ensureLoaded` is idempotent.
+watch(
+  [activeTab, reportWatchlistId],
+  ([tab, watchlistId]) => {
+    if (tab === 'report' && watchlistId) report.ensureLoaded()
+  },
+  { immediate: true },
+)
+
+async function handleGenerateReport() {
+  if (!selected.value) return
+  try {
+    await report.generate()
+    toast.add({
+      title: t('watchlist.report.toast.generated'),
+      color: 'success',
+      icon: 'i-lucide-sparkles',
+    })
+  } catch {
+    toast.add({
+      title: t('watchlist.report.errors.generic'),
+      color: 'error',
+      icon: 'i-lucide-alert-triangle',
+    })
+  }
+}
+
+async function handleSelectReport(reportId: string) {
+  await report.selectReport(reportId)
+}
 
 onMounted(() => {
   if (auth.isAuthenticated) fetchAll()
