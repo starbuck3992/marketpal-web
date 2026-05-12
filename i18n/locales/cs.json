@@ -95,6 +95,45 @@
       "duplicateName": "Watchlist s tímto názvem už existuje.",
       "invalidName": "Název musí mít 1–50 znaků.",
       "generic": "Operace se nepodařila. Zkuste to znovu."
+    },
+    "report": {
+      "title": "Týdenní report",
+      "weekOf": "Týden {start} – {end}",
+      "generate": "Vygenerovat report",
+      "generating": "Generuje se…",
+      "alreadyGenerated": "Pro tento týden už report máš",
+      "history": "Historie",
+      "placeholder": {
+        "title": "Vygeneruj svůj první týdenní report",
+        "description": "Týdenní report ti shrne, co se ve tvém watchlistu dělo:",
+        "bullets": {
+          "summary": "Souhrn klíčových událostí",
+          "moves": "Pohyby cen a co je hnalo",
+          "watch": "Co sledovat dál"
+        },
+        "cta": "Vygenerovat první report"
+      },
+      "summary": "Souhrn týdne",
+      "stocks": "Významné pohyby",
+      "drivers": "Co hnalo pohyb",
+      "watchPoints": "Co sledovat",
+      "quietStocks": "Klidný týden",
+      "stub": {
+        "title": "Klidný týden",
+        "description": "Žádné významné události v tomto týdnu."
+      },
+      "outlook": {
+        "Bullish": "Bullish",
+        "Bearish": "Bearish",
+        "Neutral": "Neutral"
+      },
+      "toast": {
+        "generated": "Nový report vygenerován"
+      },
+      "errors": {
+        "generic": "Generování se nepodařilo. Zkus to znovu.",
+        "notFound": "Watchlist nebyl nalezen."
+      }
     }
   },
   "calendar": {

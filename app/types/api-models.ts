@@ -798,12 +798,14 @@ export interface StockReportItem {
 }
 
 // Body of a generated weekly watchlist report.
+// `stocks` and `quietStocks` may come back as `null` when Claude returns no
+// entries in that bucket — treat them as empty arrays on the FE.
 export interface WatchlistWeeklyReport {
   weekStart: string
   weekEnd: string
   summary: string
-  stocks: StockReportItem[]
-  quietStocks: string[]
+  stocks: StockReportItem[] | null
+  quietStocks: string[] | null
 }
 
 // GET /reports/watchlist/{watchlistId} → ReportSummary[]

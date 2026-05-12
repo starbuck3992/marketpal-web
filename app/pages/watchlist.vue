@@ -129,6 +129,12 @@
         :quotes="quotes"
         @remove="handleRemoveSingleTicker"
       />
+
+      <WatchlistReportSection
+        v-if="selected"
+        :watchlist-id="selected.id"
+        :tickers="tickers"
+      />
     </div>
 
     <WatchlistNameDialog

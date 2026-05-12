@@ -40,31 +40,50 @@ app/
 │   └── landing.vue               # Minimal fullscreen wrapper
 ├── components/
 │   ├── Search.vue                # Debounced stock search (UDashboardSearch)
-│   ├── StockHeading.vue          # Stock info header + 8 stat items
 │   ├── StockLogo.vue             # Logo with first-char fallback
-│   ├── StockStatItem.vue         # Reusable stat display (label + value)
-│   ├── FinancialTable.vue        # Sticky table + inline popover charts
-│   ├── ChartCard.vue             # Chart wrapper with range selector
-│   ├── CollapsibleSection.vue    # Expandable section with localStorage
-│   ├── TabSkeleton.vue           # Loading skeleton mimicking chart layout
 │   ├── EmptyState.vue            # No data fallback
 │   ├── ErrorState.vue            # Error with retry + go home
-│   ├── UserMenu.vue              # Demo user popover (no auth yet)
-│   └── stock/
-│       ├── FinancialsTab.vue     # Revenue, EPS charts + income table
-│       ├── MarginsTab.vue        # Margin trends area chart + table
-│       ├── BalanceSheetTab.vue   # Assets/Liabilities + Debt/Equity
-│       └── CashFlowTab.vue      # Operating/Investing/Financing breakdown
+│   ├── TabSkeleton.vue           # Loading skeleton mimicking chart layout
+│   ├── UserMenu.vue              # Authed user popover + logout
+│   ├── stock/                    # Stock detail page widgets (Heading, tabs, picker)
+│   ├── watchlist/
+│   │   ├── Card.vue              # Grid card (logo, change, price)
+│   │   ├── TableView.vue         # Tabular view across all tickers
+│   │   ├── Selector.vue          # Watchlist switcher dropdown
+│   │   ├── NameDialog.vue        # Create / rename dialog
+│   │   ├── DeleteDialog.vue      # Delete confirmation
+│   │   ├── AddStockDialog.vue    # Add tickers dialog
+│   │   └── report/               # Weekly report (see Architecture Patterns ▸ Watchlist Report)
+│   │       ├── Section.vue       # Root collapsible; lazy-load + Generate now
+│   │       ├── Summary.vue       # Intro paragraph (souhrn týdne)
+│   │       ├── StockCard.vue     # One significant stock (headline + drivers + watch points)
+│   │       ├── OutlookBadge.vue  # Bullish / Bearish / Neutral pill
+│   │       ├── HistoryDropdown.vue # Pick older week
+│   │       ├── QuietList.vue     # Quiet tickers as chips
+│   │       ├── Placeholder.vue   # Empty state (never generated)
+│   │       ├── StubState.vue     # "Klidný týden" when stocks is empty
+│   │       └── Skeleton.vue      # Generating / loading skeleton
+│   └── calendar/                 # Earnings calendar widgets
 ├── composables/
-│   ├── useFormatters.ts          # Intl number formatting (price, pct, compact)
+│   ├── useFormatters.ts          # Intl + Luxon number/date formatting
 │   ├── useFinancialFetch.ts      # Generic financial data fetcher + caching
 │   ├── useIncomeData.ts          # Income statement charts + table rows
 │   ├── useBalanceData.ts         # Balance sheet charts + table rows
 │   ├── useCashFlowData.ts        # Cash flow charts + table rows
 │   ├── useChartTheme.ts          # Colors, categories, formatters, range utils
-│   └── usePopularStocks.ts       # Static popular stocks list (6 tickers)
+│   ├── usePopularStocks.ts       # Static popular stocks list (6 tickers)
+│   ├── useWatchlists.ts          # Watchlist CRUD + selection
+│   ├── useWatchlistStocks.ts     # Tickers in a single watchlist
+│   ├── useWatchlistQuotes.ts     # Bulk /stocks summaries keyed by ticker
+│   ├── useWatchlistReport.ts     # State + orchestration for weekly report
+│   └── useWatchlistReportApi.ts  # Raw report endpoint calls
+├── stores/
+│   ├── auth.ts                   # Current user + Discord login flow
+│   ├── uiSession.ts              # Persisted UI flags (view mode, filters)
+│   └── watchlistReport.ts        # In-memory cache of reports + ticker metadata
 ├── types/
-│   └── api-models.ts             # All API response interfaces + constants
+│   ├── api-models.ts             # All API response interfaces + constants
+│   └── index.ts                  # FinancialPeriod, FinancialTableRow/Column
 ├── plugins/
 │   └── pinia-persisted.ts        # Pinia localStorage persistence
 ├── assets/css/
@@ -159,10 +178,37 @@ const range = ref('5Y')
 
 ### State Management Rules
 
-- **No Pinia stores exist yet** — only the persistence plugin is installed.
+- **Pinia stores** exist for cross-page state — `auth` (current user), `uiSession` (view mode / filters, `persist: true`), `watchlistReport` (in-memory report + metadata cache, **no** persistence).
 - **Local state** — `ref()` and `computed()` in composables and components.
-- **UI persistence** — `localStorage` for CollapsibleSection open/close state.
+- **`useState`** — used by `useWatchlists`/`useWatchlistStocks` to share state across composable invocations without going full Pinia.
+- **UI persistence** — `localStorage` for selected watchlist id; report section uses default-collapsed each session.
 - **Props → composable refs** — always use `toRef(props, 'key')` when passing props to composables.
+
+### Watchlist Report Pattern
+
+The weekly report feature consumes `WatchlistWeekly` reports from BE. Lives under `app/components/watchlist/report/`. Key conventions:
+
+```
+watchlist.vue
+  └─ <WatchlistReportSection :watchlist-id :tickers />
+        ├─ uses useWatchlistReport(watchlistId)        ← state + actions
+        │     └─ uses useWatchlistReportApi()           ← raw fetch calls
+        │     └─ reads/writes useWatchlistReportStore   ← Pinia cache
+        ├─ lazy fetch: `ensureLoaded()` runs only after first expand
+        ├─ Generate now button:
+        │     - disabled when latest report already covers the most recent
+        │       completed Mon–Sun (computed via Luxon, mirroring BE)
+        │     - hidden when watchlist has 0 tickers (avoids 400 BadRequest)
+        │     - toast on success / failure via `useToast()`
+        ├─ History dropdown — sorted desc by `periodStart`
+        └─ Bulk ticker metadata via `/stocks?tickers=...` after every
+           report load; skips tickers already in `store.metadataByTicker`
+
+Stub state (`stocks.length === 0 && quietStocks.length > 0`) → render
+`StubState.vue` instead of card grid + quiet list. Never render `0 cards`.
+```
+
+The report section follows the page's existing flow (TabSkeleton → ErrorState → content → EmptyState). Outlook badges (Bullish/Bearish/Neutral) use `bg-success-100 / bg-error-100 / bg-elevated` from the existing color tokens — never hardcode hex.
 
 ---
 
@@ -366,21 +412,18 @@ Every data-dependent view follows this template order:
 
 ## What Is Not Yet Built
 
-- User authentication (login, register, JWT/session)
-- User portfolios and watchlists
 - News and sentiment feed
 - Sidebar navigation (prepared in layout, currently hidden)
 - English locale and language switcher
 - Real search suggestions/autocomplete from API
 - Pagination on any list views
-- Pinia stores for user preferences and portfolio state
+- Watchlist report ON/OFF toggle + token billing (BE flag + cron auto-generate)
+- Country pie chart / composition breakdown of watchlist (needs `country` in `StockSummary` from BE)
 - Tests (unit, integration, e2e) — **zero test coverage**
 - CI/CD pipeline
 - PWA / service worker
 - Dark mode chart color variants
-- Stock comparison view
 - Historical price charts (candlestick/line)
-- Dividend and earnings calendar
 - Mobile app (potential React Native or Capacitor)
 
 ---
