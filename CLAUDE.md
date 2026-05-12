@@ -40,50 +40,31 @@ app/
 │   └── landing.vue               # Minimal fullscreen wrapper
 ├── components/
 │   ├── Search.vue                # Debounced stock search (UDashboardSearch)
+│   ├── StockHeading.vue          # Stock info header + 8 stat items
 │   ├── StockLogo.vue             # Logo with first-char fallback
+│   ├── StockStatItem.vue         # Reusable stat display (label + value)
+│   ├── FinancialTable.vue        # Sticky table + inline popover charts
+│   ├── ChartCard.vue             # Chart wrapper with range selector
+│   ├── CollapsibleSection.vue    # Expandable section with localStorage
+│   ├── TabSkeleton.vue           # Loading skeleton mimicking chart layout
 │   ├── EmptyState.vue            # No data fallback
 │   ├── ErrorState.vue            # Error with retry + go home
-│   ├── TabSkeleton.vue           # Loading skeleton mimicking chart layout
-│   ├── UserMenu.vue              # Authed user popover + logout
-│   ├── stock/                    # Stock detail page widgets (Heading, tabs, picker)
-│   ├── watchlist/
-│   │   ├── Card.vue              # Grid card (logo, change, price)
-│   │   ├── TableView.vue         # Tabular view across all tickers
-│   │   ├── Selector.vue          # Watchlist switcher dropdown
-│   │   ├── NameDialog.vue        # Create / rename dialog
-│   │   ├── DeleteDialog.vue      # Delete confirmation
-│   │   ├── AddStockDialog.vue    # Add tickers dialog
-│   │   └── report/               # Weekly report (see Architecture Patterns ▸ Watchlist Report)
-│   │       ├── Section.vue       # Root collapsible; lazy-load + Generate now
-│   │       ├── Summary.vue       # Intro paragraph (souhrn týdne)
-│   │       ├── StockCard.vue     # One significant stock (headline + drivers + watch points)
-│   │       ├── OutlookBadge.vue  # Bullish / Bearish / Neutral pill
-│   │       ├── HistoryDropdown.vue # Pick older week
-│   │       ├── QuietList.vue     # Quiet tickers as chips
-│   │       ├── Placeholder.vue   # Empty state (never generated)
-│   │       ├── StubState.vue     # "Klidný týden" when stocks is empty
-│   │       └── Skeleton.vue      # Generating / loading skeleton
-│   └── calendar/                 # Earnings calendar widgets
+│   ├── UserMenu.vue              # Demo user popover (no auth yet)
+│   └── stock/
+│       ├── FinancialsTab.vue     # Revenue, EPS charts + income table
+│       ├── MarginsTab.vue        # Margin trends area chart + table
+│       ├── BalanceSheetTab.vue   # Assets/Liabilities + Debt/Equity
+│       └── CashFlowTab.vue      # Operating/Investing/Financing breakdown
 ├── composables/
-│   ├── useFormatters.ts          # Intl + Luxon number/date formatting
+│   ├── useFormatters.ts          # Intl number formatting (price, pct, compact)
 │   ├── useFinancialFetch.ts      # Generic financial data fetcher + caching
 │   ├── useIncomeData.ts          # Income statement charts + table rows
 │   ├── useBalanceData.ts         # Balance sheet charts + table rows
 │   ├── useCashFlowData.ts        # Cash flow charts + table rows
 │   ├── useChartTheme.ts          # Colors, categories, formatters, range utils
-│   ├── usePopularStocks.ts       # Static popular stocks list (6 tickers)
-│   ├── useWatchlists.ts          # Watchlist CRUD + selection
-│   ├── useWatchlistStocks.ts     # Tickers in a single watchlist
-│   ├── useWatchlistQuotes.ts     # Bulk /stocks summaries keyed by ticker
-│   ├── useWatchlistReport.ts     # State + orchestration for weekly report
-│   └── useWatchlistReportApi.ts  # Raw report endpoint calls
-├── stores/
-│   ├── auth.ts                   # Current user + Discord login flow
-│   ├── uiSession.ts              # Persisted UI flags (view mode, filters)
-│   └── watchlistReport.ts        # In-memory cache of reports + ticker metadata
+│   └── usePopularStocks.ts       # Static popular stocks list (6 tickers)
 ├── types/
-│   ├── api-models.ts             # All API response interfaces + constants
-│   └── index.ts                  # FinancialPeriod, FinancialTableRow/Column
+│   └── api-models.ts             # All API response interfaces + constants
 ├── plugins/
 │   └── pinia-persisted.ts        # Pinia localStorage persistence
 ├── assets/css/
@@ -178,37 +159,10 @@ const range = ref('5Y')
 
 ### State Management Rules
 
-- **Pinia stores** exist for cross-page state — `auth` (current user), `uiSession` (view mode / filters, `persist: true`), `watchlistReport` (in-memory report + metadata cache, **no** persistence).
+- **No Pinia stores exist yet** — only the persistence plugin is installed.
 - **Local state** — `ref()` and `computed()` in composables and components.
-- **`useState`** — used by `useWatchlists`/`useWatchlistStocks` to share state across composable invocations without going full Pinia.
-- **UI persistence** — `localStorage` for selected watchlist id; report section uses default-collapsed each session.
+- **UI persistence** — `localStorage` for CollapsibleSection open/close state.
 - **Props → composable refs** — always use `toRef(props, 'key')` when passing props to composables.
-
-### Watchlist Report Pattern
-
-The weekly report feature consumes `WatchlistWeekly` reports from BE. Lives under `app/components/watchlist/report/`. Key conventions:
-
-```
-watchlist.vue
-  └─ <WatchlistReportSection :watchlist-id :tickers />
-        ├─ uses useWatchlistReport(watchlistId)        ← state + actions
-        │     └─ uses useWatchlistReportApi()           ← raw fetch calls
-        │     └─ reads/writes useWatchlistReportStore   ← Pinia cache
-        ├─ lazy fetch: `ensureLoaded()` runs only after first expand
-        ├─ Generate now button:
-        │     - disabled when latest report already covers the most recent
-        │       completed Mon–Sun (computed via Luxon, mirroring BE)
-        │     - hidden when watchlist has 0 tickers (avoids 400 BadRequest)
-        │     - toast on success / failure via `useToast()`
-        ├─ History dropdown — sorted desc by `periodStart`
-        └─ Bulk ticker metadata via `/stocks?tickers=...` after every
-           report load; skips tickers already in `store.metadataByTicker`
-
-Stub state (`stocks.length === 0 && quietStocks.length > 0`) → render
-`StubState.vue` instead of card grid + quiet list. Never render `0 cards`.
-```
-
-The report section follows the page's existing flow (TabSkeleton → ErrorState → content → EmptyState). Outlook badges (Bullish/Bearish/Neutral) use `bg-success-100 / bg-error-100 / bg-elevated` from the existing color tokens — never hardcode hex.
 
 ---
 
@@ -226,73 +180,24 @@ Configured in `nuxt.config.ts` via `runtimeConfig.public.apiBase`.
 
 | Method | Path | Returns | Used In |
 |--------|------|---------|---------|
-| GET | `/stocks/search?query=` | `StockSearchResult[]` | Search.vue |
-| GET | `/stocks?tickers=AAPL,MSFT` | `StockSummary[]` | watchlist/home views |
+| GET | `/stocks/search?query=&limit=10` | `StockSearchResult[]` | Search.vue |
 | GET | `/stocks/{ticker}` | `StockDetail` | stocks/[symbol].vue |
-| GET | `/stocks/{ticker}/income-statements?period=FY&fiscalYearFrom=2022` | `IncomeStatement[]` | useIncomeData |
-| GET | `/stocks/{ticker}/balance-sheets?period=FY&fiscalYearFrom=2022` | `BalanceSheet[]` | useBalanceData |
-| GET | `/stocks/{ticker}/cash-flow-statements?period=FY&fiscalYearFrom=2022` | `CashFlowStatement[]` | useCashFlowData |
-| GET | `/stocks/{ticker}/key-metrics?period=FY&fiscalYearFrom=2022` | `KeyMetrics[]` | useKeyMetricsData |
-| GET | `/stocks/{ticker}/ratios?period=FY&fiscalYearFrom=2022` | `Ratios[]` | useMarginsData / ratios views |
-| GET | `/stocks/{ticker}/revenue-product-segmentation?period=annual&fiscalYearFrom=2022` | `RevenueProductSegmentation[]` | useSegmentationData |
-| GET | `/stocks/{ticker}/revenue-geographic-segmentation?period=annual&fiscalYearFrom=2022` | `RevenueGeographicSegmentation[]` | useSegmentationData |
-| GET | `/stocks/{ticker}/analyst-estimates?period=FY&fiscalYearFrom=2022` | `AnalystEstimate[]` | useAnalystEstimates |
-| GET | `/stocks/{ticker}/historical-price?from=&to=` | `HistoricalPrice[]` | price chart |
-| GET | `/stocks/{ticker}/insider-trading?from=&to=` | `InsiderTrade[]` | insider trading view |
-| GET | `/stocks/{ticker}/news?limit=20&page=0` | `StockNews[]` | news feed |
-| GET | `/stocks/{ticker}/press-releases?limit=20&page=0` | `PressRelease[]` | press release feed |
-| GET | `/stocks/{ticker}/analysts/price-target-consensus` | `PriceTargetConsensus` | analyst consensus card |
-| GET | `/stocks/{ticker}/analysts/grades-consensus` | `GradesConsensus` | analyst consensus card |
-| GET | `/earnings-calendar?from=&to=&limit=5&tickers[]=` | `EarningsCalendarDay[]` | earnings calendar |
-| POST | `/auth/discord` | `AuthResult` | Discord login |
-| POST | `/auth/logout` | — | logout |
-| GET | `/auth/me` | `CurrentUser` | current user |
-| GET | `/watchlist` | `Watchlist[]` | watchlist list |
-| POST | `/watchlist` | `CreateWatchlistResponse` | create watchlist |
-| PATCH | `/watchlist/{id}` | 204 | rename watchlist |
-| DELETE | `/watchlist/{id}` | 204 | delete watchlist |
-| GET | `/watchlist/{id}/stocks` | `string[]` | watchlist tickers |
-| POST | `/watchlist/{id}/stocks` | `AddStocksToWatchlistResponse` | add tickers |
-| DELETE | `/watchlist/{id}/stocks` | `RemoveStocksFromWatchlistResponse` | remove tickers |
-| GET | `/watchlist/contains/{ticker}` | `Watchlist[]` | watchlist membership |
-| POST | `/reports/watchlist/{watchlistId}/weekly` | `GenerateWatchlistReportResponse` | generate weekly report |
-| GET | `/reports/watchlist/{watchlistId}` | `ReportSummary[]` | list reports for watchlist |
-| GET | `/reports/{id}` | `GetReportResponse` | fetch report detail |
+| GET | `/stocks/{ticker}/income-statements?period=FY&limit=10` | `IncomeStatement[]` | useIncomeData |
+| GET | `/stocks/{ticker}/balance-sheets?period=FY&limit=10` | `BalanceSheet[]` | useBalanceData |
+| GET | `/stocks/{ticker}/cash-flow-statements?period=FY&limit=10` | `CashFlowStatement[]` | useCashFlowData |
 
 ### Type Models (`types/api-models.ts`)
 
 | Interface | Fields | Purpose |
 |-----------|--------|---------|
 | `StockSearchResult` | 6 | Search results list |
-| `StockSummary` | 11 | Lightweight list view (watchlists, comparisons) |
-| `StockDetail` | 26 | Full stock profile + quote |
-| `IncomeStatement` | 35 + 31 YoY | Revenue, expenses, EPS, EBITDA |
-| `BalanceSheet` | 57 + 53 YoY | Assets, liabilities, equity, debt |
-| `CashFlowStatement` | 43 + 39 YoY | Operating, investing, financing flows |
-| `KeyMetrics` | 47 + 42 YoY | EV, returns, yields, capex ratios |
-| `Ratios` | 60 + 56 YoY | Margins, turnover, liquidity, valuation, leverage |
-| `RevenueProductSegmentation` | 5 | Revenue by product segment |
-| `RevenueGeographicSegmentation` | 5 | Revenue by region |
-| `HistoricalPrice` | 3 | Daily EOD price + volume |
-| `AnalystEstimate` | 16 | Revenue/EBITDA/EPS analyst estimates |
-| `InsiderTrade` | 20 | Insider transactions + BE-derived fields |
-| `StockNews` | 7 | News articles |
-| `PressRelease` | 7 | Press releases |
-| `PriceTargetConsensus` | 3 | Analyst price target range |
-| `GradesConsensus` | 6 | Analyst grade distribution |
-| `EarningsCalendarDay` | 3 | Earnings grouped by day |
-| `EarningsCalendar` | 8 | Per-stock earnings entry |
-| `AuthResult` / `CurrentUser` | 6 | Auth payloads |
-| `Watchlist` | 3 | Watchlist row |
-| `StockReportItem` | 6 | Per-stock entry in a weekly report |
-| `WatchlistWeeklyReport` | 5 | Weekly watchlist report payload |
-| `ReportSummary` | 6 | Lightweight report listing entry |
-| `GenerateWatchlistReportResponse` | 2 | POST response (id + body) |
-| `GetReportResponse` | 2 | GET report response (type + content) |
-| `ReportType` | const | `'WatchlistWeekly'` discriminator |
-| `FinancialTableRow` | dynamic | Table row with `_chartData` for inline charts (in `types/index.ts`) |
-| `FinancialTableColumn` | 2 | `accessorKey` + `header` (in `types/index.ts`) |
-| `FinancialPeriod` | — | `'FY' \| 'quarter' \| 'Q1' \| 'Q2' \| 'Q3' \| 'Q4'` (in `types/index.ts`) |
+| `StockDetail` | 61 | Full stock profile + quote |
+| `IncomeStatement` | 47 | Revenue, expenses, EPS, EBITDA |
+| `BalanceSheet` | 65 | Assets, liabilities, equity, debt |
+| `CashFlowStatement` | 50 | Operating, investing, financing flows |
+| `FinancialTableRow` | dynamic | Table row with `_chartData` for inline charts |
+| `FinancialTableColumn` | 2 | `accessorKey` + `header` |
+| `FinancialPeriod` | — | `'FY' \| 'quarter'` |
 
 ---
 
@@ -412,18 +317,21 @@ Every data-dependent view follows this template order:
 
 ## What Is Not Yet Built
 
+- User authentication (login, register, JWT/session)
+- User portfolios and watchlists
 - News and sentiment feed
 - Sidebar navigation (prepared in layout, currently hidden)
 - English locale and language switcher
 - Real search suggestions/autocomplete from API
 - Pagination on any list views
-- Watchlist report ON/OFF toggle + token billing (BE flag + cron auto-generate)
-- Country pie chart / composition breakdown of watchlist (needs `country` in `StockSummary` from BE)
+- Pinia stores for user preferences and portfolio state
 - Tests (unit, integration, e2e) — **zero test coverage**
 - CI/CD pipeline
 - PWA / service worker
 - Dark mode chart color variants
+- Stock comparison view
 - Historical price charts (candlestick/line)
+- Dividend and earnings calendar
 - Mobile app (potential React Native or Capacitor)
 
 ---

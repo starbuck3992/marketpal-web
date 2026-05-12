@@ -7,14 +7,14 @@ export function useKeyMetricsData(
   period: Ref<FinancialPeriod>,
   stockCurrency: Ref<string> = ref(''),
 ) {
-  const fiscalYearFrom = computed(() => new Date().getFullYear() - 5)
+  const fetchLimit = computed(() => (period.value === 'quarter' ? 20 : 5))
 
   const { data: metricsRaw, error: metricsError, status: metricsStatus, refresh: refreshMetrics } = useLazyAPI<KeyMetrics[]>(
-    () => `/stocks/${symbol.value}/key-metrics?period=${period.value}&fiscalYearFrom=${fiscalYearFrom.value}`,
+    () => `/stocks/${symbol.value}/key-metrics?period=${period.value}&limit=${fetchLimit.value}`,
     { server: false },
   )
   const { data: ratiosRaw, error: ratiosError, status: ratiosStatus, refresh: refreshRatios } = useLazyAPI<Ratios[]>(
-    () => `/stocks/${symbol.value}/ratios?period=${period.value}&fiscalYearFrom=${fiscalYearFrom.value}`,
+    () => `/stocks/${symbol.value}/ratios?period=${period.value}&limit=${fetchLimit.value}`,
     { server: false },
   )
 

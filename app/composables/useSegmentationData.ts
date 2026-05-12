@@ -22,11 +22,11 @@ function fetchSegmentation<T extends SegData>(
   const apiPeriod = computed(() =>
     period.value === 'FY' ? 'annual' : 'quarter',
   )
-  const fiscalYearFrom = computed(() => new Date().getFullYear() - 5)
+  const fetchLimit = computed(() => (period.value === 'quarter' ? 20 : 10))
 
   const { data, error, status, refresh } = useLazyAPI<T[]>(
     () =>
-      `/stocks/${symbol.value}/${endpoint}?period=${apiPeriod.value}&fiscalYearFrom=${fiscalYearFrom.value}`,
+      `/stocks/${symbol.value}/${endpoint}?period=${apiPeriod.value}&limit=${fetchLimit.value}`,
     { server: false },
   )
 
