@@ -22,13 +22,11 @@ export function useFinancialFetch<T extends HasPeriodAndYear>(
   stockCurrency: Ref<string> = ref(''),
 ) {
   const { formatCompact } = useFormatters()
-  // 5 visible years (or 20 quarters); BE imports 6 and consumes the oldest internally
-  // so YoY growth is populated even on the earliest visible row.
-  const fetchLimit = computed(() => (period.value === 'quarter' ? 20 : 5))
+  const fiscalYearFrom = computed(() => new Date().getFullYear() - 5)
 
   const { data, error, status, refresh } = useLazyAPI<T[]>(
     () =>
-      `/stocks/${symbol.value}/${endpoint}?period=${period.value}&limit=${fetchLimit.value}`,
+      `/stocks/${symbol.value}/${endpoint}?period=${period.value}&fiscalYearFrom=${fiscalYearFrom.value}`,
     { server: false },
   )
 
