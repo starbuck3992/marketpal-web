@@ -397,6 +397,37 @@ export const GLOSSARY_TERMS: GlossaryTerm[] = [
     related: ['dividendYield', 'netIncome'],
   },
   {
+    id: 'revenueGrowth',
+    title: 'Revenue Growth',
+    aliases: ['Revenue Growth', 'Sales Growth', 'Růst tržeb', 'YoY Growth'],
+    category: 'growth',
+    formula: 'Revenue Growth = (Tržby aktuální − Tržby předchozí) / Tržby předchozí × 100 %',
+    definition:
+      'Meziroční růst tržeb (year-over-year). Základní ukazatel tempa rozvoje firmy — sleduje se obvykle kvartálně i ročně. Konzistentní dvouciferný růst je typický pro růstové firmy.',
+    related: ['revenue', 'cagr'],
+  },
+  {
+    id: 'cagr',
+    title: 'Compound Annual Growth Rate',
+    abbreviation: 'CAGR',
+    aliases: ['CAGR', 'Compound Annual Growth Rate', 'Složená roční míra růstu'],
+    category: 'growth',
+    formula: 'CAGR = (Konečná hodnota / Počáteční hodnota)^(1/n) − 1',
+    definition:
+      'Složená roční míra růstu za období n let. Vyhlazuje výkyvy a ukazuje průměrné roční tempo, jako by růst probíhal rovnoměrně. Standard pro porovnání víceletých trendů.',
+    related: ['revenueGrowth', 'epsGrowth'],
+  },
+  {
+    id: 'epsGrowth',
+    title: 'EPS Growth',
+    aliases: ['EPS Growth', 'Earnings Growth', 'Růst zisku na akcii'],
+    category: 'growth',
+    formula: 'EPS Growth = (EPS aktuální − EPS předchozí) / EPS předchozí × 100 %',
+    definition:
+      'Meziroční růst zisku na akcii. Klíčový pro hodnocení, zda firma reálně zvyšuje hodnotu pro akcionáře, ne jen tržby. Růst EPS rychlejší než růst tržeb naznačuje rostoucí marže nebo zpětné odkupy.',
+    related: ['eps', 'revenueGrowth'],
+  },
+  {
     id: 'incomeStatement',
     title: 'Income Statement',
     aliases: ['Income Statement', 'Výkaz zisku a ztráty', 'Profit and Loss'],

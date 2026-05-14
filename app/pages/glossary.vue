@@ -63,7 +63,7 @@ useSeoMeta({
 </script>
 
 <template>
-  <div class="max-w-4xl mx-auto px-4 sm:px-6 py-6 sm:py-10">
+  <div class="w-full px-4 sm:px-6 py-6 sm:py-10">
     <div class="mb-8">
       <h1 class="text-2xl sm:text-3xl font-bold text-highlighted tracking-tight">
         {{ $t('glossary.title') }}

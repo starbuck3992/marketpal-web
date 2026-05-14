@@ -4,7 +4,8 @@
     "stocks": "Stocks",
     "watchlist": "Watchlist",
     "calendar": "Calendar",
-    "compare": "Compare"
+    "compare": "Compare",
+    "glossary": "Glossary"
   },
   "compare": {
     "title": "Compare",
@@ -342,6 +343,30 @@
   "home": {
     "subtitle": "Stock analysis in one place",
     "popularStocks": "Popular stocks"
+  },
+  "glossary": {
+    "title": "Fintech glossary",
+    "subtitle": "Concise explanations of the key metrics, formulas, and concepts you'll encounter when analyzing stocks.",
+    "searchPlaceholder": "Search a term (e.g. P/E, EBITDA, ROE)…",
+    "empty": "No results for \"{query}\".",
+    "example": "Example",
+    "related": "Related",
+    "count": "{n} of {total} terms",
+    "metaTitle": "Fintech glossary | MarketPal",
+    "metaDescription": "Explanations of key financial metrics and concepts — P/E, EBITDA, ROE, FCF, current ratio, and more.",
+    "cat": {
+      "all": "All",
+      "valuation": "Valuation",
+      "profitability": "Profitability",
+      "liquidity": "Liquidity",
+      "leverage": "Leverage",
+      "efficiency": "Efficiency",
+      "growth": "Growth",
+      "perShare": "Per share",
+      "cashFlow": "Cash flow",
+      "statements": "Statements",
+      "general": "General"
+    }
   },
   "maintenance": {
     "title": "Maintenance in progress",
