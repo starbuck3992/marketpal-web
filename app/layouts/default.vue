@@ -94,6 +94,7 @@ const isHomeActive = computed(
 const isWatchlistActive = computed(() => route.path.startsWith('/watchlist'))
 const isCompareActive = computed(() => route.path.startsWith('/compare'))
 const isCalendarActive = computed(() => route.path.startsWith('/calendar'))
+const isGlossaryActive = computed(() => route.path.startsWith('/glossary'))
 
 const navItems = computed(() => [
   [
@@ -120,6 +121,12 @@ const navItems = computed(() => [
       icon: 'i-lucide-calendar-days',
       to: '/calendar',
       active: isCalendarActive.value,
+    },
+    {
+      label: t('nav.glossary'),
+      icon: 'i-lucide-book-marked',
+      to: '/glossary',
+      active: isGlossaryActive.value,
     },
   ],
 ])

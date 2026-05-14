@@ -4,7 +4,8 @@
     "stocks": "Akcie",
     "watchlist": "Watchlist",
     "calendar": "Kalendář",
-    "compare": "Porovnat"
+    "compare": "Porovnat",
+    "glossary": "Slovník"
   },
   "compare": {
     "title": "Porovnat",
@@ -367,6 +368,30 @@
   "home": {
     "subtitle": "Analýza akcií na jednom místě",
     "popularStocks": "Populární akcie"
+  },
+  "glossary": {
+    "title": "Slovník fintech pojmů",
+    "subtitle": "Stručná vysvětlení klíčových ukazatelů, vzorců a pojmů, na které narazíš při analýze akcií.",
+    "searchPlaceholder": "Hledat pojem (např. P/E, EBITDA, ROE)…",
+    "empty": "Pro „{query}\" nejsou žádné výsledky.",
+    "example": "Příklad",
+    "related": "Související",
+    "count": "{n} z {total} pojmů",
+    "metaTitle": "Slovník fintech pojmů | MarketPal",
+    "metaDescription": "Vysvětlení klíčových finančních ukazatelů a pojmů — P/E, EBITDA, ROE, FCF, current ratio a další.",
+    "cat": {
+      "all": "Vše",
+      "valuation": "Valuace",
+      "profitability": "Ziskovost",
+      "liquidity": "Likvidita",
+      "leverage": "Zadluženost",
+      "efficiency": "Efektivita",
+      "growth": "Růst",
+      "perShare": "Na akcii",
+      "cashFlow": "Cash Flow",
+      "statements": "Účetní výkazy",
+      "general": "Obecné"
+    }
   },
   "maintenance": {
     "title": "Probíhá údržba",
