@@ -155,7 +155,8 @@ const onLoginSuccess = async () => {
   navigateTo('/home', { replace: true })
 }
 
-const onLoginError = () => {
+const onLoginError = data => {
+  console.error(data)
   loginError.value = t('landing.notPatreonMember')
 }
 
