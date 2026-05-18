@@ -52,6 +52,10 @@
       "grid": "Grid",
       "table": "Table"
     },
+    "tabs": {
+      "stocks": "Stocks",
+      "report": "Report"
+    },
     "actions": {
       "create": "Create new list",
       "rename": "Rename",
@@ -96,6 +100,45 @@
       "duplicateName": "A watchlist with this name already exists.",
       "invalidName": "Name must be 1–50 characters.",
       "generic": "The operation failed. Please try again."
+    },
+    "report": {
+      "title": "Weekly report",
+      "weekOf": "Week of {start} – {end}",
+      "generate": "Generate report",
+      "generating": "Generating…",
+      "alreadyGenerated": "Report for this week already exists",
+      "history": "History",
+      "placeholder": {
+        "title": "Generate your first weekly report",
+        "description": "The weekly report summarises what happened across your watchlist:",
+        "bullets": {
+          "summary": "Summary of key events",
+          "moves": "Price moves and what drove them",
+          "watch": "What to watch next"
+        },
+        "cta": "Generate first report"
+      },
+      "summary": "Week summary",
+      "stocks": "Significant moves",
+      "drivers": "What drove the move",
+      "watchPoints": "What to watch",
+      "quietStocks": "Quiet this week",
+      "stub": {
+        "title": "Quiet week",
+        "description": "No notable events this week."
+      },
+      "outlook": {
+        "Bullish": "Bullish",
+        "Bearish": "Bearish",
+        "Neutral": "Neutral"
+      },
+      "toast": {
+        "generated": "New report generated"
+      },
+      "errors": {
+        "generic": "Generation failed. Please try again.",
+        "notFound": "Watchlist not found."
+      }
     }
   },
   "calendar": {

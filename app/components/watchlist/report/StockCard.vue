@@ -1,6 +1,6 @@
 <template>
   <article class="rounded-xl bg-elevated p-4 sm:p-5 border border-transparent hover:border-muted transition-colors">
-    <header class="flex items-center gap-3 mb-3">
+    <header class="flex flex-wrap items-center gap-x-3 gap-y-2 mb-3">
       <NuxtLink
         :to="`/stocks/${item.ticker}`"
         class="flex items-center gap-3 min-w-0 group cursor-pointer"
@@ -20,7 +20,7 @@
         </div>
       </NuxtLink>
 
-      <div class="flex items-center gap-2 ml-auto">
+      <div class="flex items-center gap-2">
         <span
           class="text-sm font-semibold tabular-nums"
           :class="priceChangeClass"
