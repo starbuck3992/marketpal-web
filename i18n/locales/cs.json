@@ -5,7 +5,8 @@
     "watchlist": "Watchlist",
     "calendar": "Kalendář",
     "compare": "Porovnat",
-    "glossary": "Slovník"
+    "glossary": "Slovník",
+    "pricing": "Ceník"
   },
   "compare": {
     "title": "Porovnat",
@@ -181,7 +182,46 @@
   },
   "user": {
     "login": "Přihlásit se",
-    "logout": "Odhlásit se"
+    "logout": "Odhlásit se",
+    "subscription": "Předplatné",
+    "managePlan": "Spravovat předplatné",
+    "upgradePlan": "Upgradovat plán",
+    "changePassword": "Změnit heslo",
+    "currentPassword": "Aktuální heslo",
+    "newPassword": "Nové heslo",
+    "confirmPassword": "Potvrdit nové heslo",
+    "passwordChanged": "Heslo bylo úspěšně změněno",
+    "passwordMismatch": "Hesla se neshodují"
+  },
+  "auth": {
+    "errors": {
+      "invalidEmail": "Zadejte platnou e-mailovou adresu",
+      "passwordRequired": "Zadejte heslo",
+      "weakPassword": "Heslo musí mít alespoň 8 znaků, písmeno a číslici",
+      "invalidUsername": "Uživatelské jméno musí mít 3–32 znaků (písmena, číslice, podtržítka)",
+      "emailAlreadyUsed": "Tento e-mail je již registrován",
+      "invalidCredentials": "Neplatný e-mail nebo heslo",
+      "generic": "Něco se pokazilo. Zkuste to znovu.",
+      "noPasswordSet": "Změna hesla není dostupná pro účty přes Discord",
+      "wrongCurrentPassword": "Aktuální heslo je nesprávné",
+      "weakNewPassword": "Nové heslo musí mít alespoň 8 znaků, písmeno a číslici"
+    }
+  },
+  "subscription": {
+    "tier": {
+      "Tier1": "Tier 1",
+      "Tier2": "Tier 2",
+      "Tier3": "Tier 3"
+    },
+    "badge": {
+      "premium": "Premium"
+    },
+    "checkout": {
+      "redirecting": "Přesměrování na platbu…"
+    },
+    "portal": {
+      "redirecting": "Přesměrování na správu předplatného…"
+    }
   },
   "stockDetail": {
     "overview": "Přehled instrumentu",
@@ -393,6 +433,33 @@
       "general": "Obecné"
     }
   },
+  "pricing": {
+    "title": "Ceník",
+    "subtitle": "Vyber si plán, který ti nejlépe vyhovuje",
+    "metaTitle": "Ceník | MarketPal",
+    "metaDescription": "Cenové plány MarketPal — vyberte si plán pro analýzu akcií, watchlisty a týdenní reporty.",
+    "month": "měsíc",
+    "subscribe": "Předplatit",
+    "popular": "Nejoblíbenější",
+    "patreonIncluded": "Zahrnuto v členství",
+    "free": "Zdarma",
+    "standard": "Standardní",
+    "patreonSaving": "Členové Chytrá Opice ušetří 240 Kč/měsíc na Tier 2 a Tier 3",
+    "patreonNote": "Slevy pro členy Chytrá Opice — propoj si Discord s Patreon pro aktivaci",
+    "currentPlan": "Aktuální plán",
+    "switchPlan": "Změnit plán",
+    "tokens": "tokenů",
+    "tokensPerMonth": "tokenů / měsíc",
+    "active": "aktivní",
+    "tokensExplainer": "Tokeny se spotřebovávají při generování AI reportů, analýz a dalších pokročilých funkcí. Obnovují se každý měsíc.",
+    "allPlansInclude": "Všechny plány zahrnují analýzu akcií, finanční data, watchlisty a týdenní reporty."
+  },
+  "tokenLimit": {
+    "title": "Nedostatek tokenů",
+    "description": "Na tuto akci nemáš dostatek tokenů. Upgraduj svůj plán pro více tokenů měsíčně.",
+    "upgrade": "Zobrazit plány",
+    "dismiss": "Zavřít"
+  },
   "maintenance": {
     "title": "Probíhá údržba",
     "description": "Pracujeme na vylepšeních. Brzy budeme zpět.",
@@ -406,6 +473,17 @@
     "discordCta": "Pokračovat přes Discord",
     "noDiscord": "Ještě nemáš Discord?",
     "joinPatreon": "Přidej se k nám tady!",
-    "notPatreonMember": "Nejsi členem Patreon komunity Chytrá Opice."
+    "notPatreonMember": "Nejsi členem Patreon komunity Chytrá Opice.",
+    "or": "nebo",
+    "emailPlaceholder": "E-mail",
+    "passwordPlaceholder": "Heslo",
+    "usernamePlaceholder": "Uživatelské jméno",
+    "loginHeading": "Přihlas se a začni analyzovat",
+    "registerHeading": "Vytvoř si účet zdarma",
+    "loginBtn": "Přihlásit se",
+    "registerBtn": "Vytvořit účet",
+    "noAccount": "Nemáš účet?",
+    "hasAccount": "Už máš účet?",
+    "pricingTitle": "Naše plány"
   }
 }

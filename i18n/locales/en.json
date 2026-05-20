@@ -5,7 +5,8 @@
     "watchlist": "Watchlist",
     "calendar": "Calendar",
     "compare": "Compare",
-    "glossary": "Glossary"
+    "glossary": "Glossary",
+    "pricing": "Pricing"
   },
   "compare": {
     "title": "Compare",
@@ -181,7 +182,46 @@
   },
   "user": {
     "login": "Log in",
-    "logout": "Log out"
+    "logout": "Log out",
+    "subscription": "Subscription",
+    "managePlan": "Manage subscription",
+    "upgradePlan": "Upgrade plan",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "passwordChanged": "Password changed successfully",
+    "passwordMismatch": "Passwords do not match"
+  },
+  "auth": {
+    "errors": {
+      "invalidEmail": "Please enter a valid email address",
+      "passwordRequired": "Please enter your password",
+      "weakPassword": "Password must be at least 8 characters with a letter and digit",
+      "invalidUsername": "Username must be 3-32 characters (letters, digits, underscores)",
+      "emailAlreadyUsed": "This email is already registered",
+      "invalidCredentials": "Invalid email or password",
+      "generic": "Something went wrong. Please try again.",
+      "noPasswordSet": "Password change is not available for Discord accounts",
+      "wrongCurrentPassword": "Current password is incorrect",
+      "weakNewPassword": "New password must be at least 8 characters with a letter and digit"
+    }
+  },
+  "subscription": {
+    "tier": {
+      "Tier1": "Tier 1",
+      "Tier2": "Tier 2",
+      "Tier3": "Tier 3"
+    },
+    "badge": {
+      "premium": "Premium"
+    },
+    "checkout": {
+      "redirecting": "Redirecting to payment…"
+    },
+    "portal": {
+      "redirecting": "Redirecting to subscription management…"
+    }
   },
   "stockDetail": {
     "overview": "Instrument overview",
@@ -411,6 +451,33 @@
       "general": "General"
     }
   },
+  "pricing": {
+    "title": "Pricing",
+    "subtitle": "Choose the plan that fits you best",
+    "metaTitle": "Pricing | MarketPal",
+    "metaDescription": "MarketPal pricing plans — choose a plan for stock analysis, watchlists, and weekly reports.",
+    "month": "month",
+    "subscribe": "Subscribe",
+    "popular": "Most popular",
+    "patreonIncluded": "Included with membership",
+    "free": "Free",
+    "standard": "Standard",
+    "patreonSaving": "Chytrá Opice members save 240 CZK/month on Tier 2 and Tier 3",
+    "patreonNote": "Discounts for Chytrá Opice members — connect Discord with Patreon to activate",
+    "currentPlan": "Current plan",
+    "switchPlan": "Switch plan",
+    "tokens": "tokens",
+    "tokensPerMonth": "tokens / month",
+    "active": "active",
+    "tokensExplainer": "Tokens are consumed when generating AI reports, analyses, and other advanced features. They reset every month.",
+    "allPlansInclude": "All plans include stock analysis, financial data, watchlists, and weekly reports."
+  },
+  "tokenLimit": {
+    "title": "Not enough tokens",
+    "description": "You don't have enough tokens for this action. Upgrade your plan for more tokens per month.",
+    "upgrade": "View plans",
+    "dismiss": "Close"
+  },
   "maintenance": {
     "title": "Maintenance in progress",
     "description": "We're working on improvements. We'll be back soon.",
@@ -424,6 +491,17 @@
     "discordCta": "Continue with Discord",
     "noDiscord": "Don't have Discord yet?",
     "joinPatreon": "Join us here!",
-    "notPatreonMember": "You are not a member of the Chytrá Opice Patreon community."
+    "notPatreonMember": "You are not a member of the Chytrá Opice Patreon community.",
+    "or": "or",
+    "emailPlaceholder": "Email",
+    "passwordPlaceholder": "Password",
+    "usernamePlaceholder": "Username",
+    "loginHeading": "Log in and start analyzing",
+    "registerHeading": "Create your free account",
+    "loginBtn": "Log in",
+    "registerBtn": "Create account",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "pricingTitle": "Our plans"
   }
 }
