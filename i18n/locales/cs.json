@@ -448,9 +448,12 @@
     "patreonNote": "Slevy pro členy Chytrá Opice — propoj si Discord s Patreon pro aktivaci",
     "currentPlan": "Aktuální plán",
     "switchPlan": "Změnit plán",
+    "upgrade": "Upgradovat",
+    "downgrade": "Downgradovat",
     "tokens": "tokenů",
     "tokensPerMonth": "tokenů / měsíc",
     "active": "aktivní",
+    "activeSubscription": "Máš aktivní předplatné. Pro změnu plánu nebo zrušení použij správu předplatného.",
     "tokensExplainer": "Tokeny se spotřebovávají při generování AI reportů, analýz a dalších pokročilých funkcí. Obnovují se každý měsíc.",
     "allPlansInclude": "Všechny plány zahrnují analýzu akcií, finanční data, watchlisty a týdenní reporty."
   },

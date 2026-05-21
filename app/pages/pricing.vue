@@ -64,6 +64,27 @@
       </div>
     </div>
 
+    <!-- Active subscription banner -->
+    <div
+      v-if="hasStripeSubscription"
+      class="mb-6 flex flex-col sm:flex-row items-center justify-center gap-3 rounded-xl border border-muted bg-elevated px-5 py-4"
+    >
+      <p class="text-sm text-toned">
+        {{ $t('pricing.activeSubscription') }}
+      </p>
+      <UButton
+        color="primary"
+        variant="outline"
+        icon="i-lucide-settings"
+        size="sm"
+        :loading="portalLoading"
+        class="cursor-pointer"
+        @click="openPortal"
+      >
+        {{ $t('user.managePlan') }}
+      </UButton>
+    </div>
+
     <div class="grid grid-cols-1 sm:grid-cols-3 gap-5 sm:items-stretch">
       <div
         v-for="tier in tiers"
@@ -226,13 +247,10 @@ const isPatreonOnly = computed(
     && !hasStripeSubscription.value,
 )
 
+const tierOrder: Record<string, number> = { Tier1: 1, Tier2: 2, Tier3: 3 }
+
 function isTierDisabled(plan: SubscriptionPlan): boolean {
-  if (!authStore.isAuthenticated) return true
-  if (isCurrentPlan(plan)) return true
-  // Patreon Tier1 users can subscribe to Tier2/Tier3
-  if (isPatreonOnly.value && plan !== 'Tier1') return false
-  if (hasStripeSubscription.value) return true
-  return false
+  return isCurrentPlan(plan)
 }
 
 function getTierButtonLabel(plan: SubscriptionPlan): string {
@@ -240,7 +258,11 @@ function getTierButtonLabel(plan: SubscriptionPlan): string {
   if (isCurrentPlan(plan) && isPatreonOnly.value)
     return t('pricing.patreonIncluded')
   if (isCurrentPlan(plan)) return t('pricing.currentPlan')
-  if (hasStripeSubscription.value) return t('pricing.switchPlan')
+  if (hasStripeSubscription.value) {
+    const current = tierOrder[user.value!.plan!]
+    const target = tierOrder[plan]
+    return target > current ? t('pricing.upgrade') : t('pricing.downgrade')
+  }
   return t('pricing.subscribe')
 }
 
@@ -263,6 +285,12 @@ async function openPortal() {
 
 async function handleTierClick(plan: SubscriptionPlan) {
   if (!authStore.isAuthenticated) return
+
+  // Existing subscriber → portal for plan changes
+  if (hasStripeSubscription.value) {
+    await openPortal()
+    return
+  }
 
   checkoutLoading.value = plan
   try {

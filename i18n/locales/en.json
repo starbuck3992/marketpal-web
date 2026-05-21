@@ -466,9 +466,12 @@
     "patreonNote": "Discounts for Chytrá Opice members — connect Discord with Patreon to activate",
     "currentPlan": "Current plan",
     "switchPlan": "Switch plan",
+    "upgrade": "Upgrade",
+    "downgrade": "Downgrade",
     "tokens": "tokens",
     "tokensPerMonth": "tokens / month",
     "active": "active",
+    "activeSubscription": "You have an active subscription. To change or cancel your plan, use the subscription manager.",
     "tokensExplainer": "Tokens are consumed when generating AI reports, analyses, and other advanced features. They reset every month.",
     "allPlansInclude": "All plans include stock analysis, financial data, watchlists, and weekly reports."
   },
