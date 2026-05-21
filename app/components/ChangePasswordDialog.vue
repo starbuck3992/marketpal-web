@@ -11,7 +11,7 @@
         :on-submit="handleSubmit"
         class="flex flex-col gap-4"
       >
-        <UFormField name="currentPassword">
+        <UFormField name="currentPassword" class="w-full">
           <UInput
             v-model="state.currentPassword"
             :type="showCurrent ? 'text' : 'password'"
@@ -33,7 +33,7 @@
           </UInput>
         </UFormField>
 
-        <UFormField name="newPassword">
+        <UFormField name="newPassword" class="w-full">
           <UInput
             v-model="state.newPassword"
             :type="showNew ? 'text' : 'password'"
@@ -55,7 +55,7 @@
           </UInput>
         </UFormField>
 
-        <UFormField name="confirmPassword">
+        <UFormField name="confirmPassword" class="w-full">
           <UInput
             v-model="state.confirmPassword"
             :type="showConfirm ? 'text' : 'password'"
