@@ -23,13 +23,26 @@ export interface QuietStockView {
  */
 export type WatchlistReportInstance = ReturnType<typeof useWatchlistReport>
 
+export interface UseWatchlistReportOptions {
+  // When true, `ensureLoaded()` calls `generate()` if the current Mon-Sun
+  // window has no report yet. The BE endpoint is idempotent, so calling it
+  // for an already-generated week is a no-op and returns the existing report.
+  autoGenerate?: Ref<boolean>
+  // Gates auto-generate so we never POST against a watchlist with no tickers
+  // (the BE would return 400 BadRequest).
+  hasTickers?: Ref<boolean>
+}
+
 /**
  * Orchestrates report state for a single watchlist. Reads/writes through the
  * Pinia store so multiple consumers stay in sync, and triggers API calls
  * lazily — nothing fetches until `ensureLoaded()` is called (typically when
  * the report section is first expanded).
  */
-export function useWatchlistReport(watchlistId: Ref<string>) {
+export function useWatchlistReport(
+  watchlistId: Ref<string>,
+  options: UseWatchlistReportOptions = {},
+) {
   const store = useWatchlistReportStore()
   const api = useWatchlistReportApi()
 
@@ -59,6 +72,10 @@ export function useWatchlistReport(watchlistId: Ref<string>) {
   const generating = ref(false)
   const error = ref<unknown>(null)
   const hasLoadedHistory = ref(false)
+  // Tracks whether we've already fired the auto-generate path for the current
+  // watchlist this session. Prevents duplicate POSTs when the user switches
+  // between Stocks/Report tabs with the toggle ON.
+  const autoGenerateAttemptedForWatchlistId = ref<string | null>(null)
 
   const isBusy = computed(
     () => loadingHistory.value || loadingReport.value || generating.value,
@@ -69,7 +86,7 @@ export function useWatchlistReport(watchlistId: Ref<string>) {
   const significantStocks = computed<SignificantStockView[]>(() => {
     if (!selectedReport.value) return []
     const stocks = selectedReport.value.stocks ?? []
-    return stocks.map(item => ({
+    return stocks.map((item) => ({
       item,
       metadata: store.metadataByTicker[item.ticker] ?? null,
     }))
@@ -78,7 +95,7 @@ export function useWatchlistReport(watchlistId: Ref<string>) {
   const quietStocks = computed<QuietStockView[]>(() => {
     if (!selectedReport.value) return []
     const tickers = selectedReport.value.quietStocks ?? []
-    return tickers.map(ticker => ({
+    return tickers.map((ticker) => ({
       ticker,
       metadata: store.metadataByTicker[ticker] ?? null,
     }))
@@ -117,13 +134,56 @@ export function useWatchlistReport(watchlistId: Ref<string>) {
     return latestSummary.value.periodStart < previousCompletedWeekStart.value
   })
 
+  // Reset the auto-generate "already attempted" flag whenever the user opts
+  // back in (OFF → ON) or switches to a different watchlist. Without this a
+  // user who toggles OFF then ON again would not see a fresh generate.
+  watch(
+    () => [watchlistId.value, options.autoGenerate?.value] as const,
+    (current, previous) => {
+      const previousWatchlistId = previous?.[0]
+      const previousEnabled = previous?.[1]
+      const [, enabled] = current
+      const watchlistChanged = previousWatchlistId !== watchlistId.value
+      const reEnabledOnSameWatchlist
+        = !watchlistChanged && previousEnabled === false && enabled === true
+      if (watchlistChanged || reEnabledOnSameWatchlist) {
+        autoGenerateAttemptedForWatchlistId.value = null
+      }
+    },
+  )
+
   // ── Actions ───────────────────────────────────────────────────────────
 
   async function ensureLoaded() {
-    if (hasLoadedHistory.value) return
-    await loadHistory()
-    if (history.value.length > 0 && !selectedReport.value) {
-      await selectReport(history.value[0]!.id)
+    if (!hasLoadedHistory.value) {
+      await loadHistory()
+      if (history.value.length > 0 && !selectedReport.value) {
+        await selectReport(history.value[0]!.id)
+      }
+    }
+    // Always evaluate auto-generate: this handles both the initial load and
+    // the case where the user flips the toggle ON after history is cached.
+    // The maybeAutoGenerate guard short-circuits repeat calls per watchlist.
+    await maybeAutoGenerate()
+  }
+
+  // Triggers a Generate call when the watchlist is opted in and the current
+  // Mon-Sun window is missing. The BE endpoint is idempotent, but we still
+  // gate locally to avoid spurious requests and to keep the toast/error UX
+  // tied to genuine new generation attempts. We also remember that we've
+  // attempted this watchlist so toggling between tabs doesn't refire.
+  async function maybeAutoGenerate() {
+    const isAutoEnabled = options.autoGenerate?.value === true
+    const hasAtLeastOneTicker = options.hasTickers?.value === true
+    if (!isAutoEnabled || !hasAtLeastOneTicker) return
+    if (autoGenerateAttemptedForWatchlistId.value === watchlistId.value) return
+    if (!canGenerateThisWeek.value) return
+    autoGenerateAttemptedForWatchlistId.value = watchlistId.value
+    try {
+      await generate()
+    } catch {
+      // Errors surface via the standard error state on next render. The 429
+      // path is handled globally by the api interceptor (TokenLimitModal).
     }
   }
 
@@ -133,8 +193,8 @@ export function useWatchlistReport(watchlistId: Ref<string>) {
     error.value = null
     try {
       const items = await api.listHistory(watchlistId.value)
-      const sorted = [...items].sort(
-        (a, b) => b.periodStart.localeCompare(a.periodStart),
+      const sorted = [...items].sort((a, b) =>
+        b.periodStart.localeCompare(a.periodStart),
       )
       store.setHistory(watchlistId.value, sorted)
       hasLoadedHistory.value = true
@@ -207,12 +267,9 @@ export function useWatchlistReport(watchlistId: Ref<string>) {
   async function hydrateMetadataFor(report: WatchlistWeeklyReport) {
     const stocks = report.stocks ?? []
     const quietTickers = report.quietStocks ?? []
-    const allTickers = [
-      ...stocks.map(stock => stock.ticker),
-      ...quietTickers,
-    ]
+    const allTickers = [...stocks.map((stock) => stock.ticker), ...quietTickers]
     const missingTickers = allTickers.filter(
-      ticker => !store.metadataByTicker[ticker],
+      (ticker) => !store.metadataByTicker[ticker],
     )
     if (missingTickers.length === 0) return
     try {
