@@ -31,20 +31,11 @@
             block
             color="neutral"
             variant="ghost"
-            :icon="
-              hasStripeSubscription
-                ? 'i-lucide-settings'
-                : 'i-lucide-credit-card'
-            "
+            icon="i-lucide-credit-card"
             class="justify-start cursor-pointer"
-            :loading="portalLoading"
-            @click="handleSubscriptionClick"
+            @click="popoverOpen = false; navigateTo('/pricing')"
           >
-            {{
-              hasStripeSubscription
-                ? $t("user.managePlan")
-                : $t("user.subscription")
-            }}
+            {{ $t('user.subscription') }}
           </UButton>
           <UButton
             v-if="authStore.user?.email"
@@ -53,12 +44,9 @@
             variant="ghost"
             icon="i-lucide-key"
             class="justify-start cursor-pointer"
-            @click="
-              popoverOpen = false;
-              changePasswordOpen = true;
-            "
+            @click="popoverOpen = false; changePasswordOpen = true"
           >
-            {{ $t("user.changePassword") }}
+            {{ $t('user.changePassword') }}
           </UButton>
           <UButton
             block
@@ -68,7 +56,7 @@
             class="justify-start cursor-pointer"
             @click="authStore.logout"
           >
-            {{ $t("user.logout") }}
+            {{ $t('user.logout') }}
           </UButton>
         </div>
       </div>
@@ -82,10 +70,8 @@
 import { useAuthStore } from '~/stores/auth'
 
 const authStore = useAuthStore()
-const config = useRuntimeConfig()
 const popoverOpen = ref(false)
 const changePasswordOpen = ref(false)
-const portalLoading = ref(false)
 
 const displayName = computed(
   () => authStore.user?.globalName ?? authStore.user?.username ?? '',
@@ -96,37 +82,4 @@ const avatarInitials = computed(() => {
   if (!name) return undefined
   return name.slice(0, 2).toUpperCase()
 })
-
-const hasStripeSubscription = computed(() => {
-  const user = authStore.user
-  if (!user?.plan) return false
-  if (user.patreonMember && user.plan === 'Tier1') return false
-  return true
-})
-
-function handleSubscriptionClick() {
-  popoverOpen.value = false
-  if (hasStripeSubscription.value) {
-    openPortal()
-  } else {
-    navigateTo('/pricing')
-  }
-}
-
-async function openPortal() {
-  portalLoading.value = true
-  try {
-    const { url } = await $fetch<{ url: string }>('/subscriptions/portal', {
-      baseURL: config.public.apiBase,
-      method: 'POST',
-      credentials: 'include',
-      body: {
-        returnUrl: `${window.location.origin}/pricing?portal_return=true`,
-      },
-    })
-    window.location.href = url
-  } catch {
-    portalLoading.value = false
-  }
-}
 </script>
