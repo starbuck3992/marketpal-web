@@ -11,16 +11,11 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <UPopover
-          v-if="selected"
-          mode="click"
-          :content="{ align: 'end' }"
-        >
-          <button class="h-7 w-7 flex items-center justify-center rounded-md text-muted hover:text-highlighted hover:bg-accented transition-colors cursor-pointer">
-            <UIcon
-              name="i-lucide-more-vertical"
-              class="size-4"
-            />
+        <UPopover v-if="selected" mode="click" :content="{ align: 'end' }">
+          <button
+            class="h-7 w-7 flex items-center justify-center rounded-md text-muted hover:text-highlighted hover:bg-accented transition-colors cursor-pointer"
+          >
+            <UIcon name="i-lucide-more-vertical" class="size-4" />
           </button>
           <template #content>
             <div class="p-1 min-w-44">
@@ -28,20 +23,14 @@
                 class="w-full flex items-center gap-2 px-3 py-2 rounded-md hover:bg-accented text-sm text-muted hover:text-highlighted cursor-pointer"
                 @click="openRenameDialog"
               >
-                <UIcon
-                  name="i-lucide-pencil"
-                  class="size-4"
-                />
+                <UIcon name="i-lucide-pencil" class="size-4" />
                 {{ $t('watchlist.actions.rename') }}
               </button>
               <button
                 class="w-full flex items-center gap-2 px-3 py-2 rounded-md hover:bg-accented text-sm text-error-600 dark:text-error-400 cursor-pointer"
                 @click="openDeleteDialog"
               >
-                <UIcon
-                  name="i-lucide-trash-2"
-                  class="size-4"
-                />
+                <UIcon name="i-lucide-trash-2" class="size-4" />
                 {{ $t('watchlist.actions.delete') }}
               </button>
             </div>
@@ -54,10 +43,7 @@
     </p>
 
     <TabSkeleton v-if="watchlistsStatus === 'pending' && list.length === 0" />
-    <ErrorState
-      v-else-if="watchlistsStatus === 'error'"
-      :retry="fetchAll"
-    />
+    <ErrorState v-else-if="watchlistsStatus === 'error'" :retry="fetchAll" />
     <EmptyState
       v-else-if="list.length === 0"
       :title="$t('watchlist.noLists.title')"
@@ -74,10 +60,7 @@
       </UButton>
     </EmptyState>
     <TabSkeleton v-else-if="tickersStatus === 'pending'" />
-    <ErrorState
-      v-else-if="tickersStatus === 'error'"
-      :retry="fetchTickers"
-    />
+    <ErrorState v-else-if="tickersStatus === 'error'" :retry="fetchTickers" />
 
     <div v-else-if="selected">
       <UTabs
@@ -104,13 +87,12 @@
                 class="cursor-pointer"
                 @click="openAddStockDialog"
               >
-                <span class="hidden sm:inline">{{ $t('watchlist.actions.addStocks') }}</span>
+                <span class="hidden sm:inline">{{
+                  $t('watchlist.actions.addStocks')
+                }}</span>
               </UButton>
 
-              <ViewToggle
-                v-model="viewMode"
-                :items="viewToggleItems"
-              />
+              <ViewToggle v-model="viewMode" :items="viewToggleItems" />
             </div>
 
             <EmptyState
@@ -156,14 +138,14 @@
             <WatchlistReportActions
               :report="report"
               :has-tickers="tickers.length > 0"
+              :auto-generate="selected?.autoGenerateReport ?? false"
+              :auto-generate-updating="isTogglingAutoGenerate"
               @generate="handleGenerateReport"
               @select-report="handleSelectReport"
+              @toggle-auto-generate="handleToggleAutoGenerate"
             />
 
-            <WatchlistReportSection
-              :report="report"
-              @generate="handleGenerateReport"
-            />
+            <WatchlistReportSection :report="report" />
           </div>
         </template>
       </UTabs>
@@ -221,6 +203,7 @@ const {
   select,
   create,
   rename,
+  updateAutoGenerate,
   remove,
 } = useWatchlists()
 
@@ -237,7 +220,7 @@ const { quotes } = useWatchlistQuotes(tickersRef)
 
 const viewMode = computed({
   get: () => uiSession.watchlistViewMode,
-  set: mode => uiSession.setWatchlistViewMode(mode),
+  set: (mode) => uiSession.setWatchlistViewMode(mode),
 })
 
 // ── Tab state — synced with `?tab=` query param ─────────────────
@@ -278,7 +261,14 @@ const tabItems = computed(() => [
 // twice, but a single instance also dedupes loading flags.
 
 const reportWatchlistId = computed(() => selected.value?.id ?? '')
-const report = useWatchlistReport(reportWatchlistId)
+const autoGenerateReportRef = computed(
+  () => selected.value?.autoGenerateReport ?? false,
+)
+const hasTickersRef = computed(() => tickers.value.length > 0)
+const report = useWatchlistReport(reportWatchlistId, {
+  autoGenerate: autoGenerateReportRef,
+  hasTickers: hasTickersRef,
+})
 
 // Lazy-load report history the first time the user switches to the Report
 // tab (or arrives via `?tab=report` deep link). `ensureLoaded` is idempotent.
@@ -312,12 +302,38 @@ async function handleSelectReport(reportId: string) {
   await report.selectReport(reportId)
 }
 
+const isTogglingAutoGenerate = ref(false)
+
+async function handleToggleAutoGenerate(enabled: boolean) {
+  if (!selected.value || isTogglingAutoGenerate.value) return
+  isTogglingAutoGenerate.value = true
+  try {
+    await updateAutoGenerate(selected.value.id, enabled)
+    // Flipping ON triggers the auto-generate path on the next ensureLoaded
+    // call. The composable gates further execution if a report already
+    // exists for the current Mon-Sun window.
+    if (enabled) await report.ensureLoaded()
+  } catch {
+    toast.add({
+      title: t('watchlist.report.errors.toggleFailed'),
+      color: 'error',
+      icon: 'i-lucide-alert-triangle',
+    })
+  } finally {
+    isTogglingAutoGenerate.value = false
+  }
+}
+
 onMounted(() => {
   if (auth.isAuthenticated) fetchAll()
 })
 
 const viewToggleItems = computed(() => [
-  { label: t('watchlist.view.grid'), value: 'grid', icon: 'i-lucide-layout-grid' },
+  {
+    label: t('watchlist.view.grid'),
+    value: 'grid',
+    icon: 'i-lucide-layout-grid',
+  },
   { label: t('watchlist.view.table'), value: 'table', icon: 'i-lucide-list' },
 ])
 
@@ -416,8 +432,10 @@ async function handleRemoveSingleTicker(ticker: string) {
 
 function translateApiErrorToMessage(caughtError: unknown): string {
   const apiError = caughtError as { response?: { status?: number } }
-  if (apiError?.response?.status === 409) return t('watchlist.errors.duplicateName')
-  if (apiError?.response?.status === 400) return t('watchlist.errors.invalidName')
+  if (apiError?.response?.status === 409)
+    return t('watchlist.errors.duplicateName')
+  if (apiError?.response?.status === 400)
+    return t('watchlist.errors.invalidName')
   return t('watchlist.errors.generic')
 }
 

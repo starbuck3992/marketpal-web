@@ -1,9 +1,11 @@
 <template>
   <article class="rounded-xl bg-elevated p-4 sm:p-5 border border-transparent hover:border-muted transition-colors">
     <header class="flex flex-wrap items-center gap-x-3 gap-y-2 mb-3">
-      <NuxtLink
-        :to="`/stocks/${item.ticker}`"
-        class="flex items-center gap-3 min-w-0 group cursor-pointer"
+      <component
+        :is="disableNavigation ? 'div' : NuxtLink"
+        :to="disableNavigation ? undefined : `/stocks/${item.ticker}`"
+        class="flex items-center gap-3 min-w-0 group"
+        :class="disableNavigation ? '' : 'cursor-pointer'"
       >
         <StockLogo
           :symbol="item.ticker"
@@ -11,14 +13,17 @@
           class="size-10! text-sm shrink-0"
         />
         <div class="min-w-0">
-          <p class="text-sm font-bold text-highlighted truncate leading-tight group-hover:text-primary-500">
+          <p
+            class="text-sm font-bold text-highlighted truncate leading-tight"
+            :class="disableNavigation ? '' : 'group-hover:text-primary-500'"
+          >
             {{ item.ticker }}
           </p>
           <p class="text-xs text-muted truncate leading-tight">
             {{ metadata?.name ?? '—' }}
           </p>
         </div>
-      </NuxtLink>
+      </component>
 
       <div class="flex items-center gap-2">
         <span
@@ -79,12 +84,19 @@
 </template>
 
 <script setup lang="ts">
+import { NuxtLink } from '#components'
 import type { StockReportItem, StockSummary } from '~/types/api-models'
 
-const props = defineProps<{
-  item: StockReportItem
-  metadata: StockSummary | null
-}>()
+const props = withDefaults(
+  defineProps<{
+    item: StockReportItem
+    metadata: StockSummary | null
+    // Demo / placeholder cards use this to render without a link to the
+    // (non-existent) stock detail page.
+    disableNavigation?: boolean
+  }>(),
+  { disableNavigation: false },
+)
 
 const { t } = useI18n()
 const { formatPct } = useFormatters()

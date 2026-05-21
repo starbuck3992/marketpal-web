@@ -117,7 +117,30 @@
           "moves": "Pohyby cen a co je hnalo",
           "watch": "Co sledovat dál"
         },
-        "cta": "Vygenerovat první report"
+        "cta": "Vygenerovat první report",
+        "demoBadge": "Ukázka",
+        "demoNote": "Takhle bude vypadat tvůj report po vygenerování.",
+        "demo": {
+          "summary": "Tohle je ukázkový souhrn týdne. Reálný report obsahuje shrnutí klíčových událostí ve tvém watchlistu, kontext k pohybům cen a co sledovat příští týden.",
+          "stockBullish": {
+            "name": "Demo Industries",
+            "headline": "Silnější výsledky a optimistický výhled hnaly růst.",
+            "driver1": "Lepší marže díky vyšším objemům prodeje",
+            "driver2": "Zvýšený výhled tržeb pro další kvartál",
+            "watch": "Sledovat reakci analytiků a další upgrady"
+          },
+          "stockBearish": {
+            "name": "Acme Holdings",
+            "headline": "Slabší poptávka a tlak na marže poslaly akcii dolů.",
+            "driver1": "Pokles objednávek v hlavním segmentu",
+            "driver2": "Vyšší vstupní náklady tlačí na marže",
+            "watch": "Pozor na blížící se earnings a guidance"
+          }
+        }
+      },
+      "autoGenerate": {
+        "label": "Generovat automaticky",
+        "description": "Automaticky vygeneruje nový týdenní report jakmile je k dispozici (každé pondělí)."
       },
       "summary": "Souhrn týdne",
       "stocks": "Významné pohyby",
@@ -138,7 +161,8 @@
       },
       "errors": {
         "generic": "Generování se nepodařilo. Zkus to znovu.",
-        "notFound": "Watchlist nebyl nalezen."
+        "notFound": "Watchlist nebyl nalezen.",
+        "toggleFailed": "Nepodařilo se uložit nastavení automatického generování."
       }
     }
   },
@@ -183,6 +207,7 @@
   "user": {
     "login": "Přihlásit se",
     "logout": "Odhlásit se",
+    "settings": "Nastavení",
     "subscription": "Předplatné",
     "managePlan": "Spravovat předplatné",
     "upgradePlan": "Upgradovat plán",
@@ -192,6 +217,22 @@
     "confirmPassword": "Potvrdit nové heslo",
     "passwordChanged": "Heslo bylo úspěšně změněno",
     "passwordMismatch": "Hesla se neshodují"
+  },
+  "settings": {
+    "title": "Nastavení",
+    "subtitle": "Spravuj svůj účet a předvolby",
+    "tokens": {
+      "heading": "Tokeny",
+      "allocation": "Měsíční příděl",
+      "resetsAt": "Obnoví se",
+      "refresh": "Obnovit",
+      "unit": "tokenů",
+      "explainer": "Tokeny se spotřebovávají při generování AI reportů. Obnovují se každý měsíc podle tvého plánu.",
+      "empty": {
+        "title": "Zůstatek není načtený",
+        "description": "Načti svůj aktuální zůstatek tokenů."
+      }
+    }
   },
   "auth": {
     "errors": {

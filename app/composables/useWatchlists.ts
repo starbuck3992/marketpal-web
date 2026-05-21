@@ -7,12 +7,19 @@ export function useWatchlists() {
   const auth = useAuthStore()
 
   const list = useState<Watchlist[]>('watchlists-list', () => [])
-  const selectedId = useState<string | null>('watchlist-selected-id', () => null)
-  const status = useState<'idle' | 'pending' | 'success' | 'error'>('watchlists-status', () => 'idle')
+  const selectedId = useState<string | null>(
+    'watchlist-selected-id',
+    () => null,
+  )
+  const status = useState<'idle' | 'pending' | 'success' | 'error'>(
+    'watchlists-status',
+    () => 'idle',
+  )
   const error = ref<unknown>(null)
 
-  const selected = computed(() =>
-    list.value.find(watchlist => watchlist.id === selectedId.value) ?? null,
+  const selected = computed(
+    () =>
+      list.value.find((watchlist) => watchlist.id === selectedId.value) ?? null,
   )
 
   function restoreSelectedFromStorage() {
@@ -21,13 +28,15 @@ export function useWatchlists() {
       selectedId.value = null
       return
     }
-    const currentSelectionStillExists
-      = selectedId.value && list.value.some(watchlist => watchlist.id === selectedId.value)
+    const currentSelectionStillExists =
+      selectedId.value &&
+      list.value.some((watchlist) => watchlist.id === selectedId.value)
     if (currentSelectionStillExists) return
 
     const storedId = localStorage.getItem(SELECTED_WATCHLIST_STORAGE_KEY)
-    const storedSelectionExists = storedId && list.value.some(watchlist => watchlist.id === storedId)
-    selectedId.value = storedSelectionExists ? storedId : list.value[0].id
+    const storedSelectionExists =
+      storedId && list.value.some((watchlist) => watchlist.id === storedId)
+    selectedId.value = storedSelectionExists ? storedId : list.value[0]!.id
   }
 
   async function fetchAll() {
@@ -51,7 +60,8 @@ export function useWatchlists() {
 
   function select(watchlistId: string) {
     selectedId.value = watchlistId
-    if (import.meta.client) localStorage.setItem(SELECTED_WATCHLIST_STORAGE_KEY, watchlistId)
+    if (import.meta.client)
+      localStorage.setItem(SELECTED_WATCHLIST_STORAGE_KEY, watchlistId)
   }
 
   async function create(name: string) {
@@ -72,11 +82,30 @@ export function useWatchlists() {
     await fetchAll()
   }
 
+  async function updateAutoGenerate(watchlistId: string, enabled: boolean) {
+    const watchlist = list.value.find(item => item.id === watchlistId)
+    const previousValue = watchlist?.autoGenerateReport ?? false
+    // Apply the change locally before the round-trip so the switch in the UI
+    // does not feel laggy. We roll back on failure so the visible state
+    // stays in sync with the server.
+    if (watchlist) watchlist.autoGenerateReport = enabled
+    try {
+      await $api(`/watchlist/${watchlistId}/auto-generate`, {
+        method: 'PUT',
+        body: { enabled },
+      })
+    } catch (caughtError) {
+      if (watchlist) watchlist.autoGenerateReport = previousValue
+      throw caughtError
+    }
+  }
+
   async function remove(watchlistId: string) {
     await $api(`/watchlist/${watchlistId}`, { method: 'DELETE' })
     if (selectedId.value === watchlistId) {
       selectedId.value = null
-      if (import.meta.client) localStorage.removeItem(SELECTED_WATCHLIST_STORAGE_KEY)
+      if (import.meta.client)
+        localStorage.removeItem(SELECTED_WATCHLIST_STORAGE_KEY)
     }
     await fetchAll()
   }
@@ -91,6 +120,7 @@ export function useWatchlists() {
     select,
     create,
     rename,
+    updateAutoGenerate,
     remove,
   }
 }

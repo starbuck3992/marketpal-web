@@ -31,9 +31,25 @@
             block
             color="neutral"
             variant="ghost"
+            icon="i-lucide-settings"
+            class="justify-start cursor-pointer"
+            @click="
+              popoverOpen = false
+              navigateTo('/settings')
+            "
+          >
+            {{ $t('user.settings') }}
+          </UButton>
+          <UButton
+            block
+            color="neutral"
+            variant="ghost"
             icon="i-lucide-credit-card"
             class="justify-start cursor-pointer"
-            @click="popoverOpen = false; navigateTo('/pricing')"
+            @click="
+              popoverOpen = false
+              navigateTo('/pricing')
+            "
           >
             {{ $t('user.subscription') }}
           </UButton>
@@ -44,7 +60,10 @@
             variant="ghost"
             icon="i-lucide-key"
             class="justify-start cursor-pointer"
-            @click="popoverOpen = false; changePasswordOpen = true"
+            @click="
+              popoverOpen = false
+              changePasswordOpen = true
+            "
           >
             {{ $t('user.changePassword') }}
           </UButton>

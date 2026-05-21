@@ -10,11 +10,13 @@
       </h3>
     </div>
     <div class="flex flex-wrap gap-2">
-      <NuxtLink
+      <component
+        :is="disableNavigation ? 'span' : NuxtLink"
         v-for="entry in stocks"
         :key="entry.ticker"
-        :to="`/stocks/${entry.ticker}`"
-        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-default text-xs font-semibold text-highlighted hover:bg-accented transition-colors cursor-pointer"
+        :to="disableNavigation ? undefined : `/stocks/${entry.ticker}`"
+        class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-default text-xs font-semibold text-highlighted transition-colors"
+        :class="disableNavigation ? '' : 'hover:bg-accented cursor-pointer'"
       >
         <StockLogo
           :symbol="entry.ticker"
@@ -22,17 +24,24 @@
           class="size-4! text-[10px]"
         />
         {{ entry.ticker }}
-      </NuxtLink>
+      </component>
     </div>
   </section>
 </template>
 
 <script setup lang="ts">
+import { NuxtLink } from '#components'
 import type { QuietStockView } from '~/composables/useWatchlistReport'
 
-defineProps<{
-  stocks: QuietStockView[]
-}>()
+withDefaults(
+  defineProps<{
+    stocks: QuietStockView[]
+    // Demo / placeholder lists use this to render plain chips without links
+    // to (non-existent) stock detail pages.
+    disableNavigation?: boolean
+  }>(),
+  { disableNavigation: false },
+)
 
 const { t } = useI18n()
 </script>
