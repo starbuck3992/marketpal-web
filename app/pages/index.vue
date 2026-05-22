@@ -1,7 +1,7 @@
 <template>
   <div class="bg-primary-950">
     <section
-      class="relative min-h-dvh px-6 text-white selection:bg-primary-500/30"
+      class="relative min-h-dvh px-6 text-white selection:bg-primary-500/30 flex flex-col"
     >
       <!-- Animated background -->
       <div class="pointer-events-none absolute inset-0 overflow-hidden">
@@ -47,7 +47,7 @@
 
       <!-- Content -->
       <div
-        class="relative z-10 mx-auto max-w-2xl flex flex-col items-center text-center"
+        class="relative z-10 mx-auto max-w-2xl flex flex-1 flex-col items-center text-center"
       >
         <!-- Header -->
         <div class="pt-10 sm:pt-14 lg:pt-16">
@@ -80,11 +80,6 @@
         <!-- Auth card -->
         <div class="mt-6 sm:mt-8 flex justify-center w-full">
           <LandingAuthCard />
-        </div>
-
-        <!-- Pricing -->
-        <div class="mt-8 sm:mt-10 w-full pb-10 sm:pb-14">
-          <LandingPricing />
         </div>
       </div>
 

@@ -4,7 +4,7 @@
     "stocks": "Akcie",
     "watchlist": "Watchlist",
     "calendar": "Kalendář",
-    "compare": "Porovnat",
+    "compare": "Porovnávač",
     "glossary": "Slovník",
     "pricing": "Ceník"
   },
@@ -483,6 +483,7 @@
     "subscribe": "Předplatit",
     "popular": "Nejoblíbenější",
     "patreonIncluded": "Zahrnuto v členství",
+    "becomeMember": "Stát se členem komunity",
     "free": "Zdarma",
     "standard": "Standardní",
     "patreonSaving": "Členové Chytrá Opice ušetří 240 Kč/měsíc na Tier 2 a Tier 3",
