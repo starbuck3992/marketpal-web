@@ -34,8 +34,10 @@
             icon="i-lucide-settings"
             class="justify-start cursor-pointer"
             @click="
-              popoverOpen = false
-              navigateTo('/settings')
+              () => {
+                popoverOpen = false
+                navigateTo('/settings')
+              }
             "
           >
             {{ $t('user.settings') }}
@@ -47,8 +49,10 @@
             icon="i-lucide-credit-card"
             class="justify-start cursor-pointer"
             @click="
-              popoverOpen = false
-              navigateTo('/pricing')
+              () => {
+                popoverOpen = false
+                navigateTo('/pricing')
+              }
             "
           >
             {{ $t('user.subscription') }}
@@ -61,8 +65,10 @@
             icon="i-lucide-key"
             class="justify-start cursor-pointer"
             @click="
-              popoverOpen = false
-              changePasswordOpen = true
+              () => {
+                popoverOpen = false
+                changePasswordOpen = true
+              }
             "
           >
             {{ $t('user.changePassword') }}
