@@ -6,6 +6,7 @@ declare module '#app' {
 
 export default defineNuxtPlugin(() => {
   const config = useRuntimeConfig()
+  const tokenLimit = useTokenLimit()
 
   const api = $fetch.create({
     baseURL: config.public.apiBase,
@@ -21,12 +22,18 @@ export default defineNuxtPlugin(() => {
       }
     },
     onResponseError({ response }) {
-      if (import.meta.client && response.status === 401) {
-        const auth = useAuthStore()
-        if (auth.isAuthenticated) {
-          auth.user = null
-          auth.isInitialized = true
-          navigateTo('/', { replace: true })
+      if (import.meta.client) {
+        if (response.status === 401) {
+          const auth = useAuthStore()
+          if (auth.isAuthenticated) {
+            auth.user = null
+            auth.isInitialized = true
+            navigateTo('/', { replace: true })
+          }
+        }
+
+        if (response.status === 429) {
+          tokenLimit.trigger()
         }
       }
     },

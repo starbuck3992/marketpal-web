@@ -4,7 +4,9 @@
     "stocks": "Stocks",
     "watchlist": "Watchlist",
     "calendar": "Calendar",
-    "compare": "Compare"
+    "compare": "Compare",
+    "glossary": "Glossary",
+    "pricing": "Pricing"
   },
   "compare": {
     "title": "Compare",
@@ -51,6 +53,10 @@
       "grid": "Grid",
       "table": "Table"
     },
+    "tabs": {
+      "stocks": "Stocks",
+      "report": "Report"
+    },
     "actions": {
       "create": "Create new list",
       "rename": "Rename",
@@ -95,6 +101,69 @@
       "duplicateName": "A watchlist with this name already exists.",
       "invalidName": "Name must be 1–50 characters.",
       "generic": "The operation failed. Please try again."
+    },
+    "report": {
+      "title": "Weekly report",
+      "weekOf": "Week of {start} – {end}",
+      "generate": "Generate report",
+      "generating": "Generating…",
+      "alreadyGenerated": "Report for this week already exists",
+      "history": "History",
+      "placeholder": {
+        "title": "Generate your first weekly report",
+        "description": "The weekly report summarises what happened across your watchlist:",
+        "bullets": {
+          "summary": "Summary of key events",
+          "moves": "Price moves and what drove them",
+          "watch": "What to watch next"
+        },
+        "cta": "Generate first report",
+        "demoBadge": "Preview",
+        "demoNote": "This is what your report will look like once generated.",
+        "demo": {
+          "summary": "This is a sample weekly summary. A real report covers key events across your watchlist, price-move context, and what to watch next week.",
+          "stockBullish": {
+            "name": "Demo Industries",
+            "headline": "Strong results and bullish guidance drove the move.",
+            "driver1": "Higher margins on stronger sales volume",
+            "driver2": "Raised revenue guidance for next quarter",
+            "watch": "Watch analyst reactions and upgrades"
+          },
+          "stockBearish": {
+            "name": "Acme Holdings",
+            "headline": "Weak demand and margin pressure sent the stock lower.",
+            "driver1": "Order intake softening in core segment",
+            "driver2": "Rising input costs squeezing margins",
+            "watch": "Watch upcoming earnings and guidance"
+          }
+        }
+      },
+      "autoGenerate": {
+        "label": "Generate automatically",
+        "description": "Automatically generate a new weekly report as soon as it is available (every Monday)."
+      },
+      "summary": "Week summary",
+      "stocks": "Significant moves",
+      "drivers": "What drove the move",
+      "watchPoints": "What to watch",
+      "quietStocks": "Quiet this week",
+      "stub": {
+        "title": "Quiet week",
+        "description": "No notable events this week."
+      },
+      "outlook": {
+        "Bullish": "Bullish",
+        "Bearish": "Bearish",
+        "Neutral": "Neutral"
+      },
+      "toast": {
+        "generated": "New report generated"
+      },
+      "errors": {
+        "generic": "Generation failed. Please try again.",
+        "notFound": "Watchlist not found.",
+        "toggleFailed": "Failed to save auto-generate setting."
+      }
     }
   },
   "calendar": {
@@ -137,7 +206,63 @@
   },
   "user": {
     "login": "Log in",
-    "logout": "Log out"
+    "logout": "Log out",
+    "settings": "Settings",
+    "subscription": "Subscription",
+    "managePlan": "Manage subscription",
+    "upgradePlan": "Upgrade plan",
+    "changePassword": "Change password",
+    "currentPassword": "Current password",
+    "newPassword": "New password",
+    "confirmPassword": "Confirm new password",
+    "passwordChanged": "Password changed successfully",
+    "passwordMismatch": "Passwords do not match"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your account and preferences",
+    "tokens": {
+      "heading": "Tokens",
+      "allocation": "Monthly allocation",
+      "resetsAt": "Resets on",
+      "refresh": "Refresh",
+      "unit": "tokens",
+      "explainer": "Tokens are spent when generating AI reports. They reset each month based on your plan.",
+      "empty": {
+        "title": "Balance not loaded",
+        "description": "Load your current token balance."
+      }
+    }
+  },
+  "auth": {
+    "errors": {
+      "invalidEmail": "Please enter a valid email address",
+      "passwordRequired": "Please enter your password",
+      "weakPassword": "Password must be at least 8 characters with a letter and digit",
+      "invalidUsername": "Username must be 3-32 characters (letters, digits, underscores)",
+      "emailAlreadyUsed": "This email is already registered",
+      "invalidCredentials": "Invalid email or password",
+      "generic": "Something went wrong. Please try again.",
+      "noPasswordSet": "Password change is not available for Discord accounts",
+      "wrongCurrentPassword": "Current password is incorrect",
+      "weakNewPassword": "New password must be at least 8 characters with a letter and digit"
+    }
+  },
+  "subscription": {
+    "tier": {
+      "Tier1": "Tier 1",
+      "Tier2": "Tier 2",
+      "Tier3": "Tier 3"
+    },
+    "badge": {
+      "premium": "Premium"
+    },
+    "checkout": {
+      "redirecting": "Redirecting to payment…"
+    },
+    "portal": {
+      "redirecting": "Redirecting to subscription management…"
+    }
   },
   "stockDetail": {
     "overview": "Instrument overview",
@@ -343,6 +468,61 @@
     "subtitle": "Stock analysis in one place",
     "popularStocks": "Popular stocks"
   },
+  "glossary": {
+    "title": "Fintech glossary",
+    "subtitle": "Concise explanations of the key metrics, formulas, and concepts you'll encounter when analyzing stocks.",
+    "searchPlaceholder": "Search a term (e.g. P/E, EBITDA, ROE)…",
+    "empty": "No results for \"{query}\".",
+    "example": "Example",
+    "related": "Related",
+    "count": "{n} of {total} terms",
+    "metaTitle": "Fintech glossary | MarketPal",
+    "metaDescription": "Explanations of key financial metrics and concepts — P/E, EBITDA, ROE, FCF, current ratio, and more.",
+    "cat": {
+      "all": "All",
+      "valuation": "Valuation",
+      "profitability": "Profitability",
+      "liquidity": "Liquidity",
+      "leverage": "Leverage",
+      "efficiency": "Efficiency",
+      "growth": "Growth",
+      "perShare": "Per share",
+      "cashFlow": "Cash flow",
+      "statements": "Statements",
+      "general": "General"
+    }
+  },
+  "pricing": {
+    "title": "Pricing",
+    "subtitle": "Choose the plan that fits you best",
+    "metaTitle": "Pricing | MarketPal",
+    "metaDescription": "MarketPal pricing plans — choose a plan for stock analysis, watchlists, and weekly reports.",
+    "month": "month",
+    "subscribe": "Subscribe",
+    "popular": "Most popular",
+    "patreonIncluded": "Included with membership",
+    "becomeMember": "Become a community member",
+    "free": "Free",
+    "standard": "Standard",
+    "patreonSaving": "Chytrá Opice members save 240 CZK/month on Tier 2 and Tier 3",
+    "patreonNote": "Discounts for Chytrá Opice members — connect Discord with Patreon to activate",
+    "currentPlan": "Current plan",
+    "switchPlan": "Switch plan",
+    "upgrade": "Upgrade",
+    "downgrade": "Downgrade",
+    "tokens": "tokens",
+    "tokensPerMonth": "tokens / month",
+    "active": "active",
+    "activeSubscription": "You have an active subscription. To change or cancel your plan, use the subscription manager.",
+    "tokensExplainer": "Tokens are consumed when generating AI reports, analyses, and other advanced features. They reset every month.",
+    "allPlansInclude": "All plans include stock analysis, financial data, watchlists, and weekly reports."
+  },
+  "tokenLimit": {
+    "title": "Not enough tokens",
+    "description": "You don't have enough tokens for this action. Upgrade your plan for more tokens per month.",
+    "upgrade": "View plans",
+    "dismiss": "Close"
+  },
   "maintenance": {
     "title": "Maintenance in progress",
     "description": "We're working on improvements. We'll be back soon.",
@@ -356,6 +536,17 @@
     "discordCta": "Continue with Discord",
     "noDiscord": "Don't have Discord yet?",
     "joinPatreon": "Join us here!",
-    "notPatreonMember": "You are not a member of the Chytrá Opice Patreon community."
+    "notPatreonMember": "You are not a member of the Chytrá Opice Patreon community.",
+    "or": "or",
+    "emailPlaceholder": "Email",
+    "passwordPlaceholder": "Password",
+    "usernamePlaceholder": "Username",
+    "loginHeading": "Log in and start analyzing",
+    "registerHeading": "Create your free account",
+    "loginBtn": "Log in",
+    "registerBtn": "Create account",
+    "noAccount": "Don't have an account?",
+    "hasAccount": "Already have an account?",
+    "pricingTitle": "Our plans"
   }
 }

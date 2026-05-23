@@ -4,6 +4,7 @@
     <NuxtLayout>
       <NuxtPage />
     </NuxtLayout>
+    <TokenLimitModal />
   </UApp>
 </template>
 

@@ -1,5 +1,5 @@
-@import 'tailwindcss';
-@import '@nuxt/ui';
+@import "tailwindcss";
+@import "@nuxt/ui";
 
 @theme static {
   /* ----- Primary ----- */
@@ -55,7 +55,7 @@
   --color-error-950: #450a0a;
 
   /* ----- Fonts ----- */
-  --font-sans: 'Inter', 'Public Sans', ui-sans-serif, system-ui, sans-serif;
+  --font-sans: "Inter", "Public Sans", ui-sans-serif, system-ui, sans-serif;
 }
 
 /* Hide scrollbar but keep scroll functionality */
@@ -98,6 +98,21 @@
   }
 }
 
+@utility animate-shimmer {
+  animation: shimmer 3s ease-in-out infinite;
+  background-size: 200% 100%;
+}
+
+@keyframes shimmer {
+  0%,
+  100% {
+    background-position: 100% 50%;
+  }
+  50% {
+    background-position: 0% 50%;
+  }
+}
+
 @utility scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;
@@ -108,7 +123,11 @@
 
 .tab-list-fade {
   mask-image: linear-gradient(to right, black calc(100% - 32px), transparent);
-  -webkit-mask-image: linear-gradient(to right, black calc(100% - 32px), transparent);
+  -webkit-mask-image: linear-gradient(
+    to right,
+    black calc(100% - 32px),
+    transparent
+  );
 }
 
 /* ───── FullCalendar — Nuxt UI theme bridge ───── */
@@ -117,7 +136,11 @@
   --fc-page-bg-color: var(--ui-bg);
   --fc-neutral-bg-color: var(--ui-bg-elevated);
   --fc-neutral-text-color: var(--ui-text-muted);
-  --fc-today-bg-color: color-mix(in oklab, var(--color-primary-500) 8%, transparent);
+  --fc-today-bg-color: color-mix(
+    in oklab,
+    var(--color-primary-500) 8%,
+    transparent
+  );
   --fc-event-bg-color: var(--ui-bg-elevated);
   --fc-event-border-color: transparent;
   --fc-event-text-color: var(--ui-text-highlighted);
@@ -211,12 +234,20 @@
 }
 
 .fc .fc-event-beat {
-  background-color: color-mix(in oklab, var(--color-success-500) 18%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-success-500) 18%,
+    transparent
+  );
   color: var(--color-success-700) !important;
 }
 
 .fc .fc-event-miss {
-  background-color: color-mix(in oklab, var(--color-error-500) 18%, transparent);
+  background-color: color-mix(
+    in oklab,
+    var(--color-error-500) 18%,
+    transparent
+  );
   color: var(--color-error-700) !important;
 }
 
@@ -314,4 +345,3 @@
     font-size: 0.625rem;
   }
 }
-

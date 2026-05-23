@@ -4,7 +4,9 @@
     "stocks": "Akcie",
     "watchlist": "Watchlist",
     "calendar": "Kalendář",
-    "compare": "Porovnat"
+    "compare": "Porovnávač",
+    "glossary": "Slovník",
+    "pricing": "Ceník"
   },
   "compare": {
     "title": "Porovnat",
@@ -51,6 +53,10 @@
       "grid": "Dlaždice",
       "table": "Tabulka"
     },
+    "tabs": {
+      "stocks": "Akcie",
+      "report": "Report"
+    },
     "actions": {
       "create": "Vytvořit nový watchlist",
       "rename": "Přejmenovat",
@@ -95,6 +101,69 @@
       "duplicateName": "Watchlist s tímto názvem už existuje.",
       "invalidName": "Název musí mít 1–50 znaků.",
       "generic": "Operace se nepodařila. Zkuste to znovu."
+    },
+    "report": {
+      "title": "Týdenní report",
+      "weekOf": "Týden {start} – {end}",
+      "generate": "Vygenerovat report",
+      "generating": "Generuje se…",
+      "alreadyGenerated": "Pro tento týden už report máš",
+      "history": "Historie",
+      "placeholder": {
+        "title": "Vygeneruj svůj první týdenní report",
+        "description": "Týdenní report ti shrne, co se ve tvém watchlistu dělo:",
+        "bullets": {
+          "summary": "Souhrn klíčových událostí",
+          "moves": "Pohyby cen a co je hnalo",
+          "watch": "Co sledovat dál"
+        },
+        "cta": "Vygenerovat první report",
+        "demoBadge": "Ukázka",
+        "demoNote": "Takhle bude vypadat tvůj report po vygenerování.",
+        "demo": {
+          "summary": "Tohle je ukázkový souhrn týdne. Reálný report obsahuje shrnutí klíčových událostí ve tvém watchlistu, kontext k pohybům cen a co sledovat příští týden.",
+          "stockBullish": {
+            "name": "Demo Industries",
+            "headline": "Silnější výsledky a optimistický výhled hnaly růst.",
+            "driver1": "Lepší marže díky vyšším objemům prodeje",
+            "driver2": "Zvýšený výhled tržeb pro další kvartál",
+            "watch": "Sledovat reakci analytiků a další upgrady"
+          },
+          "stockBearish": {
+            "name": "Acme Holdings",
+            "headline": "Slabší poptávka a tlak na marže poslaly akcii dolů.",
+            "driver1": "Pokles objednávek v hlavním segmentu",
+            "driver2": "Vyšší vstupní náklady tlačí na marže",
+            "watch": "Pozor na blížící se earnings a guidance"
+          }
+        }
+      },
+      "autoGenerate": {
+        "label": "Generovat automaticky",
+        "description": "Automaticky vygeneruje nový týdenní report jakmile je k dispozici (každé pondělí)."
+      },
+      "summary": "Souhrn týdne",
+      "stocks": "Významné pohyby",
+      "drivers": "Co hnalo pohyb",
+      "watchPoints": "Co sledovat",
+      "quietStocks": "Klidný týden",
+      "stub": {
+        "title": "Klidný týden",
+        "description": "Žádné významné události v tomto týdnu."
+      },
+      "outlook": {
+        "Bullish": "Bullish",
+        "Bearish": "Bearish",
+        "Neutral": "Neutral"
+      },
+      "toast": {
+        "generated": "Nový report vygenerován"
+      },
+      "errors": {
+        "generic": "Generování se nepodařilo. Zkus to znovu.",
+        "notFound": "Watchlist nebyl nalezen.",
+        "toggleFailed": "Nepodařilo se uložit nastavení automatického generování."
+      }
     }
   },
   "calendar": {
@@ -137,7 +206,63 @@
   },
   "user": {
     "login": "Přihlásit se",
-    "logout": "Odhlásit se"
+    "logout": "Odhlásit se",
+    "settings": "Nastavení",
+    "subscription": "Předplatné",
+    "managePlan": "Spravovat předplatné",
+    "upgradePlan": "Upgradovat plán",
+    "changePassword": "Změnit heslo",
+    "currentPassword": "Aktuální heslo",
+    "newPassword": "Nové heslo",
+    "confirmPassword": "Potvrdit nové heslo",
+    "passwordChanged": "Heslo bylo úspěšně změněno",
+    "passwordMismatch": "Hesla se neshodují"
+  },
+  "settings": {
+    "title": "Nastavení",
+    "subtitle": "Spravuj svůj účet a předvolby",
+    "tokens": {
+      "heading": "Tokeny",
+      "allocation": "Měsíční příděl",
+      "resetsAt": "Obnoví se",
+      "refresh": "Obnovit",
+      "unit": "tokenů",
+      "explainer": "Tokeny se spotřebovávají při generování AI reportů. Obnovují se každý měsíc podle tvého plánu.",
+      "empty": {
+        "title": "Zůstatek není načtený",
+        "description": "Načti svůj aktuální zůstatek tokenů."
+      }
+    }
+  },
+  "auth": {
+    "errors": {
+      "invalidEmail": "Zadejte platnou e-mailovou adresu",
+      "passwordRequired": "Zadejte heslo",
+      "weakPassword": "Heslo musí mít alespoň 8 znaků, písmeno a číslici",
+      "invalidUsername": "Uživatelské jméno musí mít 3–32 znaků (písmena, číslice, podtržítka)",
+      "emailAlreadyUsed": "Tento e-mail je již registrován",
+      "invalidCredentials": "Neplatný e-mail nebo heslo",
+      "generic": "Něco se pokazilo. Zkuste to znovu.",
+      "noPasswordSet": "Změna hesla není dostupná pro účty přes Discord",
+      "wrongCurrentPassword": "Aktuální heslo je nesprávné",
+      "weakNewPassword": "Nové heslo musí mít alespoň 8 znaků, písmeno a číslici"
+    }
+  },
+  "subscription": {
+    "tier": {
+      "Tier1": "Tier 1",
+      "Tier2": "Tier 2",
+      "Tier3": "Tier 3"
+    },
+    "badge": {
+      "premium": "Premium"
+    },
+    "checkout": {
+      "redirecting": "Přesměrování na platbu…"
+    },
+    "portal": {
+      "redirecting": "Přesměrování na správu předplatného…"
+    }
   },
   "stockDetail": {
     "overview": "Přehled instrumentu",
@@ -325,6 +450,61 @@
     "subtitle": "Analýza akcií na jednom místě",
     "popularStocks": "Populární akcie"
   },
+  "glossary": {
+    "title": "Slovník fintech pojmů",
+    "subtitle": "Stručná vysvětlení klíčových ukazatelů, vzorců a pojmů, na které narazíš při analýze akcií.",
+    "searchPlaceholder": "Hledat pojem (např. P/E, EBITDA, ROE)…",
+    "empty": "Pro „{query}\" nejsou žádné výsledky.",
+    "example": "Příklad",
+    "related": "Související",
+    "count": "{n} z {total} pojmů",
+    "metaTitle": "Slovník fintech pojmů | MarketPal",
+    "metaDescription": "Vysvětlení klíčových finančních ukazatelů a pojmů — P/E, EBITDA, ROE, FCF, current ratio a další.",
+    "cat": {
+      "all": "Vše",
+      "valuation": "Valuace",
+      "profitability": "Ziskovost",
+      "liquidity": "Likvidita",
+      "leverage": "Zadluženost",
+      "efficiency": "Efektivita",
+      "growth": "Růst",
+      "perShare": "Na akcii",
+      "cashFlow": "Cash Flow",
+      "statements": "Účetní výkazy",
+      "general": "Obecné"
+    }
+  },
+  "pricing": {
+    "title": "Ceník",
+    "subtitle": "Vyber si plán, který ti nejlépe vyhovuje",
+    "metaTitle": "Ceník | MarketPal",
+    "metaDescription": "Cenové plány MarketPal — vyberte si plán pro analýzu akcií, watchlisty a týdenní reporty.",
+    "month": "měsíc",
+    "subscribe": "Předplatit",
+    "popular": "Nejoblíbenější",
+    "patreonIncluded": "Zahrnuto v členství",
+    "becomeMember": "Stát se členem komunity",
+    "free": "Zdarma",
+    "standard": "Standardní",
+    "patreonSaving": "Členové Chytrá Opice ušetří 240 Kč/měsíc na Tier 2 a Tier 3",
+    "patreonNote": "Slevy pro členy Chytrá Opice — propoj si Discord s Patreon pro aktivaci",
+    "currentPlan": "Aktuální plán",
+    "switchPlan": "Změnit plán",
+    "upgrade": "Upgradovat",
+    "downgrade": "Downgradovat",
+    "tokens": "tokenů",
+    "tokensPerMonth": "tokenů / měsíc",
+    "active": "aktivní",
+    "activeSubscription": "Máš aktivní předplatné. Pro změnu plánu nebo zrušení použij správu předplatného.",
+    "tokensExplainer": "Tokeny se spotřebovávají při generování AI reportů, analýz a dalších pokročilých funkcí. Obnovují se každý měsíc.",
+    "allPlansInclude": "Všechny plány zahrnují analýzu akcií, finanční data, watchlisty a týdenní reporty."
+  },
+  "tokenLimit": {
+    "title": "Nedostatek tokenů",
+    "description": "Na tuto akci nemáš dostatek tokenů. Upgraduj svůj plán pro více tokenů měsíčně.",
+    "upgrade": "Zobrazit plány",
+    "dismiss": "Zavřít"
+  },
   "maintenance": {
     "title": "Probíhá údržba",
     "description": "Pracujeme na vylepšeních. Brzy budeme zpět.",
@@ -338,6 +518,17 @@
     "discordCta": "Pokračovat přes Discord",
     "noDiscord": "Ještě nemáš Discord?",
     "joinPatreon": "Přidej se k nám tady!",
-    "notPatreonMember": "Nejsi členem Patreon komunity Chytrá Opice."
+    "notPatreonMember": "Nejsi členem Patreon komunity Chytrá Opice.",
+    "or": "nebo",
+    "emailPlaceholder": "E-mail",
+    "passwordPlaceholder": "Heslo",
+    "usernamePlaceholder": "Uživatelské jméno",
+    "loginHeading": "Přihlas se a začni analyzovat",
+    "registerHeading": "Vytvoř si účet zdarma",
+    "loginBtn": "Přihlásit se",
+    "registerBtn": "Vytvořit účet",
+    "noAccount": "Nemáš účet?",
+    "hasAccount": "Už máš účet?",
+    "pricingTitle": "Naše plány"
   }
 }
