@@ -207,7 +207,7 @@
   "user": {
     "login": "Log in",
     "logout": "Log out",
-    "settings": "Settings",
+    "usage": "Usage",
     "subscription": "Subscription",
     "managePlan": "Manage subscription",
     "upgradePlan": "Upgrade plan",
@@ -218,9 +218,9 @@
     "passwordChanged": "Password changed successfully",
     "passwordMismatch": "Passwords do not match"
   },
-  "settings": {
-    "title": "Settings",
-    "subtitle": "Manage your account and preferences",
+  "usage": {
+    "title": "Usage",
+    "subtitle": "Track your current token balance and monthly consumption",
     "tokens": {
       "heading": "Tokens",
       "allocation": "Monthly allocation",
@@ -233,6 +233,12 @@
         "description": "Load your current token balance."
       }
     }
+  },
+  "premiumRequired": {
+    "title": "Premium feature",
+    "description": "This feature is available only with an active subscription. Pick a plan to unlock weekly AI reports.",
+    "upgrade": "View plans",
+    "dismiss": "Close"
   },
   "auth": {
     "errors": {

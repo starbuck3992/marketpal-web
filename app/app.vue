@@ -5,6 +5,7 @@
       <NuxtPage />
     </NuxtLayout>
     <TokenLimitModal />
+    <PremiumRequiredModal />
   </UApp>
 </template>
 

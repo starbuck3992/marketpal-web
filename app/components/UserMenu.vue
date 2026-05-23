@@ -31,16 +31,16 @@
             block
             color="neutral"
             variant="ghost"
-            icon="i-lucide-settings"
+            icon="i-lucide-bar-chart-3"
             class="justify-start cursor-pointer"
             @click="
               () => {
                 popoverOpen = false
-                navigateTo('/settings')
+                navigateTo('/usage')
               }
             "
           >
-            {{ $t('user.settings') }}
+            {{ $t('user.usage') }}
           </UButton>
           <UButton
             block
