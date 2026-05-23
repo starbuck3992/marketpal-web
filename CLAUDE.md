@@ -34,6 +34,7 @@ app/
 │   ├── index.vue                 # Redirect → /coming-soon (302)
 │   ├── home.vue                  # Popular stocks grid
 │   ├── coming-soon.vue           # Animated landing page
+│   ├── usage.vue                 # Token balance + monthly consumption (linked from user menu)
 │   └── stocks/[symbol].vue       # Stock detail + 4 financial tabs
 ├── layouts/
 │   ├── default.vue               # UDashboard shell + navbar + search
@@ -44,7 +45,10 @@ app/
 │   ├── EmptyState.vue            # No data fallback
 │   ├── ErrorState.vue            # Error with retry + go home
 │   ├── TabSkeleton.vue           # Loading skeleton mimicking chart layout
-│   ├── UserMenu.vue              # Authed user popover + logout
+│   ├── UserMenu.vue              # Authed user popover (Usage, Subscription, Change password, Log out)
+│   ├── PremiumRequiredModal.vue  # Upgrade gate shown when a free user triggers a premium-only action
+│   ├── TokenLimitModal.vue       # 429 catch — shown by interceptor when user runs out of tokens
+│   ├── SubscriptionBadge.vue     # Plan badge in user menu
 │   ├── stock/                    # Stock detail page widgets (Heading, tabs, picker)
 │   ├── watchlist/
 │   │   ├── Card.vue              # Grid card (logo, change, price)
@@ -76,7 +80,10 @@ app/
 │   ├── useWatchlistStocks.ts     # Tickers in a single watchlist
 │   ├── useWatchlistQuotes.ts     # Bulk /stocks summaries keyed by ticker
 │   ├── useWatchlistReport.ts     # State + orchestration for weekly report
-│   └── useWatchlistReportApi.ts  # Raw report endpoint calls
+│   ├── useWatchlistReportApi.ts  # Raw report endpoint calls
+│   ├── useTokenBalance.ts        # GET /tokens/balance + refresh
+│   ├── useTokenLimit.ts          # Pinia-less state for TokenLimitModal (triggered by 429)
+│   └── usePremiumGate.ts         # `requirePremium()` short-circuits + opens PremiumRequiredModal
 ├── stores/
 │   ├── auth.ts                   # Current user + Discord login flow
 │   ├── uiSession.ts              # Persisted UI flags (view mode, filters)
@@ -91,7 +98,8 @@ app/
 ├── app.vue                       # Root: <UApp :locale="cs">
 └── app.config.ts                 # UI color scheme: primary, success, warning, error
 i18n/
-└── locales/cs.json               # Czech translations (single locale)
+├── locales/cs.json               # Czech translations (primary)
+└── locales/en.json               # English translations (parity)
 ```
 
 ---
@@ -209,6 +217,29 @@ Stub state (`stocks.length === 0 && quietStocks.length > 0`) → render
 ```
 
 The report section follows the page's existing flow (TabSkeleton → ErrorState → content → EmptyState). Outlook badges (Bullish/Bearish/Neutral) use `bg-success-100 / bg-error-100 / bg-elevated` from the existing color tokens — never hardcode hex.
+
+### Premium Gate Pattern
+
+Premium-only actions (e.g. generating a weekly report, enabling auto-generate) are gated **client-side** before any API request is sent. Pattern:
+
+```ts
+const premiumGate = usePremiumGate()
+
+async function handleGenerateReport() {
+  if (!selected.value) return
+  // Pre-flight: opens PremiumRequiredModal and returns false for free users.
+  if (!premiumGate.requirePremium()) return
+  await report.generate()
+}
+```
+
+Rules:
+
+- `requirePremium()` returns `true` when `authStore.user?.plan != null` (any active plan), otherwise opens the upgrade modal and returns `false` — caller short-circuits.
+- `isPremium()` is the read-only variant for disabling buttons or hiding CTAs without opening the modal.
+- The modal (`PremiumRequiredModal.vue`) is registered globally in `app.vue` next to `TokenLimitModal`. The "View plans" CTA navigates to `/pricing`.
+- **Why client-side gating in addition to BE**: BE currently returns a generic 503 for free users hitting paid endpoints, which the interceptor cannot tell apart from real outages. Until BE returns 402/403/429 properly, gating in the page is the only way to surface a meaningful upgrade prompt instead of an "Something went wrong" toast.
+- Do **not** use this pattern for token-exhausted users on a paid plan — that case is owned by `useTokenLimit` and the 429 path in the interceptor.
 
 ---
 
@@ -342,9 +373,9 @@ Charts: `BarChart`, `AreaChart` (from nuxt-charts / vue-chrts)
 
 ## Internationalization
 
-- **Single locale**: Czech (`cs`)
+- **Locales**: Czech (`cs`, primary) and English (`en`) — keep both in sync
 - **Strategy**: `no_prefix` — no language prefix in URLs
-- **File**: `i18n/locales/cs.json` (72 lines)
+- **Files**: `i18n/locales/cs.json` and `i18n/locales/en.json`
 - **Usage**: `useI18n()` → `t('key')` in templates and composables
 - **Meta templates**: `{name}`, `{ticker}`, `{price}`, `{marketCap}`, `{sector}`, `{exchange}`
 - **All user-facing text must go through i18n** — never hardcode Czech strings in templates.
