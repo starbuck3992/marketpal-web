@@ -207,7 +207,7 @@
   "user": {
     "login": "Přihlásit se",
     "logout": "Odhlásit se",
-    "settings": "Nastavení",
+    "usage": "Využití",
     "subscription": "Předplatné",
     "managePlan": "Spravovat předplatné",
     "upgradePlan": "Upgradovat plán",
@@ -218,9 +218,9 @@
     "passwordChanged": "Heslo bylo úspěšně změněno",
     "passwordMismatch": "Hesla se neshodují"
   },
-  "settings": {
-    "title": "Nastavení",
-    "subtitle": "Spravuj svůj účet a předvolby",
+  "usage": {
+    "title": "Využití",
+    "subtitle": "Sleduj svůj aktuální zůstatek tokenů a měsíční spotřebu",
     "tokens": {
       "heading": "Tokeny",
       "allocation": "Měsíční příděl",
@@ -233,6 +233,12 @@
         "description": "Načti svůj aktuální zůstatek tokenů."
       }
     }
+  },
+  "premiumRequired": {
+    "title": "Funkce pro předplatitele",
+    "description": "Tato funkce je dostupná pouze s aktivním předplatným. Vyber si plán a získej týdenní AI reporty.",
+    "upgrade": "Zobrazit plány",
+    "dismiss": "Zavřít"
   },
   "auth": {
     "errors": {

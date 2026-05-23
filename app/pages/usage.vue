@@ -2,10 +2,10 @@
   <div class="mx-auto w-full max-w-3xl px-4 py-8 sm:py-12">
     <div class="mb-8">
       <h1 class="text-2xl sm:text-3xl font-bold text-highlighted">
-        {{ $t('settings.title') }}
+        {{ $t('usage.title') }}
       </h1>
       <p class="mt-2 text-sm text-muted">
-        {{ $t('settings.subtitle') }}
+        {{ $t('usage.subtitle') }}
       </p>
     </div>
 
@@ -16,7 +16,7 @@
         <div class="flex items-center gap-2">
           <UIcon name="i-lucide-coins" class="size-5 text-warning-500" />
           <h2 class="text-lg font-semibold text-highlighted">
-            {{ $t('settings.tokens.heading') }}
+            {{ $t('usage.tokens.heading') }}
           </h2>
         </div>
         <UButton
@@ -26,11 +26,11 @@
           size="sm"
           class="cursor-pointer"
           :loading="tokenBalance.status.value === 'pending'"
-          :title="$t('settings.tokens.refresh')"
+          :title="$t('usage.tokens.refresh')"
           @click="tokenBalance.refresh()"
         >
           <span class="hidden sm:inline">{{
-            $t('settings.tokens.refresh')
+            $t('usage.tokens.refresh')
           }}</span>
         </UButton>
       </div>
@@ -57,7 +57,7 @@
           </span>
           <span class="text-base text-muted">
             / {{ formatInteger(tokenBalance.balance.value.monthlyAllocation) }}
-            {{ $t('settings.tokens.unit') }}
+            {{ $t('usage.tokens.unit') }}
           </span>
         </div>
 
@@ -71,16 +71,16 @@
         <dl class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-sm">
           <div class="flex flex-col">
             <dt class="text-muted">
-              {{ $t('settings.tokens.allocation') }}
+              {{ $t('usage.tokens.allocation') }}
             </dt>
             <dd class="text-toned font-medium">
               {{ formatInteger(tokenBalance.balance.value.monthlyAllocation) }}
-              {{ $t('settings.tokens.unit') }}
+              {{ $t('usage.tokens.unit') }}
             </dd>
           </div>
           <div class="flex flex-col">
             <dt class="text-muted">
-              {{ $t('settings.tokens.resetsAt') }}
+              {{ $t('usage.tokens.resetsAt') }}
             </dt>
             <dd class="text-toned font-medium">
               {{ formatDate(tokenBalance.balance.value.resetsAt) }}
@@ -89,14 +89,14 @@
         </dl>
 
         <p class="text-xs text-dimmed">
-          {{ $t('settings.tokens.explainer') }}
+          {{ $t('usage.tokens.explainer') }}
         </p>
       </div>
 
       <EmptyState
         v-else
-        :title="$t('settings.tokens.empty.title')"
-        :description="$t('settings.tokens.empty.description')"
+        :title="$t('usage.tokens.empty.title')"
+        :description="$t('usage.tokens.empty.description')"
         icon="i-lucide-coins"
       >
         <UButton
@@ -105,7 +105,7 @@
           class="cursor-pointer"
           @click="tokenBalance.refresh()"
         >
-          {{ $t('settings.tokens.refresh') }}
+          {{ $t('usage.tokens.refresh') }}
         </UButton>
       </EmptyState>
     </section>
@@ -131,7 +131,7 @@ onMounted(() => {
 })
 
 useSeoMeta({
-  title: () => t('settings.title'),
-  description: () => t('settings.subtitle'),
+  title: () => t('usage.title'),
+  description: () => t('usage.subtitle'),
 })
 </script>

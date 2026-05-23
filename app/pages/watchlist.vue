@@ -193,6 +193,7 @@ const router = useRouter()
 const toast = useToast()
 const auth = useAuthStore()
 const uiSession = useUiSessionStore()
+const premiumGate = usePremiumGate()
 
 const {
   list,
@@ -282,6 +283,9 @@ watch(
 
 async function handleGenerateReport() {
   if (!selected.value) return
+  // Pre-flight: gate the API call behind a paid plan. Free users never reach
+  // the BE — they see the upgrade modal instead.
+  if (!premiumGate.requirePremium()) return
   try {
     await report.generate()
     toast.add({
@@ -306,6 +310,11 @@ const isTogglingAutoGenerate = ref(false)
 
 async function handleToggleAutoGenerate(enabled: boolean) {
   if (!selected.value || isTogglingAutoGenerate.value) return
+  // Auto-generate also calls a premium-only generation pipeline. Gate the
+  // toggle-on path so free users land on the upgrade modal instead of seeing
+  // a silent BE error a few seconds later. Toggling off stays open — no API
+  // cost there.
+  if (enabled && !premiumGate.requirePremium()) return
   isTogglingAutoGenerate.value = true
   try {
     await updateAutoGenerate(selected.value.id, enabled)
