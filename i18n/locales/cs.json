@@ -34,7 +34,12 @@
     "quarter": "Kvartálně",
     "currencyWarning": "Vybrané akcie mají různé měny ({currencies}). Absolutní hodnoty nelze přímo porovnat — zvažte YoY relativní režim nebo porovnávejte procentuální metriky.",
     "currencyMixed": "Smíšené",
-    "stocksLimit": "Max {max} akcií — odeberte jednu pro přidání další"
+    "stocksLimit": "Max {max} akcií — odeberte jednu pro přidání další",
+    "estimates": "Estimates",
+    "estimateTooltip": "Estimate",
+    "estimateAvg": "Avg",
+    "estimateHigh": "High",
+    "estimateLow": "Low"
   },
   "watchlist": {
     "title": "Watchlist",

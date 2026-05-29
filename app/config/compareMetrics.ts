@@ -16,6 +16,7 @@ export interface CompareMetric {
   yoyField: string
   unit: CompareUnit
   group: CompareGroup
+  estimateField?: string
 }
 
 export const MAX_METRICS = 6
@@ -31,6 +32,7 @@ export const COMPARE_METRICS: CompareMetric[] = [
     yoyField: 'revenueYoyGrowth',
     unit: 'usd',
     group: 'income',
+    estimateField: 'revenue',
   },
   {
     key: 'netIncome',
@@ -40,6 +42,7 @@ export const COMPARE_METRICS: CompareMetric[] = [
     yoyField: 'netIncomeYoyGrowth',
     unit: 'usd',
     group: 'income',
+    estimateField: 'netIncome',
   },
   {
     key: 'ebitda',
@@ -49,6 +52,7 @@ export const COMPARE_METRICS: CompareMetric[] = [
     yoyField: 'ebitdaYoyGrowth',
     unit: 'usd',
     group: 'income',
+    estimateField: 'ebitda',
   },
   {
     key: 'operatingIncome',
@@ -80,6 +84,7 @@ export const COMPARE_METRICS: CompareMetric[] = [
     yoyField: 'epsDilutedYoyGrowth',
     unit: 'usd_ps',
     group: 'perShare',
+    estimateField: 'eps',
   },
   {
     key: 'revenuePerShare',
