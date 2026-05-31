@@ -36,7 +36,6 @@
     "currencyMixed": "Mixed",
     "stocksLimit": "Max {max} stocks — remove one to add another",
     "estimates": "Estimates",
-    "estimateTooltip": "Estimate",
     "estimateAvg": "Avg",
     "estimateHigh": "High",
     "estimateLow": "Low"

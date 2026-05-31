@@ -426,10 +426,6 @@ export function useCompareData(
     const isEstPeriod = currentLabel.endsWith(' E')
     let html = `<div style="font-size:11px;font-weight:600;margin-bottom:6px">${escapeHtml(currentLabel)}</div>`
 
-    if (isEstPeriod) {
-      html += `<div style="font-size:10px;color:#888;margin-bottom:4px">${escapeHtml(t('compare.estimateTooltip'))}</div>`
-    }
-
     const groups = new Map<string, { values: { html: string, raw: number | null }[] }>()
 
     for (const item of items) {
@@ -445,9 +441,11 @@ export function useCompareData(
       const mLabel = s._metricLabel as string
       const isEstSeries = estType === 'avg'
 
+      if (isEstSeries !== isEstPeriod) continue
+
       if (!groups.has(mLabel)) groups.set(mLabel, { values: [] })
 
-      if (isEstSeries && isEstPeriod) {
+      if (isEstSeries) {
         // For estimate avg series on estimate periods, show avg/high/low
         const avgVal = (s.data as (number | null)[])?.[idx] ?? null
         const highSeries = allSeries.find(
@@ -467,10 +465,10 @@ export function useCompareData(
         let line = `${dot}<span style="flex:1">${escapeHtml(sym)}</span>`
         line += `<span style="font-weight:600">${escapeHtml(formatTooltip(avgVal, unit, sym))}</span>`
         if (highVal != null || lowVal != null) {
-          line += `<br/><span style="margin-left:14px;font-size:10px;color:#888">${t('compare.estimateHigh')}: ${escapeHtml(formatTooltip(highVal, unit, sym))} · ${t('compare.estimateLow')}: ${escapeHtml(formatTooltip(lowVal, unit, sym))}</span>`
+          line += `<span style="width:100%;box-sizing:border-box;padding-left:14px;font-size:10px;color:#888">${t('compare.estimateHigh')}: ${escapeHtml(formatTooltip(highVal, unit, sym))} · ${t('compare.estimateLow')}: ${escapeHtml(formatTooltip(lowVal, unit, sym))}</span>`
         }
         groups.get(mLabel)!.values.push({ html: line, raw: avgVal })
-      } else if (!isEstSeries) {
+      } else {
         // Regular actual series
         const raw = (s._rawValues as (number | null)[])?.[idx] ?? null
         const yoyVal = (s._yoyValues as (number | null)[])?.[idx] ?? null
@@ -495,7 +493,7 @@ export function useCompareData(
             ? 'background:rgba(16,185,129,0.1);'
             : v.raw < 0 ? 'background:rgba(239,68,68,0.1);' : ''
         }
-        html += `<div style="display:flex;align-items:center;gap:2px;padding:2px 4px;border-radius:4px;font-size:11px;${bg}">${v.html}</div>`
+        html += `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:2px 4px;border-radius:4px;font-size:11px;${bg}">${v.html}</div>`
       }
     }
     return html
@@ -515,7 +513,8 @@ export function useCompareData(
     let isFirst = true
 
     for (const { sym, symIdx, mIdx, metric, rawValues, yoyValues } of prepared) {
-      const color = segmentColors[symIdx % segmentColors.length]!
+      const colorIdx = symIdx * metricKeys.value.length + mIdx
+      const color = segmentColors[colorIdx % segmentColors.length]!
       const plotValues = isIndexed ? yoyValues : rawValues
 
       const ccy = currencyMap.value.get(sym) ?? ''
