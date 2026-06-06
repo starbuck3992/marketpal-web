@@ -2,7 +2,7 @@
   <div>
     <div
       class="flex items-center gap-2 mb-3"
-      :class="{ 'lg:hidden': hideTitleOnLg }"
+      :class="{ 'xl:hidden': hideTitleOnXl }"
     >
       <UIcon
         name="i-lucide-newspaper"
@@ -70,10 +70,10 @@ import type { StockNews } from '~/types/api-models'
 const props = withDefaults(
   defineProps<{
     symbol: string
-    hideTitleOnLg?: boolean
+    hideTitleOnXl?: boolean
   }>(),
   {
-    hideTitleOnLg: false,
+    hideTitleOnXl: false,
   },
 )
 
