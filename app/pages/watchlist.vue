@@ -11,11 +11,18 @@
       </div>
 
       <div class="flex items-center gap-2 shrink-0">
-        <UPopover v-if="selected" mode="click" :content="{ align: 'end' }">
+        <UPopover
+          v-if="selected"
+          mode="click"
+          :content="{ align: 'end' }"
+        >
           <button
             class="h-7 w-7 flex items-center justify-center rounded-md text-muted hover:text-highlighted hover:bg-accented transition-colors cursor-pointer"
           >
-            <UIcon name="i-lucide-more-vertical" class="size-4" />
+            <UIcon
+              name="i-lucide-more-vertical"
+              class="size-4"
+            />
           </button>
           <template #content>
             <div class="p-1 min-w-44">
@@ -23,14 +30,20 @@
                 class="w-full flex items-center gap-2 px-3 py-2 rounded-md hover:bg-accented text-sm text-muted hover:text-highlighted cursor-pointer"
                 @click="openRenameDialog"
               >
-                <UIcon name="i-lucide-pencil" class="size-4" />
+                <UIcon
+                  name="i-lucide-pencil"
+                  class="size-4"
+                />
                 {{ $t('watchlist.actions.rename') }}
               </button>
               <button
                 class="w-full flex items-center gap-2 px-3 py-2 rounded-md hover:bg-accented text-sm text-error-600 dark:text-error-400 cursor-pointer"
                 @click="openDeleteDialog"
               >
-                <UIcon name="i-lucide-trash-2" class="size-4" />
+                <UIcon
+                  name="i-lucide-trash-2"
+                  class="size-4"
+                />
                 {{ $t('watchlist.actions.delete') }}
               </button>
             </div>
@@ -43,7 +56,10 @@
     </p>
 
     <TabSkeleton v-if="watchlistsStatus === 'pending' && list.length === 0" />
-    <ErrorState v-else-if="watchlistsStatus === 'error'" :retry="fetchAll" />
+    <ErrorState
+      v-else-if="watchlistsStatus === 'error'"
+      :retry="fetchAll"
+    />
     <EmptyState
       v-else-if="list.length === 0"
       :title="$t('watchlist.noLists.title')"
@@ -60,7 +76,10 @@
       </UButton>
     </EmptyState>
     <TabSkeleton v-else-if="tickersStatus === 'pending'" />
-    <ErrorState v-else-if="tickersStatus === 'error'" :retry="fetchTickers" />
+    <ErrorState
+      v-else-if="tickersStatus === 'error'"
+      :retry="fetchStocks"
+    />
 
     <div v-else-if="selected">
       <UTabs
@@ -92,7 +111,8 @@
                 }}</span>
               </UButton>
 
-              <ViewToggle v-model="viewMode" :items="viewToggleItems" />
+              <!-- Tiles view temporarily disabled — the table is the only view for now. -->
+              <!-- <ViewToggle v-model="viewMode" :items="viewToggleItems" /> -->
             </div>
 
             <EmptyState
@@ -111,6 +131,7 @@
               </UButton>
             </EmptyState>
 
+            <!-- Tiles view temporarily disabled — the table is the only view for now.
             <div
               v-else-if="viewMode === 'grid'"
               class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4"
@@ -123,11 +144,15 @@
                 @remove="handleRemoveSingleTicker"
               />
             </div>
+            -->
 
             <WatchlistTableView
               v-else
-              :tickers="tickers"
+              :stocks="stocks"
               :quotes="quotes"
+              :ttm-by-ticker="ttmByTicker"
+              :ttm-status="ttmStatus"
+              :update-stock="updateStock"
               @remove="handleRemoveSingleTicker"
             />
           </div>
@@ -183,7 +208,8 @@
 </template>
 
 <script setup lang="ts">
-import { useUiSessionStore } from '~/stores/uiSession'
+// Tiles view temporarily disabled — the table is the only view for now.
+// import { useUiSessionStore } from '~/stores/uiSession'
 
 definePageMeta({ layout: 'default' })
 
@@ -192,7 +218,7 @@ const route = useRoute()
 const router = useRouter()
 const toast = useToast()
 const auth = useAuthStore()
-const uiSession = useUiSessionStore()
+// const uiSession = useUiSessionStore()
 const premiumGate = usePremiumGate()
 
 const {
@@ -209,20 +235,23 @@ const {
 } = useWatchlists()
 
 const {
+  stocks,
   tickers,
   status: tickersStatus,
-  fetchTickers,
+  fetchStocks,
   addTickers,
   removeTickers,
+  updateStock,
 } = useWatchlistStocks(selectedId)
 
-const tickersRef = computed(() => tickers.value)
-const { quotes } = useWatchlistQuotes(tickersRef)
+const { quotes } = useWatchlistQuotes(tickers)
+const { ttmByTicker, status: ttmStatus } = useWatchlistTtm(tickers)
 
-const viewMode = computed({
-  get: () => uiSession.watchlistViewMode,
-  set: (mode) => uiSession.setWatchlistViewMode(mode),
-})
+// Tiles view temporarily disabled — the table is the only view for now.
+// const viewMode = computed({
+//   get: () => uiSession.watchlistViewMode,
+//   set: (mode) => uiSession.setWatchlistViewMode(mode),
+// })
 
 // ── Tab state — synced with `?tab=` query param ─────────────────
 // `stocks` is the default, so we omit the query param for it to keep URLs
@@ -232,7 +261,7 @@ type WatchlistTab = 'stocks' | 'report'
 
 const activeTab = computed<WatchlistTab>({
   get: () => (route.query.tab === 'report' ? 'report' : 'stocks'),
-  set: (value) => {
+  set: value => {
     const nextQuery = { ...route.query }
     if (value === 'report') nextQuery.tab = 'report'
     else delete nextQuery.tab
@@ -337,14 +366,15 @@ onMounted(() => {
   if (auth.isAuthenticated) fetchAll()
 })
 
-const viewToggleItems = computed(() => [
-  {
-    label: t('watchlist.view.grid'),
-    value: 'grid',
-    icon: 'i-lucide-layout-grid',
-  },
-  { label: t('watchlist.view.table'), value: 'table', icon: 'i-lucide-list' },
-])
+// Tiles view temporarily disabled — the table is the only view for now.
+// const viewToggleItems = computed(() => [
+//   {
+//     label: t('watchlist.view.grid'),
+//     value: 'grid',
+//     icon: 'i-lucide-layout-grid',
+//   },
+//   { label: t('watchlist.view.table'), value: 'table', icon: 'i-lucide-list' },
+// ])
 
 function handleSelectWatchlist(watchlistId: string) {
   select(watchlistId)

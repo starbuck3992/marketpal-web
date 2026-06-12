@@ -1,10 +1,19 @@
 <template>
   <div>
-    <div v-if="status === 'pending'" class="flex items-center justify-center py-20">
-      <UIcon name="i-lucide-loader-2" class="size-6 animate-spin text-dimmed" />
+    <div
+      v-if="status === 'pending'"
+      class="flex items-center justify-center py-20"
+    >
+      <UIcon
+        name="i-lucide-loader-2"
+        class="size-6 animate-spin text-dimmed"
+      />
     </div>
 
-    <ErrorState v-else-if="error" :retry="refresh" />
+    <ErrorState
+      v-else-if="error"
+      :retry="refresh"
+    />
 
     <template v-else-if="stock">
       <StockHeading :stock="stock" />
@@ -13,43 +22,80 @@
 
       <div class="flex flex-col lg:flex-row gap-6 mt-6">
         <div class="min-w-0 flex-1">
-          <UTabs v-model="activeTab" :items="tabs" :unmount-on-hide="false" variant="link" class="w-full" :ui="{
-            trigger: 'cursor-pointer shrink-0',
-            list: 'overflow-x-auto scrollbar-hide flex-nowrap tab-list-fade',
-          }">
+          <UTabs
+            v-model="activeTab"
+            :items="tabs"
+            :unmount-on-hide="false"
+            variant="link"
+            class="w-full"
+            :ui="{
+              trigger: 'cursor-pointer shrink-0',
+              list: 'overflow-x-auto scrollbar-hide flex-nowrap tab-list-fade',
+            }"
+          >
             <template #financials>
               <StockFinancialsTab :symbol="symbol" />
             </template>
 
             <template #metrics>
-              <StockKeyMetricsTab v-if="activatedTabs.has('metrics')" :symbol="symbol"
-                :stock-currency="stock.currency" />
+              <StockKeyMetricsTab
+                v-if="activatedTabs.has('metrics')"
+                :symbol="symbol"
+                :stock-currency="stock.currency"
+              />
             </template>
 
             <template #margins>
-              <StockMarginsTab v-if="activatedTabs.has('margins')" :symbol="symbol" />
+              <StockMarginsTab
+                v-if="activatedTabs.has('margins')"
+                :symbol="symbol"
+              />
             </template>
 
             <template #balance>
-              <StockBalanceSheetTab v-if="activatedTabs.has('balance')" :symbol="symbol" />
+              <StockBalanceSheetTab
+                v-if="activatedTabs.has('balance')"
+                :symbol="symbol"
+              />
             </template>
 
             <template #cashflow>
-              <StockCashFlowTab v-if="activatedTabs.has('cashflow')" :symbol="symbol" />
+              <StockCashFlowTab
+                v-if="activatedTabs.has('cashflow')"
+                :symbol="symbol"
+              />
             </template>
 
             <template #segmentation>
-              <StockSegmentationTab v-if="activatedTabs.has('segmentation')" :symbol="symbol"
-                :stock-currency="stock.currency" />
+              <StockSegmentationTab
+                v-if="activatedTabs.has('segmentation')"
+                :symbol="symbol"
+                :stock-currency="stock.currency"
+              />
             </template>
 
             <template #analyst>
-              <StockAnalystTab v-if="activatedTabs.has('analyst')" :symbol="symbol"
-                :stock-currency="stock.currency" :stock-price="stock.price" />
+              <StockAnalystTab
+                v-if="activatedTabs.has('analyst')"
+                :symbol="symbol"
+                :stock-currency="stock.currency"
+                :stock-price="stock.price"
+              />
             </template>
 
             <template #insiders>
-              <StockInsidersTab v-if="activatedTabs.has('insiders')" :symbol="symbol" :currency="stock.currency" />
+              <StockInsidersTab
+                v-if="activatedTabs.has('insiders')"
+                :symbol="symbol"
+                :currency="stock.currency"
+              />
+            </template>
+
+            <template #news>
+              <StockNewsTab
+                v-if="activatedTabs.has('news')"
+                :symbol="symbol"
+              />
             </template>
           </UTabs>
         </div>
@@ -58,12 +104,14 @@
           <div class="lg:sticky lg:top-4">
             <div class="hidden lg:flex items-center h-9 border-b border-muted mb-3">
               <h3 class="text-sm font-medium text-muted flex items-center gap-2">
-                <UIcon name="i-lucide-newspaper" class="size-4" />
-                {{ $t("stockDetail.sidebar.latestNews") }}
+                <UIcon
+                  name="i-lucide-gauge"
+                  class="size-4"
+                />
+                {{ $t("stockDetail.ttm.title") }}
               </h3>
             </div>
-            <StockLatestNews :symbol="symbol" :hide-title-on-lg="true" />
-            <StockPressReleases :symbol="symbol" />
+            <StockTtmSidebar :symbol="symbol" />
           </div>
         </aside>
       </div>
@@ -139,6 +187,12 @@ const tabs = [
     slot: 'insiders',
     value: 'insiders',
   },
+  {
+    label: t('stockDetail.tabs.news'),
+    icon: 'i-lucide-newspaper',
+    slot: 'news',
+    value: 'news',
+  },
 ]
 
 useSeoMeta({
@@ -147,13 +201,13 @@ useSeoMeta({
   description: () =>
     stock.value
       ? t('stockDetail.meta.description', {
-        name: stock.value.name,
-        ticker: stock.value.ticker,
-        price: formatPrice(stock.value.price, stock.value.currency),
-        marketCap: formatCompact(stock.value.marketCap, stock.value.currency),
-        sector: stock.value.sector ?? '',
-        exchange: stock.value.exchange,
-      })
+          name: stock.value.name,
+          ticker: stock.value.ticker,
+          price: formatPrice(stock.value.price, stock.value.currency),
+          marketCap: formatCompact(stock.value.marketCap, stock.value.currency),
+          sector: stock.value.sector ?? '',
+          exchange: stock.value.exchange,
+        })
       : t('stockDetail.meta.fallbackDescription', { symbol: symbol.value }),
   ogTitle: () =>
     stock.value

@@ -1,3 +1,5 @@
+import type { WatchlistStock } from '~/types/api-models'
+
 export function useWatchlistTickersUnion(watchlistIds: Ref<Set<string>>) {
   const { $api } = useNuxtApp()
   const auth = useAuthStore()
@@ -25,10 +27,13 @@ export function useWatchlistTickersUnion(watchlistIds: Ref<Set<string>>) {
     isLoading.value = true
     try {
       const fetchedEntries = await Promise.all(
-        watchlistIdsToFetch.map(async (watchlistId) => {
+        watchlistIdsToFetch.map(async watchlistId => {
           let inFlight = inFlightByWatchlistId.get(watchlistId)
           if (!inFlight) {
-            inFlight = $api<string[]>(`/watchlist/${watchlistId}/stocks`)
+            // The endpoint returns full rows with user metadata — only the
+            // tickers are needed for the union here.
+            inFlight = $api<WatchlistStock[]>(`/watchlist/${watchlistId}/stocks`)
+              .then(watchlistStocks => watchlistStocks.map(watchlistStock => watchlistStock.ticker))
               .catch(() => [] as string[])
               .finally(() => inFlightByWatchlistId.delete(watchlistId))
             inFlightByWatchlistId.set(watchlistId, inFlight)

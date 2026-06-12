@@ -1,5 +1,7 @@
 <template>
-  <div class="mt-6 pt-5 border-t border-muted">
+  <!-- Divider styles apply only when stacked below the news list (mobile);
+       on lg the section sits in its own grid column inside the News tab. -->
+  <div class="mt-6 pt-5 border-t border-muted lg:mt-0 lg:pt-0 lg:border-t-0">
     <div class="flex items-center gap-2 mb-3">
       <UIcon
         name="i-lucide-file-text"
@@ -63,12 +65,18 @@
 <script setup lang="ts">
 import type { PressRelease } from '~/types/api-models'
 
-const props = defineProps<{
-  symbol: string
-}>()
+const props = withDefaults(
+  defineProps<{
+    symbol: string
+    limit?: number
+  }>(),
+  {
+    limit: 3,
+  },
+)
 
 const { data, error, status, refresh } = useLazyAPI<PressRelease[]>(
-  () => `/stocks/${props.symbol}/press-releases?limit=3`,
+  () => `/stocks/${props.symbol}/press-releases?limit=${props.limit}`,
   { server: false },
 )
 </script>
