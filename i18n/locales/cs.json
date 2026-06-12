@@ -71,7 +71,47 @@
     "columns": {
       "market": "Stocks",
       "change": "Změna 1D",
-      "price": "Cena"
+      "price": "Cena",
+      "buyTarget": "Nákupní cíl",
+      "sellTarget": "Prodejní cíl",
+      "reason": "Důvod",
+      "note": "Poznámka",
+      "priceToEarningsRatio": "P/E",
+      "priceToEarningsGrowthRatio": "PEG",
+      "forwardPriceToEarningsGrowthRatio": "Fwd PEG",
+      "priceToSalesRatio": "P/S",
+      "priceToBookRatio": "P/B",
+      "priceToFreeCashFlowRatio": "P/FCF",
+      "grossProfitMargin": "Hrubá marže",
+      "operatingProfitMargin": "Provozní marže",
+      "netProfitMargin": "Čistá marže",
+      "returnOnEquity": "ROE",
+      "returnOnInvestedCapital": "ROIC"
+    },
+    "filters": {
+      "columns": "Sloupce",
+      "selectAll": "Vybrat vše",
+      "searchPlaceholder": "Hledat ticker nebo název…",
+      "noResults": "Žádná akcie neodpovídá hledání"
+    },
+    "reason": {
+      "Buy": "Koupit",
+      "Sell": "Prodat",
+      "Hold": "Držet",
+      "Watch": "Sledovat"
+    },
+    "edit": {
+      "save": "Uložit",
+      "cancel": "Zrušit",
+      "clear": "Vymazat",
+      "add": "Přidat",
+      "targetPlaceholder": "Cílová cena",
+      "notePlaceholder": "Poznámka k akcii…",
+      "quoteLoading": "Editace bude dostupná po načtení dat",
+      "errors": {
+        "saveFailed": "Uložení se nepodařilo. Zkuste to znovu.",
+        "invalidValue": "Neplatná hodnota. Zkontrolujte zadání."
+      }
     },
     "create": {
       "title": "Vytvořit watchlist",
@@ -300,7 +340,8 @@
       "insiders": "Insider Trading",
       "keyMetrics": "Key Metrics",
       "segmentation": "Segmentation",
-      "analyst": "Analyst"
+      "analyst": "Analyst",
+      "news": "News"
     },
     "period": {
       "annual": "Ročně",
@@ -434,6 +475,27 @@
     "sidebar": {
       "latestNews": "Nejnovější zprávy",
       "pressReleases": "Tiskové zprávy"
+    },
+    "ttm": {
+      "title": "Klíčové metriky (TTM)",
+      "groups": {
+        "valuation": "Valuace",
+        "margins": "Marže",
+        "returns": "Návratnost"
+      },
+      "metrics": {
+        "priceToEarningsRatio": "P/E (Price to Earnings)",
+        "priceToEarningsGrowthRatio": "PEG",
+        "forwardPriceToEarningsGrowthRatio": "Forward PEG",
+        "priceToSalesRatio": "P/S (Price to Sales)",
+        "priceToBookRatio": "P/B (Price to Book)",
+        "priceToFreeCashFlowRatio": "P/FCF (Price to FCF)",
+        "grossProfitMargin": "Hrubá marže",
+        "operatingProfitMargin": "Provozní marže",
+        "netProfitMargin": "Čistá marže",
+        "returnOnEquity": "ROE",
+        "returnOnInvestedCapital": "ROIC"
+      }
     },
     "watchlistPicker": {
       "title": "Přidat do watchlistu",
