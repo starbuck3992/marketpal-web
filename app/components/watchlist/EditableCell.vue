@@ -31,6 +31,81 @@
     </span>
   </UTooltip>
 
+  <!-- Note → modal so the full text can be read and edited comfortably. -->
+  <UModal
+    v-else-if="field === 'note'"
+    :open="isOpen"
+    :title="$t('watchlist.columns.note')"
+    :description="stock.ticker"
+    :ui="{ content: 'sm:max-w-lg' }"
+    @update:open="handleOpenChange"
+  >
+    <button
+      class="group/edit inline-flex items-center gap-1.5 max-w-full rounded-md cursor-pointer"
+      :class="isEmpty ? '' : 'px-2 py-1 -mx-2 -my-1 hover:bg-accented transition-colors'"
+      @click.stop
+    >
+      <span
+        v-if="!isEmpty"
+        class="block max-w-40 truncate text-left text-sm text-muted"
+      >{{ displayValue }}</span>
+      <span
+        v-else
+        class="inline-flex items-center gap-1 text-xs text-dimmed border border-dashed border-accented rounded-md px-2 py-1 whitespace-nowrap group-hover/edit:text-highlighted group-hover/edit:border-inverted/40 transition-colors"
+      >
+        <UIcon
+          name="i-lucide-plus"
+          class="size-3"
+        />
+        {{ $t('watchlist.edit.add') }}
+      </span>
+      <UIcon
+        v-if="!isEmpty"
+        name="i-lucide-pencil"
+        class="size-3 shrink-0 text-dimmed group-hover/edit:text-highlighted transition-colors"
+      />
+    </button>
+
+    <template #body>
+      <UTextarea
+        v-model="draftValue"
+        :rows="8"
+        :maxlength="1000"
+        autoresize
+        autofocus
+        class="w-full"
+        :placeholder="$t('watchlist.edit.notePlaceholder')"
+      />
+      <p class="text-xs text-dimmed text-right mt-1.5 tabular-nums">
+        {{ draftValue.length }} / 1000
+      </p>
+    </template>
+
+    <template #footer>
+      <div class="flex items-center justify-end gap-2 w-full">
+        <UButton
+          color="neutral"
+          variant="ghost"
+          size="sm"
+          class="cursor-pointer"
+          @click="closeEditor"
+        >
+          {{ $t('watchlist.edit.cancel') }}
+        </UButton>
+        <UButton
+          color="primary"
+          size="sm"
+          class="cursor-pointer"
+          :loading="isSaving"
+          @click="saveNote"
+        >
+          {{ $t('watchlist.edit.save') }}
+        </UButton>
+      </div>
+    </template>
+  </UModal>
+
+  <!-- Targets and reason → lightweight popover. -->
   <UPopover
     v-else
     :open="isOpen"
@@ -51,8 +126,7 @@
       </UBadge>
       <span
         v-else-if="!isEmpty"
-        class="text-sm tabular-nums"
-        :class="field === 'note' ? 'block max-w-40 truncate text-left text-muted' : 'text-toned'"
+        class="text-sm tabular-nums text-toned"
       >{{ displayValue }}</span>
       <!-- Empty value → explicit "add" affordance instead of '--'. -->
       <span
@@ -95,13 +169,13 @@
         </div>
         <UInput
           v-model="draftValue"
-          type="number"
-          min="0"
-          step="0.01"
+          type="text"
+          inputmode="decimal"
           autofocus
           size="sm"
           class="w-full"
           :placeholder="$t('watchlist.edit.targetPlaceholder')"
+          @beforeinput="onTargetBeforeInput"
           @keydown.enter.prevent="saveTarget"
         />
         <div class="flex items-center justify-end gap-2">
@@ -119,43 +193,8 @@
             size="xs"
             class="cursor-pointer"
             :loading="isSaving"
+            :disabled="!isTargetValid"
             @click="saveTarget"
-          >
-            {{ $t('watchlist.edit.save') }}
-          </UButton>
-        </div>
-      </div>
-
-      <!-- Note editor -->
-      <div
-        v-else-if="field === 'note'"
-        class="p-3 w-72 space-y-2"
-      >
-        <UTextarea
-          v-model="draftValue"
-          :rows="3"
-          :maxlength="1000"
-          autofocus
-          size="sm"
-          class="w-full"
-          :placeholder="$t('watchlist.edit.notePlaceholder')"
-        />
-        <div class="flex items-center justify-end gap-2">
-          <UButton
-            color="neutral"
-            variant="ghost"
-            size="xs"
-            class="cursor-pointer"
-            @click="closeEditor"
-          >
-            {{ $t('watchlist.edit.cancel') }}
-          </UButton>
-          <UButton
-            color="primary"
-            size="xs"
-            class="cursor-pointer"
-            :loading="isSaving"
-            @click="saveNote"
           >
             {{ $t('watchlist.edit.save') }}
           </UButton>
@@ -250,19 +289,51 @@ const REASON_BADGE_COLORS: Record<
 // Sell presets go above the current price, buy presets below.
 const TARGET_PRESET_PERCENTS = [5, 10, 15, 20]
 
+const isTargetField = computed(
+  () => props.field === 'buyTarget' || props.field === 'sellTarget',
+)
+
 const isOpen = ref(false)
 const isSaving = ref(false)
-// Draft as a string (native input value); parsed on save.
+// Always a string; targets stay parseable, so saving works after manual edits.
 const draftValue = ref('')
+
+const isTargetValid = computed(() => {
+  const trimmedDraft = draftValue.value.trim()
+  if (trimmedDraft === '') return true // empty clears the target
+  const parsedTarget = parseTarget(trimmedDraft)
+  return !Number.isNaN(parsedTarget) && parsedTarget >= 0
+})
 
 const isEmpty = computed(() => props.stock[props.field] === null)
 
 const displayValue = computed(() => {
+  // Inline check (not isTargetField) so TS narrows props.field for the index.
   if (props.field === 'buyTarget' || props.field === 'sellTarget') {
     return formatPrice(props.stock[props.field], props.currency)
   }
   return props.stock.note ?? ''
 })
+
+function parseTarget(rawValue: string): number {
+  // Accept comma as a decimal separator too.
+  return Number(rawValue.replace(',', '.'))
+}
+
+// Block letters and a second separator before they reach the input. Doing it
+// at the event source avoids the value-rewrite desync of a controlled input.
+function onTargetBeforeInput(event: InputEvent) {
+  const insertedText = event.data
+  if (insertedText == null) return // deletions, navigation, etc.
+  if (!/^[0-9.,]+$/.test(insertedText)) {
+    event.preventDefault()
+    return
+  }
+  const currentValue = (event.target as HTMLInputElement).value
+  if (/[.,]/.test(currentValue) && /[.,]/.test(insertedText)) {
+    event.preventDefault()
+  }
+}
 
 function handleOpenChange(open: boolean) {
   if (!open) {
@@ -270,7 +341,7 @@ function handleOpenChange(open: boolean) {
     return
   }
   // Seed the draft from the current row value on every open.
-  if (props.field === 'buyTarget' || props.field === 'sellTarget') {
+  if (isTargetField.value) {
     const currentTarget = props.stock[props.field]
     draftValue.value = currentTarget === null ? '' : String(currentTarget)
   } else if (props.field === 'note') {
@@ -321,22 +392,15 @@ async function saveEdit(editedValue: Partial<UpdateWatchlistStockRequest>) {
 }
 
 function saveTarget() {
+  if (!isTargetValid.value) return
   const trimmedDraft = draftValue.value.trim()
   // Empty input clears the target.
-  if (trimmedDraft === '') {
-    saveEdit(props.field === 'buyTarget' ? { buyTarget: null } : { sellTarget: null })
-    return
-  }
-  const parsedTarget = Number(trimmedDraft)
-  if (Number.isNaN(parsedTarget) || parsedTarget < 0) {
-    toast.add({
-      title: t('watchlist.edit.errors.invalidValue'),
-      color: 'error',
-      icon: 'i-lucide-alert-triangle',
-    })
-    return
-  }
-  saveEdit(props.field === 'buyTarget' ? { buyTarget: parsedTarget } : { sellTarget: parsedTarget })
+  const targetValue = trimmedDraft === '' ? null : parseTarget(trimmedDraft)
+  saveEdit(
+    props.field === 'buyTarget'
+      ? { buyTarget: targetValue }
+      : { sellTarget: targetValue },
+  )
 }
 
 function saveNote() {
