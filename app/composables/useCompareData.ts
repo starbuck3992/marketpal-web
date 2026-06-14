@@ -1,3 +1,4 @@
+import type { AnalystEstimate } from '~/types/api-models'
 import {
   COMPARE_METRICS,
   LINE_STYLES,
@@ -51,14 +52,17 @@ export function useCompareData(
   metricKeys: Ref<string[]>,
   period: Ref<'FY' | 'quarter'>,
   mode: Ref<'absolute' | 'indexed'>,
+  showEstimates: Ref<boolean>,
 ) {
   const { $api } = useNuxtApp()
   const { segmentColors, axisLabel: axisColor, splitLine: splitColor } = useChartTheme()
   const { formatCompact } = useFormatters()
+  const { t } = useI18n()
 
   // ── State ──
 
   const cache = ref<Map<string, CacheEntry>>(new Map())
+  const estimateCache = ref<Map<string, AnalystEstimate[]>>(new Map())
   const loading = ref(false)
   const error = ref<unknown>(null)
   const fiscalYearFrom = computed(() => new Date().getFullYear() - 5)
@@ -66,6 +70,16 @@ export function useCompareData(
   function key(sym: string, endpoint: string) {
     return `${sym}|${endpoint}|${period.value}`
   }
+
+  function estKey(sym: string) {
+    return `${sym}|analyst-estimates|${period.value}`
+  }
+
+  // ── Do selected metrics have any estimate fields? ──
+
+  const hasEstimateMetrics = computed(() =>
+    metricKeys.value.some(k => METRIC_BY_KEY.get(k)?.estimateField),
+  )
 
   // ── Fetching ──
 
@@ -98,7 +112,25 @@ export function useCompareData(
       }
     }
 
-    const results = await Promise.all(pending.map(p => p.promise))
+    // Fetch estimates if toggle is on and any selected metric has estimates
+    const estPending: { sym: string, promise: Promise<AnalystEstimate[] | null> }[] = []
+    if (showEstimates.value && hasEstimateMetrics.value && mode.value !== 'indexed') {
+      for (const sym of symbols.value) {
+        if (estimateCache.value.has(estKey(sym))) continue
+        estPending.push({
+          sym,
+          promise: $api<AnalystEstimate[]>(`/stocks/${sym}/analyst-estimates`, {
+            params: { period: period.value, fiscalYearFrom: fiscalYearFrom.value },
+          }).catch(() => null),
+        })
+      }
+    }
+
+    const [results, estResults] = await Promise.all([
+      Promise.all(pending.map(p => p.promise)),
+      Promise.all(estPending.map(p => p.promise)),
+    ])
+
     const updated = new Map(cache.value)
     let failures = 0
 
@@ -115,6 +147,15 @@ export function useCompareData(
     }
 
     cache.value = updated
+
+    // Store estimate results
+    const updatedEst = new Map(estimateCache.value)
+    for (let i = 0; i < estPending.length; i++) {
+      const rows = estResults[i]
+      if (rows) updatedEst.set(estKey(estPending[i]!.sym), rows)
+    }
+    estimateCache.value = updatedEst
+
     if (failures > 0 && failures === pending.length) {
       error.value = new Error('All data fetches failed')
     }
@@ -124,18 +165,26 @@ export function useCompareData(
   function pruneCache() {
     const grouped = groupByEndpoint(metricKeys.value)
     const valid = new Set<string>()
+    const validEst = new Set<string>()
     for (const sym of symbols.value) {
       for (const endpoint of grouped.keys()) valid.add(key(sym, endpoint))
+      validEst.add(estKey(sym))
     }
     const pruned = new Map<string, CacheEntry>()
     for (const [k, v] of cache.value) {
       if (valid.has(k)) pruned.set(k, v)
     }
     cache.value = pruned
+
+    const prunedEst = new Map<string, AnalystEstimate[]>()
+    for (const [k, v] of estimateCache.value) {
+      if (validEst.has(k)) prunedEst.set(k, v)
+    }
+    estimateCache.value = prunedEst
   }
 
   watch(
-    [symbols, metricKeys, period],
+    [symbols, metricKeys, period, showEstimates, mode],
     () => {
       pruneCache()
       fetchAll()
@@ -175,18 +224,42 @@ export function useCompareData(
 
   // ── X-axis (union of all years/periods) ──
 
-  function toLabel(r: FetchedRow): string {
+  function toLabel(r: { period: string, fiscalYear: number }): string {
     return period.value === 'quarter'
       ? `${r.period} '${String(r.fiscalYear).slice(-2)}`
       : String(r.fiscalYear)
   }
 
-  function toSortKey(r: FetchedRow): number {
+  function toEstLabel(r: { period: string, fiscalYear: number }): string {
+    return period.value === 'quarter'
+      ? `${r.period} '${String(r.fiscalYear).slice(-2)} E`
+      : `${r.fiscalYear} E`
+  }
+
+  function toSortKey(r: { period: string, fiscalYear: number }): number {
     if (period.value === 'quarter') {
       const q = parseInt(String(r.period).replace(/\D/g, '')) || 0
       return r.fiscalYear * 10 + q
     }
     return r.fiscalYear
+  }
+
+  function cachedEstimates(sym: string): AnalystEstimate[] {
+    return estimateCache.value.get(estKey(sym)) ?? []
+  }
+
+  /** Find the maximum sort key across all actual data for all symbols */
+  function maxActualSortKey(): number {
+    let max = -Infinity
+    for (const sym of symbols.value) {
+      for (const endpoint of groupByEndpoint(metricKeys.value).keys()) {
+        for (const r of cachedRows(sym, endpoint)) {
+          const sk = toSortKey(r)
+          if (sk > max) max = sk
+        }
+      }
+    }
+    return max
   }
 
   const xLabels = computed(() => {
@@ -199,6 +272,20 @@ export function useCompareData(
         }
       }
     }
+
+    // Append future estimate periods if estimates are enabled
+    if (showEstimates.value && mode.value !== 'indexed' && hasEstimateMetrics.value) {
+      const maxSk = maxActualSortKey()
+      for (const sym of symbols.value) {
+        for (const est of cachedEstimates(sym)) {
+          const sk = toSortKey(est)
+          if (sk <= maxSk) continue // skip periods that have actuals
+          const label = toEstLabel(est)
+          if (!entries.has(label)) entries.set(label, sk)
+        }
+      }
+    }
+
     return [...entries.entries()].sort((a, b) => a[1] - b[1]).map(([l]) => l)
   })
 
@@ -230,6 +317,55 @@ export function useCompareData(
       }
     }
     return result
+  }
+
+  // ── Estimate series helpers ──
+
+  function buildEstimateValues(
+    sym: string,
+    metric: CompareMetric,
+    suffix: 'Avg' | 'High' | 'Low',
+    rawValues: (number | null)[],
+  ): (number | null)[] {
+    if (!metric.estimateField || !showEstimates.value || mode.value === 'indexed') {
+      return []
+    }
+
+    const estimates = cachedEstimates(sym)
+    if (!estimates.length) return []
+
+    const maxSk = maxActualSortKey()
+    const futureEst = estimates
+      .filter(e => toSortKey(e) > maxSk)
+      .sort((a, b) => toSortKey(a) - toSortKey(b))
+
+    if (!futureEst.length) return []
+
+    // Build map: label → estimate value
+    const estMap = new Map<string, number | null>()
+    for (const e of futureEst) {
+      const field = `${metric.estimateField}${suffix}` as keyof AnalystEstimate
+      const val = e[field]
+      estMap.set(toEstLabel(e), val != null ? Number(val) : null)
+    }
+
+    if ([...estMap.values()].every(v => v == null)) return []
+
+    // Find last actual value for this series to connect the line
+    let lastActualIdx = -1
+    for (let i = rawValues.length - 1; i >= 0; i--) {
+      if (rawValues[i] != null) {
+        lastActualIdx = i
+        break
+      }
+    }
+
+    return xLabels.value.map((label, i) => {
+      if (estMap.has(label)) return estMap.get(label)!
+      // Bridge: use the last actual value so the dashed line connects
+      if (i === lastActualIdx && lastActualIdx >= 0) return rawValues[lastActualIdx] ?? null
+      return null
+    })
   }
 
   // ── Formatting ──
@@ -286,28 +422,66 @@ export function useCompareData(
     labels: string[],
   ): string {
     const idx = items[0]!.dataIndex
-    let html = `<div style="font-size:11px;font-weight:600;margin-bottom:6px">${escapeHtml(labels[idx] ?? '')}</div>`
+    const currentLabel = labels[idx] ?? ''
+    const isEstPeriod = currentLabel.endsWith(' E')
+    let html = `<div style="font-size:11px;font-weight:600;margin-bottom:6px">${escapeHtml(currentLabel)}</div>`
 
     const groups = new Map<string, { values: { html: string, raw: number | null }[] }>()
 
     for (const item of items) {
       const s = allSeries[item.seriesIndex] as Record<string, unknown>
       if (!s) continue
+
+      // Skip estimate high/low series from tooltip — we show them inline
+      const estType = s._estimateType as string | undefined
+      if (estType === 'high' || estType === 'low') continue
+
       const unit = s._unit as CompareUnit
       const sym = s._symbol as string
       const mLabel = s._metricLabel as string
-      const raw = (s._rawValues as (number | null)[])?.[idx] ?? null
-      const yoyVal = (s._yoyValues as (number | null)[])?.[idx] ?? null
-      const formatted = isIndexed
-        ? (yoyVal != null ? `${yoyVal > 0 ? '+' : ''}${yoyVal.toFixed(1)}%` : '--')
-        : formatTooltip(raw, unit, sym)
+      const isEstSeries = estType === 'avg'
+
+      if (isEstSeries !== isEstPeriod) continue
 
       if (!groups.has(mLabel)) groups.set(mLabel, { values: [] })
-      const dot = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${item.color};margin-right:6px"></span>`
-      groups.get(mLabel)!.values.push({
-        html: `${dot}<span style="flex:1">${escapeHtml(sym)}</span><span style="font-weight:600">${escapeHtml(formatted)}</span>`,
-        raw: isIndexed ? yoyVal : raw,
-      })
+
+      if (isEstSeries) {
+        // For estimate avg series on estimate periods, show avg/high/low
+        const avgVal = (s.data as (number | null)[])?.[idx] ?? null
+        const highSeries = allSeries.find(
+          os => (os as Record<string, unknown>)._symbol === sym
+            && (os as Record<string, unknown>)._metricKey === (s._metricKey as string)
+            && (os as Record<string, unknown>)._estimateType === 'high',
+        )
+        const lowSeries = allSeries.find(
+          os => (os as Record<string, unknown>)._symbol === sym
+            && (os as Record<string, unknown>)._metricKey === (s._metricKey as string)
+            && (os as Record<string, unknown>)._estimateType === 'low',
+        )
+        const highVal = highSeries ? ((highSeries as Record<string, unknown>).data as (number | null)[])?.[idx] ?? null : null
+        const lowVal = lowSeries ? ((lowSeries as Record<string, unknown>).data as (number | null)[])?.[idx] ?? null : null
+
+        const dot = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${item.color};margin-right:6px"></span>`
+        let line = `${dot}<span style="flex:1">${escapeHtml(sym)}</span>`
+        line += `<span style="font-weight:600">${escapeHtml(formatTooltip(avgVal, unit, sym))}</span>`
+        if (highVal != null || lowVal != null) {
+          line += `<span style="width:100%;box-sizing:border-box;padding-left:14px;font-size:10px;color:#888">${t('compare.estimateHigh')}: ${escapeHtml(formatTooltip(highVal, unit, sym))} · ${t('compare.estimateLow')}: ${escapeHtml(formatTooltip(lowVal, unit, sym))}</span>`
+        }
+        groups.get(mLabel)!.values.push({ html: line, raw: avgVal })
+      } else {
+        // Regular actual series
+        const raw = (s._rawValues as (number | null)[])?.[idx] ?? null
+        const yoyVal = (s._yoyValues as (number | null)[])?.[idx] ?? null
+        const formatted = isIndexed
+          ? (yoyVal != null ? `${yoyVal > 0 ? '+' : ''}${yoyVal.toFixed(1)}%` : '--')
+          : formatTooltip(raw, unit, sym)
+
+        const dot = `<span style="display:inline-block;width:8px;height:8px;border-radius:50%;background:${item.color};margin-right:6px"></span>`
+        groups.get(mLabel)!.values.push({
+          html: `${dot}<span style="flex:1">${escapeHtml(sym)}</span><span style="font-weight:600">${escapeHtml(formatted)}</span>`,
+          raw: isIndexed ? yoyVal : raw,
+        })
+      }
     }
 
     for (const [label, group] of groups) {
@@ -319,7 +493,7 @@ export function useCompareData(
             ? 'background:rgba(16,185,129,0.1);'
             : v.raw < 0 ? 'background:rgba(239,68,68,0.1);' : ''
         }
-        html += `<div style="display:flex;align-items:center;gap:2px;padding:2px 4px;border-radius:4px;font-size:11px;${bg}">${v.html}</div>`
+        html += `<div style="display:flex;flex-wrap:wrap;align-items:center;gap:2px;padding:2px 4px;border-radius:4px;font-size:11px;${bg}">${v.html}</div>`
       }
     }
     return html
@@ -339,7 +513,8 @@ export function useCompareData(
     let isFirst = true
 
     for (const { sym, symIdx, mIdx, metric, rawValues, yoyValues } of prepared) {
-      const color = segmentColors[symIdx % segmentColors.length]!
+      const colorIdx = symIdx * metricKeys.value.length + mIdx
+      const color = segmentColors[colorIdx % segmentColors.length]!
       const plotValues = isIndexed ? yoyValues : rawValues
 
       const ccy = currencyMap.value.get(sym) ?? ''
@@ -375,6 +550,77 @@ export function useCompareData(
       }
       isFirst = false
       allSeries.push(series)
+
+      // Add estimate series (avg, high, low) if applicable
+      if (metric.estimateField && showEstimates.value && !isIndexed) {
+        const estAvg = buildEstimateValues(sym, metric, 'Avg', rawValues)
+        const estHigh = buildEstimateValues(sym, metric, 'High', rawValues)
+        const estLow = buildEstimateValues(sym, metric, 'Low', rawValues)
+
+        if (estAvg.some(v => v != null)) {
+          // Avg estimate line — dashed, same color
+          allSeries.push({
+            name: `${sym} · ${metric.label} (E)`,
+            type: 'line',
+            yAxisIndex: units.indexOf(metric.unit),
+            symbol: 'diamond',
+            symbolSize: 5,
+            smooth: true,
+            lineStyle: { width: 1.4, color, type: 'dashed' as const },
+            itemStyle: { color, opacity: 0.8 },
+            emphasis: { focus: 'series', lineStyle: { width: 2.2 } },
+            connectNulls: true,
+            data: estAvg,
+            _unit: metric.unit,
+            _symbol: sym,
+            _metricKey: metric.key,
+            _metricLabel: metric.label,
+            _estimateType: 'avg',
+          })
+
+          // High estimate line — dotted, faded
+          if (estHigh.some(v => v != null)) {
+            allSeries.push({
+              name: `${sym} · ${metric.label} (${t('compare.estimateHigh')})`,
+              type: 'line',
+              yAxisIndex: units.indexOf(metric.unit),
+              symbol: 'none',
+              smooth: true,
+              lineStyle: { width: 1, color, type: 'dotted' as const, opacity: 0.4 },
+              itemStyle: { color, opacity: 0.4 },
+              connectNulls: true,
+              showInLegend: false,
+              data: estHigh,
+              _unit: metric.unit,
+              _symbol: sym,
+              _metricKey: metric.key,
+              _metricLabel: metric.label,
+              _estimateType: 'high',
+            })
+          }
+
+          // Low estimate line — dotted, faded
+          if (estLow.some(v => v != null)) {
+            allSeries.push({
+              name: `${sym} · ${metric.label} (${t('compare.estimateLow')})`,
+              type: 'line',
+              yAxisIndex: units.indexOf(metric.unit),
+              symbol: 'none',
+              smooth: true,
+              lineStyle: { width: 1, color, type: 'dotted' as const, opacity: 0.4 },
+              itemStyle: { color, opacity: 0.4 },
+              connectNulls: true,
+              showInLegend: false,
+              data: estLow,
+              _unit: metric.unit,
+              _symbol: sym,
+              _metricKey: metric.key,
+              _metricLabel: metric.label,
+              _estimateType: 'low',
+            })
+          }
+        }
+      }
     }
 
     const yAxis = units.map((unit, i) => ({
@@ -431,7 +677,7 @@ export function useCompareData(
       series: allSeries,
       animation: true,
       animationDuration: 400,
-    }
+    } as ECOption
   })
 
   const hasData = computed(() => {
@@ -439,5 +685,5 @@ export function useCompareData(
     return opt && 'series' in opt && Array.isArray(opt.series) && opt.series.length > 0
   })
 
-  return { loading, error, chartOption, hasData, fetchAll, isMixedCurrency, uniqueCurrencies }
+  return { loading, error, chartOption, hasData, fetchAll, isMixedCurrency, uniqueCurrencies, hasEstimateMetrics }
 }

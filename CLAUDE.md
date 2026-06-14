@@ -50,9 +50,14 @@ app/
 │   ├── TokenLimitModal.vue       # 429 catch — shown by interceptor when user runs out of tokens
 │   ├── SubscriptionBadge.vue     # Plan badge in user menu
 │   ├── stock/                    # Stock detail page widgets (Heading, tabs, picker)
+│   │   ├── NewsTab.vue           # News tab — LatestNews + PressReleases side by side
+│   │   ├── TtmSidebar.vue        # Sidebar with 11 TTM metrics (valuation/margins/returns)
+│   │   └── ...                   # Financial tabs, LatestNews, PressReleases, …
 │   ├── watchlist/
-│   │   ├── Card.vue              # Grid card (logo, change, price)
-│   │   ├── TableView.vue         # Tabular view across all tickers
+│   │   ├── Card.vue              # Grid card (logo, change, price) — view temporarily disabled
+│   │   ├── TableView.vue         # Stocks view: search + column multiselect; table (lg+) / cards (mobile)
+│   │   ├── MobileCard.vue        # Mobile row card: quote + editable metadata + collapsible TTM metrics
+│   │   ├── EditableCell.vue      # Per-cell editor (targets w/ ±% presets, note, reason) firing PUT on save
 │   │   ├── Selector.vue          # Watchlist switcher dropdown
 │   │   ├── NameDialog.vue        # Create / rename dialog
 │   │   ├── DeleteDialog.vue      # Delete confirmation
@@ -77,8 +82,10 @@ app/
 │   ├── useChartTheme.ts          # Colors, categories, formatters, range utils
 │   ├── usePopularStocks.ts       # Static popular stocks list (6 tickers)
 │   ├── useWatchlists.ts          # Watchlist CRUD + selection
-│   ├── useWatchlistStocks.ts     # Tickers in a single watchlist
+│   ├── useWatchlistStocks.ts     # Rows (ticker + metadata) in a single watchlist + updateStock PUT
 │   ├── useWatchlistQuotes.ts     # Bulk /stocks summaries keyed by ticker
+│   ├── useWatchlistTtm.ts        # Batched /financials/ttm metrics keyed by ticker
+│   ├── useTtmFormat.ts           # formatTtmValue — ×100 rule for ratio percentages
 │   ├── useWatchlistReport.ts     # State + orchestration for weekly report
 │   ├── useWatchlistReportApi.ts  # Raw report endpoint calls
 │   ├── useTokenBalance.ts        # GET /tokens/balance + refresh
@@ -88,6 +95,10 @@ app/
 │   ├── auth.ts                   # Current user + Discord login flow
 │   ├── uiSession.ts              # Persisted UI flags (view mode, filters)
 │   └── watchlistReport.ts        # In-memory cache of reports + ticker metadata
+├── config/
+│   ├── compareMetrics.ts         # Metric configs for the comparer
+│   ├── keyMetricsConfig.ts       # Key-metrics tab config
+│   └── ttmMetrics.ts             # 11 TTM metric configs + TTM_PROPERTIES (table, filter, sidebar)
 ├── types/
 │   ├── api-models.ts             # All API response interfaces + constants
 │   └── index.ts                  # FinancialPeriod, FinancialTableRow/Column
@@ -265,6 +276,8 @@ Configured in `nuxt.config.ts` via `runtimeConfig.public.apiBase`.
 | GET | `/stocks/{ticker}/cash-flow-statements?period=FY&fiscalYearFrom=2022` | `CashFlowStatement[]` | useCashFlowData |
 | GET | `/stocks/{ticker}/key-metrics?period=FY&fiscalYearFrom=2022` | `KeyMetrics[]` | useKeyMetricsData |
 | GET | `/stocks/{ticker}/ratios?period=FY&fiscalYearFrom=2022` | `Ratios[]` | useMarginsData / ratios views |
+| GET | `/stocks/{ticker}/ttm?properties=` | `TtmMetrics` | TtmSidebar (stock detail) |
+| GET | `/financials/ttm?tickers=&properties=` | `TtmMetricsBatchItem[]` | useWatchlistTtm (watchlist table) |
 | GET | `/stocks/{ticker}/revenue-product-segmentation?period=annual&fiscalYearFrom=2022` | `RevenueProductSegmentation[]` | useSegmentationData |
 | GET | `/stocks/{ticker}/revenue-geographic-segmentation?period=annual&fiscalYearFrom=2022` | `RevenueGeographicSegmentation[]` | useSegmentationData |
 | GET | `/stocks/{ticker}/analyst-estimates?period=FY&fiscalYearFrom=2022` | `AnalystEstimate[]` | useAnalystEstimates |
@@ -282,9 +295,10 @@ Configured in `nuxt.config.ts` via `runtimeConfig.public.apiBase`.
 | POST | `/watchlist` | `CreateWatchlistResponse` | create watchlist |
 | PATCH | `/watchlist/{id}` | 204 | rename watchlist |
 | DELETE | `/watchlist/{id}` | 204 | delete watchlist |
-| GET | `/watchlist/{id}/stocks` | `string[]` | watchlist tickers |
+| GET | `/watchlist/{id}/stocks` | `WatchlistStock[]` | watchlist rows (ticker + user metadata) |
 | POST | `/watchlist/{id}/stocks` | `AddStocksToWatchlistResponse` | add tickers |
 | DELETE | `/watchlist/{id}/stocks` | `RemoveStocksFromWatchlistResponse` | remove tickers |
+| PUT | `/watchlist/{id}/stocks/{stockId}` | `WatchlistStock` | update stock metadata (full replace) |
 | GET | `/watchlist/contains/{ticker}` | `Watchlist[]` | watchlist membership |
 | POST | `/reports/watchlist/{watchlistId}/weekly` | `GenerateWatchlistReportResponse` | generate weekly report |
 | GET | `/reports/watchlist/{watchlistId}` | `ReportSummary[]` | list reports for watchlist |
@@ -302,6 +316,8 @@ Configured in `nuxt.config.ts` via `runtimeConfig.public.apiBase`.
 | `CashFlowStatement` | 43 + 39 YoY | Operating, investing, financing flows |
 | `KeyMetrics` | 47 + 42 YoY | EV, returns, yields, capex ratios |
 | `Ratios` | 60 + 56 YoY | Margins, turnover, liquidity, valuation, leverage |
+| `TtmMetrics` | 104 | Unified TTM key-metrics + ratios + derived (all nullable) |
+| `TtmMetricsBatchItem` | 2 | `{ ticker, data: TtmMetrics \| null }` batch wrapper |
 | `RevenueProductSegmentation` | 5 | Revenue by product segment |
 | `RevenueGeographicSegmentation` | 5 | Revenue by region |
 | `HistoricalPrice` | 3 | Daily EOD price + volume |
@@ -315,6 +331,9 @@ Configured in `nuxt.config.ts` via `runtimeConfig.public.apiBase`.
 | `EarningsCalendar` | 8 | Per-stock earnings entry |
 | `AuthResult` / `CurrentUser` | 6 | Auth payloads |
 | `Watchlist` | 3 | Watchlist row |
+| `WatchlistStock` | 5 | Watchlist stock row (ticker + sell/buy target, note, reason) |
+| `UpdateWatchlistStockRequest` | 4 | PUT body — full replace of stock metadata |
+| `WatchlistReason` | const | `'Buy' \| 'Sell' \| 'Hold' \| 'Watch'` |
 | `StockReportItem` | 6 | Per-stock entry in a weekly report |
 | `WatchlistWeeklyReport` | 5 | Weekly watchlist report payload |
 | `ReportSummary` | 6 | Lightweight report listing entry |
@@ -438,12 +457,18 @@ Every data-dependent view follows this template order:
 - **Chart CurveType import** — `import { CurveType } from 'vue-chrts'` (not from nuxt-charts).
 - **FinancialTable sticky column** — first column is `sticky left-0 z-5 bg-base` for horizontal scroll on mobile. Any table changes must preserve this.
 - **`FinancialPeriod` type and `DEFAULT_PERIOD`** — defined in `api-models.ts`, not in individual composables. Import from there.
+- **Watchlist stock PUT needs a Stock GUID** — `GET /watchlist/{id}/stocks` rows carry no id; the `stockId` for `PUT /watchlist/{id}/stocks/{stockId}` is `StockSummary.id` taken from the quotes batch (`useWatchlistQuotes`). Editable cells stay disabled until the quote loads.
+- **Watchlist stock PUT is a full replace** — always send all four metadata fields; a null/omitted field is cleared on the BE. `EditableCell` merges the current row with the single edited field.
+- **TTM percent metrics are raw ratios** — BE returns `0.253` for 25.3 %; multiply by 100 before `formatPercent` (encoded in `useTtmFormat`).
+- **BE binds `string[]` query params from comma-separated values** — a global `CommaSeparatedArrayModelBinder` on the BE accepts `?tickers=AAPL,MSFT` and `?properties=a,b`.
+- **Watchlist tiles view is commented out** — grid view + ViewToggle in `watchlist.vue` are temporarily disabled; the table is the only view. The code is kept commented for re-enabling.
 
 ---
 
 ## What Is Not Yet Built
 
-- News and sentiment feed
+- Sentiment feed (news now live in the News tab on stock detail)
+- Re-enabled watchlist tiles view (commented out in `watchlist.vue`)
 - Sidebar navigation (prepared in layout, currently hidden)
 - English locale and language switcher
 - Real search suggestions/autocomplete from API

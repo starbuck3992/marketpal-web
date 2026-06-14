@@ -547,6 +547,135 @@ export interface Ratios {
   enterpriseValueMultipleYoyGrowth: number | null
 }
 
+// GET /stocks/{ticker}/ttm?properties=...        → TtmMetrics
+// GET /financials/ttm?tickers=...&properties=... → TtmMetricsBatchItem[]
+//
+// Unified trailing-twelve-month metrics — a flat merge of the key-metrics and
+// ratios TTM tables plus a few server-computed derived values (ebitda, equity,
+// netDebt, grossDebt). Mirrors BE TtmMetricsDto 1:1. When ?properties= is sent,
+// the unrequested fields come back as null (the keys are still present), so
+// read only the fields you requested.
+export interface TtmMetrics {
+  // ── Derived (computed server-side) ───────────────────────────
+  ebitda: number | null
+  equity: number | null
+  netDebt: number | null
+  grossDebt: number | null
+
+  // ── Shared (present on both source tables) ───────────────────
+  enterpriseValue: number | null
+  currentRatio: number | null
+
+  // ── Key metrics ──────────────────────────────────────────────
+  marketCap: number | null
+  evToSales: number | null
+  evToOperatingCashFlow: number | null
+  evToFreeCashFlow: number | null
+  evToEbitda: number | null
+  netDebtToEbitda: number | null
+  incomeQuality: number | null
+  grahamNumber: number | null
+  grahamNetNet: number | null
+  taxBurden: number | null
+  interestBurden: number | null
+  workingCapital: number | null
+  investedCapital: number | null
+  returnOnAssets: number | null
+  operatingReturnOnAssets: number | null
+  returnOnTangibleAssets: number | null
+  returnOnEquity: number | null
+  returnOnInvestedCapital: number | null
+  returnOnCapitalEmployed: number | null
+  earningsYield: number | null
+  freeCashFlowYield: number | null
+  capexToOperatingCashFlow: number | null
+  capexToDepreciation: number | null
+  capexToRevenue: number | null
+  sgaToRevenue: number | null
+  rndToRevenue: number | null
+  stockBasedCompensationToRevenue: number | null
+  intangiblesToTotalAssets: number | null
+  averageReceivables: number | null
+  averagePayables: number | null
+  averageInventory: number | null
+  daysOfSalesOutstanding: number | null
+  daysOfPayablesOutstanding: number | null
+  daysOfInventoryOutstanding: number | null
+  operatingCycle: number | null
+  cashConversionCycle: number | null
+  freeCashFlowToEquity: number | null
+  freeCashFlowToFirm: number | null
+  tangibleAssetValue: number | null
+  netCurrentAssetValue: number | null
+
+  // ── Ratios ───────────────────────────────────────────────────
+  grossProfitMargin: number | null
+  ebitMargin: number | null
+  ebitdaMargin: number | null
+  operatingProfitMargin: number | null
+  pretaxProfitMargin: number | null
+  continuousOperationsProfitMargin: number | null
+  netProfitMargin: number | null
+  bottomLineProfitMargin: number | null
+  receivablesTurnover: number | null
+  payablesTurnover: number | null
+  inventoryTurnover: number | null
+  fixedAssetTurnover: number | null
+  assetTurnover: number | null
+  quickRatio: number | null
+  solvencyRatio: number | null
+  cashRatio: number | null
+  priceToEarningsRatio: number | null
+  priceToEarningsGrowthRatio: number | null
+  forwardPriceToEarningsGrowthRatio: number | null
+  priceToBookRatio: number | null
+  priceToSalesRatio: number | null
+  priceToFreeCashFlowRatio: number | null
+  priceToOperatingCashFlowRatio: number | null
+  debtToAssetsRatio: number | null
+  debtToEquityRatio: number | null
+  debtToCapitalRatio: number | null
+  longTermDebtToCapitalRatio: number | null
+  financialLeverageRatio: number | null
+  workingCapitalTurnoverRatio: number | null
+  operatingCashFlowRatio: number | null
+  operatingCashFlowSalesRatio: number | null
+  freeCashFlowOperatingCashFlowRatio: number | null
+  debtServiceCoverageRatio: number | null
+  interestCoverageRatio: number | null
+  shortTermOperatingCashFlowCoverageRatio: number | null
+  operatingCashFlowCoverageRatio: number | null
+  capitalExpenditureCoverageRatio: number | null
+  dividendPaidAndCapexCoverageRatio: number | null
+  dividendPayoutRatio: number | null
+  dividendYield: number | null
+  dividendPerShare: number | null
+  revenuePerShare: number | null
+  netIncomePerShare: number | null
+  interestDebtPerShare: number | null
+  cashPerShare: number | null
+  bookValuePerShare: number | null
+  tangibleBookValuePerShare: number | null
+  shareholdersEquityPerShare: number | null
+  operatingCashFlowPerShare: number | null
+  capexPerShare: number | null
+  freeCashFlowPerShare: number | null
+  netIncomePerEbt: number | null
+  ebtPerEbit: number | null
+  priceToFairValue: number | null
+  debtToMarketCap: number | null
+  effectiveTaxRate: number | null
+  enterpriseValueMultiple: number | null
+}
+
+// GET /financials/ttm?tickers=... → one item per known ticker.
+// `data` is null when the stock exists but has no TTM rows yet; unknown
+// tickers are omitted from the response entirely.
+export interface TtmMetricsBatchItem {
+  ticker: string
+  data: TtmMetrics | null
+}
+
 // GET /stocks/{ticker}/revenue-product-segmentation?period={period}&fiscalYearFrom={year}
 // period: annual | quarter
 // fiscalYearFrom: optional, defaults to 2022
@@ -737,8 +866,8 @@ export const SubscriptionPlan = {
   Tier2: 'Tier2',
   Tier3: 'Tier3',
 } as const
-export type SubscriptionPlan =
-  (typeof SubscriptionPlan)[keyof typeof SubscriptionPlan]
+export type SubscriptionPlan
+  = (typeof SubscriptionPlan)[keyof typeof SubscriptionPlan]
 
 export const SubscriptionStatus = {
   Incomplete: 'Incomplete',
@@ -748,8 +877,8 @@ export const SubscriptionStatus = {
   Canceled: 'Canceled',
   Unpaid: 'Unpaid',
 } as const
-export type SubscriptionStatus =
-  (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus]
+export type SubscriptionStatus
+  = (typeof SubscriptionStatus)[keyof typeof SubscriptionStatus]
 
 // POST /subscriptions/checkout → request body
 export interface CreateCheckoutRequest {
@@ -806,7 +935,41 @@ export interface UpdateWatchlistAutoGenerateRequest {
 
 // DELETE /watchlist/{id} → 204 No Content, no response body
 
-// GET /watchlist/{id}/stocks → string[] (list of tickers in UPPER case)
+// User-entered reason for tracking a stock on a watchlist. Serialized by the
+// BE as a plain string (parsed case-insensitively on write).
+export const WatchlistReason = {
+  Buy: 'Buy',
+  Sell: 'Sell',
+  Hold: 'Hold',
+  Watch: 'Watch',
+} as const
+
+export type WatchlistReason
+  = (typeof WatchlistReason)[keyof typeof WatchlistReason]
+
+// GET /watchlist/{id}/stocks → WatchlistStock[] (ordered by when each was
+// added). Replaces the former plain string[] ticker payload — each row now
+// carries the user-entered metadata next to the ticker.
+export interface WatchlistStock {
+  ticker: string
+  sellTarget: number | null
+  buyTarget: number | null
+  note: string | null
+  reason: WatchlistReason | null
+}
+
+// PUT /watchlist/{id}/stocks/{stockId} → request body. Full replace of all
+// four fields — a field sent as null (or omitted) is cleared, so always send
+// the complete desired state. `stockId` is the Stock entity GUID (the same
+// value as StockSummary.id), not the ticker.
+// 200 → updated WatchlistStock, 400 → plain-string validation error, 404 →
+// watchlist not owned or stock not in this watchlist.
+export interface UpdateWatchlistStockRequest {
+  sellTarget: number | null
+  buyTarget: number | null
+  note: string | null
+  reason: WatchlistReason | null
+}
 
 // POST   /watchlist/{id}/stocks → request body (batch add)
 // DELETE /watchlist/{id}/stocks → request body (batch remove)

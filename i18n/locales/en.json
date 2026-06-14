@@ -34,7 +34,11 @@
     "quarter": "Quarterly",
     "currencyWarning": "Selected stocks report in different currencies ({currencies}). Absolute values are not directly comparable — consider indexed mode or percentage metrics.",
     "currencyMixed": "Mixed",
-    "stocksLimit": "Max {max} stocks — remove one to add another"
+    "stocksLimit": "Max {max} stocks — remove one to add another",
+    "estimates": "Estimates",
+    "estimateAvg": "Avg",
+    "estimateHigh": "High",
+    "estimateLow": "Low"
   },
   "watchlist": {
     "title": "Watchlist",
@@ -67,7 +71,47 @@
     "columns": {
       "market": "Markets",
       "change": "Change 1D",
-      "price": "Price"
+      "price": "Price",
+      "buyTarget": "Buy target",
+      "sellTarget": "Sell target",
+      "reason": "Reason",
+      "note": "Note",
+      "priceToEarningsRatio": "P/E",
+      "priceToEarningsGrowthRatio": "PEG",
+      "forwardPriceToEarningsGrowthRatio": "Fwd PEG",
+      "priceToSalesRatio": "P/S",
+      "priceToBookRatio": "P/B",
+      "priceToFreeCashFlowRatio": "P/FCF",
+      "grossProfitMargin": "Gross margin",
+      "operatingProfitMargin": "Operating margin",
+      "netProfitMargin": "Net margin",
+      "returnOnEquity": "ROE",
+      "returnOnInvestedCapital": "ROIC"
+    },
+    "filters": {
+      "columns": "Columns",
+      "selectAll": "Select all",
+      "searchPlaceholder": "Search ticker or name…",
+      "noResults": "No stock matches your search"
+    },
+    "reason": {
+      "Buy": "Buy",
+      "Sell": "Sell",
+      "Hold": "Hold",
+      "Watch": "Watch"
+    },
+    "edit": {
+      "save": "Save",
+      "cancel": "Cancel",
+      "clear": "Clear",
+      "add": "Add",
+      "targetPlaceholder": "Target price",
+      "notePlaceholder": "Note about the stock…",
+      "quoteLoading": "Editing will be available once data loads",
+      "errors": {
+        "saveFailed": "Saving failed. Please try again.",
+        "invalidValue": "Invalid value. Please check your input."
+      }
     },
     "create": {
       "title": "Create watchlist",
@@ -296,7 +340,8 @@
       "insiders": "Insider Trading",
       "keyMetrics": "Key Metrics",
       "segmentation": "Segmentation",
-      "analyst": "Analyst"
+      "analyst": "Analyst",
+      "news": "News"
     },
     "period": {
       "annual": "Annual",
@@ -448,6 +493,27 @@
     "sidebar": {
       "latestNews": "Latest news",
       "pressReleases": "Press releases"
+    },
+    "ttm": {
+      "title": "Key metrics (TTM)",
+      "groups": {
+        "valuation": "Valuation",
+        "margins": "Margins",
+        "returns": "Returns"
+      },
+      "metrics": {
+        "priceToEarningsRatio": "P/E (Price to Earnings)",
+        "priceToEarningsGrowthRatio": "PEG",
+        "forwardPriceToEarningsGrowthRatio": "Forward PEG",
+        "priceToSalesRatio": "P/S (Price to Sales)",
+        "priceToBookRatio": "P/B (Price to Book)",
+        "priceToFreeCashFlowRatio": "P/FCF (Price to FCF)",
+        "grossProfitMargin": "Gross margin",
+        "operatingProfitMargin": "Operating margin",
+        "netProfitMargin": "Net margin",
+        "returnOnEquity": "ROE",
+        "returnOnInvestedCapital": "ROIC"
+      }
     },
     "watchlistPicker": {
       "title": "Add to watchlist",

@@ -71,14 +71,16 @@ const props = withDefaults(
   defineProps<{
     symbol: string
     hideTitleOnXl?: boolean
+    limit?: number
   }>(),
   {
     hideTitleOnXl: false,
+    limit: 5,
   },
 )
 
 const { data, error, status, refresh } = useLazyAPI<StockNews[]>(
-  () => `/stocks/${props.symbol}/news?limit=5`,
+  () => `/stocks/${props.symbol}/news?limit=${props.limit}`,
   { server: false },
 )
 </script>

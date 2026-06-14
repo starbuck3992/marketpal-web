@@ -122,7 +122,6 @@
                       stockQuery
                         && (!stockSearchResults
                           || stockSearchResults.length === 0)
-                        && stockSearchStatus !== 'pending'
                     "
                     class="py-4 text-center text-xs text-muted"
                   >
@@ -132,7 +131,7 @@
               </div>
               <p
                 v-if="symbols.length >= MAX_STOCKS"
-                class="text-[10px] text-error-500 px-2 py-2 border-t border-muted mt-1"
+                class="text-[10px] text-error-600 dark:text-error-400 px-2 py-2 border-t border-muted mt-1"
               >
                 {{ $t('compare.stocksLimit', { max: MAX_STOCKS }) }}
               </p>
@@ -162,7 +161,7 @@
               :class="
                 selectedMetrics.length >= MAX_METRICS
                   ? 'bg-error-500 text-white'
-                  : 'bg-primary-500/20 text-primary-500'
+                  : 'bg-primary-500/20 text-primary-600 dark:text-primary-400'
               "
             >
               {{ selectedMetrics.length }}/{{ MAX_METRICS }}
@@ -220,7 +219,7 @@
               </div>
               <p
                 v-if="selectedMetrics.length >= MAX_METRICS"
-                class="text-[10px] text-error-500 px-3 py-2 border-t border-muted mt-1"
+                class="text-[10px] text-error-600 dark:text-error-400 px-3 py-2 border-t border-muted mt-1"
               >
                 {{ $t("compare.metricsLimit", { max: MAX_METRICS }) }}
               </p>
@@ -239,6 +238,33 @@
           v-model="period"
           :items="periodItems"
         />
+
+        <!-- Estimates toggle -->
+        <div
+          class="flex items-center gap-1 bg-elevated rounded-md p-0.5 shrink-0"
+          :class="mode === 'indexed' ? 'opacity-40' : ''"
+        >
+          <button
+            v-for="item in estimateItems"
+            :key="item.value"
+            class="text-[11px] font-medium px-2 py-1 rounded flex items-center gap-1 whitespace-nowrap shrink-0"
+            :class="[
+              mode === 'indexed' ? 'cursor-not-allowed' : 'cursor-pointer',
+              (showEstimates ? 'on' : 'off') === item.value
+                ? 'bg-elevated text-highlighted shadow-sm'
+                : 'text-muted',
+            ]"
+            :disabled="mode === 'indexed'"
+            @click="showEstimates = item.value === 'on'"
+          >
+            <UIcon
+              v-if="item.icon"
+              :name="item.icon"
+              class="size-3.5"
+            />
+            {{ item.label }}
+          </button>
+        </div>
       </ScrollPills>
     </div>
 
@@ -316,6 +342,7 @@ function readUrlState() {
   const m = route.query.m as string | undefined
   const mode = route.query.mode as string | undefined
   const period = route.query.period as string | undefined
+  const est = route.query.est as string | undefined
   return {
     symbols: s
       ? [...new Set(
@@ -326,8 +353,15 @@ function readUrlState() {
         )]
       : null,
     metrics: m ? m.split(',').filter(Boolean) : null,
-    mode: mode === 'indexed' || mode === 'absolute' ? mode : null,
-    period: period === 'FY' || period === 'quarter' ? period : null,
+    mode: (mode === 'indexed' || mode === 'absolute' ? mode : null) as
+      | 'indexed'
+      | 'absolute'
+      | null,
+    period: (period === 'FY' || period === 'quarter' ? period : null) as
+      | 'FY'
+      | 'quarter'
+      | null,
+    showEstimates: est === '1',
   }
 }
 
@@ -342,10 +376,11 @@ const selectedMetrics = ref<string[]>(
 )
 const mode = ref<'absolute' | 'indexed'>(initial.mode ?? 'absolute')
 const period = ref<'FY' | 'quarter'>(initial.period ?? 'FY')
+const showEstimates = ref(initial.showEstimates)
 
 // Sync state → URL
 watch(
-  [symbols, selectedMetrics, mode, period],
+  [symbols, selectedMetrics, mode, period, showEstimates],
   () => {
     router.replace({
       query: {
@@ -353,6 +388,7 @@ watch(
         m: selectedMetrics.value.join(',') || undefined,
         mode: mode.value,
         period: period.value,
+        est: showEstimates.value ? '1' : undefined,
       },
     })
   },
@@ -461,6 +497,11 @@ const periodItems = [
   { label: t('compare.quarter'), value: 'quarter' },
 ]
 
+const estimateItems = [
+  { label: t('compare.estimates'), value: 'on', icon: 'i-lucide-trending-up' },
+  { label: 'Off', value: 'off' },
+]
+
 // --- Data ---
 const {
   loading,
@@ -473,6 +514,7 @@ const {
   selectedMetrics,
   period,
   mode,
+  showEstimates,
 )
 
 // --- SEO ---
