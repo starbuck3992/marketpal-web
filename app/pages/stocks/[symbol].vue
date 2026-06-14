@@ -20,7 +20,7 @@
 
       <hr class="border-muted mt-6">
 
-      <div class="flex flex-col lg:flex-row gap-6 mt-6">
+      <div class="flex flex-col xl:flex-row gap-6 mt-6">
         <div class="min-w-0 flex-1">
           <UTabs
             v-model="activeTab"
@@ -100,9 +100,9 @@
           </UTabs>
         </div>
 
-        <aside class="lg:w-80 xl:w-88 shrink-0 lg:border-l lg:border-muted lg:pl-6">
-          <div class="lg:sticky lg:top-4">
-            <div class="hidden lg:flex items-center h-9 border-b border-muted mb-3">
+        <aside class="xl:w-80 2xl:w-88 shrink-0 xl:border-l xl:border-muted xl:pl-6">
+          <div class="xl:sticky xl:top-4">
+            <div class="hidden xl:flex items-center h-9 border-b border-muted mb-3">
               <h3 class="text-sm font-medium text-muted flex items-center gap-2">
                 <UIcon
                   name="i-lucide-gauge"
