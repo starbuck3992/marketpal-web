@@ -15,7 +15,7 @@ A SaaS stock market research platform frontend built with Nuxt 4 and Vue 3. It c
 | **Language** | TypeScript | 5.9.3 |
 | **Styling** | Tailwind CSS | 4.1.18 |
 | **UI Library** | @nuxt/ui | 4.4.0 |
-| **Charts** | nuxt-charts (vue-chrts) | 2.1.3 |
+| **Charts** | nuxt-echarts (ECharts, SVG renderer) | 1.0.1 |
 | **i18n** | @nuxtjs/i18n | 10.2.3 |
 | **State** | Pinia + persistedstate | 3.0.4 |
 | **Validation** | Zod | 4.3.6 |
@@ -35,7 +35,8 @@ app/
 │   ├── home.vue                  # Popular stocks grid
 │   ├── coming-soon.vue           # Animated landing page
 │   ├── usage.vue                 # Token balance + monthly consumption (linked from user menu)
-│   └── stocks/[symbol].vue       # Stock detail + 4 financial tabs
+│   ├── notable-investors/        # index.vue (list, free) + [slug].vue (detail, premium-gated)
+│   └── stocks/[symbol].vue       # Stock detail + financial tabs + Notable Investors tab
 ├── layouts/
 │   ├── default.vue               # UDashboard shell + navbar + search
 │   └── landing.vue               # Minimal fullscreen wrapper
@@ -52,7 +53,19 @@ app/
 │   ├── stock/                    # Stock detail page widgets (Heading, tabs, picker)
 │   │   ├── NewsTab.vue           # News tab — LatestNews + PressReleases side by side
 │   │   ├── TtmSidebar.vue        # Sidebar with 11 TTM metrics (valuation/margins/returns)
+│   │   ├── NotableInvestorsTab.vue # Tab — curated investors holding this stock
 │   │   └── ...                   # Financial tabs, LatestNews, PressReleases, …
+│   ├── notable/                  # Notable Investors (13F) — list, detail, panels
+│   │   ├── InvestorTable.vue     # Desktop list table (sorted by capital)
+│   │   ├── InvestorMobileCard.vue # Mobile list card
+│   │   ├── InvestorAvatar.vue    # Initials circle tinted with BE avatarColor
+│   │   ├── Detail.vue            # Detail orchestrator (fetch + layout)
+│   │   ├── Hero.vue              # Avatar, stats, Top 5 positions
+│   │   ├── Bio.vue               # bioCs/bio with read-more clamp
+│   │   ├── PerformanceSummary.vue # 1Y/3Y/5Y/since + vs S&P cards
+│   │   ├── SectorAllocation.vue  # CSS bars + ECharts donut toggle
+│   │   ├── PositionsTable.vue    # Paginated positions + quarter switcher
+│   │   └── LockedState.vue       # Premium gate for the detail page
 │   ├── watchlist/
 │   │   ├── Card.vue              # Grid card (logo, change, price) — view temporarily disabled
 │   │   ├── TableView.vue         # Stocks view: search + column multiselect; table (lg+) / cards (mobile)
@@ -85,6 +98,10 @@ app/
 │   ├── useWatchlistStocks.ts     # Rows (ticker + metadata) in a single watchlist + updateStock PUT
 │   ├── useWatchlistQuotes.ts     # Bulk /stocks summaries keyed by ticker
 │   ├── useWatchlistTtm.ts        # Batched /financials/ttm metrics keyed by ticker
+│   ├── useNotableInvestors.ts    # List of curated 13F investors (/notable-investors)
+│   ├── useNotableInvestor.ts     # Investor detail + available quarters
+│   ├── useInvestorPortfolio.ts   # Paginated quarter portfolio snapshot
+│   ├── useStockNotableInvestors.ts # Investors holding a given stock (stock panel)
 │   ├── useTtmFormat.ts           # formatTtmValue — ×100 rule for ratio percentages
 │   ├── useWatchlistReport.ts     # State + orchestration for weekly report
 │   ├── useWatchlistReportApi.ts  # Raw report endpoint calls
@@ -303,6 +320,11 @@ Configured in `nuxt.config.ts` via `runtimeConfig.public.apiBase`.
 | POST | `/reports/watchlist/{watchlistId}/weekly` | `GenerateWatchlistReportResponse` | generate weekly report |
 | GET | `/reports/watchlist/{watchlistId}` | `ReportSummary[]` | list reports for watchlist |
 | GET | `/reports/{id}` | `GetReportResponse` | fetch report detail |
+| GET | `/notable-investors` | `NotableInvestorListItem[]` | useNotableInvestors (list page) |
+| GET | `/notable-investors/{slug}` | `NotableInvestorDetail` | useNotableInvestor (detail hero + preview) |
+| GET | `/notable-investors/{slug}/quarters` | `Quarter[]` | useNotableInvestor (quarter switcher) |
+| GET | `/notable-investors/{slug}/portfolio?year=&quarter=&page=&limit=` | `PortfolioSnapshot` | useInvestorPortfolio (positions) |
+| GET | `/stocks/{ticker}/notable-investors` | `StockNotableInvestors` | useStockNotableInvestors (stock panel) |
 
 ### Type Models (`types/api-models.ts`)
 
@@ -340,6 +362,15 @@ Configured in `nuxt.config.ts` via `runtimeConfig.public.apiBase`.
 | `GenerateWatchlistReportResponse` | 2 | POST response (id + body) |
 | `GetReportResponse` | 2 | GET report response (type + content) |
 | `ReportType` | const | `'WatchlistWeekly'` discriminator |
+| `NotableInvestorListItem` | 11 | 13F investor list row (capital, positions, 1Y) |
+| `NotableInvestorDetail` | 11 | Investor detail (bio EN/CS + performance + latest snapshot) |
+| `InvestorPerformance` | 14 | Returns 1Y/3Y/5Y/since + excess vs SPY (all nullable) |
+| `Quarter` | 2 | `{ year, quarter }` available-quarters tuple |
+| `PortfolioSnapshot` | 5 | One quarter: paginated positions + full sectors |
+| `Position` | 10 | 13F holding (derived QoQ/isNew/… always null) |
+| `Sector` | 6 | Industry allocation (EN/CS title + 0–100 weight) |
+| `StockNotableInvestors` | 3 | Investors holding a stock (year, quarter, investors) |
+| `StockNotableInvestorPosition` | 13 | One holder of a stock (shares, valueUsd, weightPct) |
 | `FinancialTableRow` | dynamic | Table row with `_chartData` for inline charts (in `types/index.ts`) |
 | `FinancialTableColumn` | 2 | `accessorKey` + `header` (in `types/index.ts`) |
 | `FinancialPeriod` | — | `'FY' \| 'quarter' \| 'Q1' \| 'Q2' \| 'Q3' \| 'Q4'` (in `types/index.ts`) |
@@ -462,12 +493,18 @@ Every data-dependent view follows this template order:
 - **TTM percent metrics are raw ratios** — BE returns `0.253` for 25.3 %; multiply by 100 before `formatPercent` (encoded in `useTtmFormat`).
 - **BE binds `string[]` query params from comma-separated values** — a global `CommaSeparatedArrayModelBinder` on the BE accepts `?tickers=AAPL,MSFT` and `?properties=a,b`.
 - **Watchlist tiles view is commented out** — grid view + ViewToggle in `watchlist.vue` are temporarily disabled; the table is the only view. The code is kept commented for re-enabling.
+- **Charts are ECharts, not vue-chrts** — the app uses `nuxt-echarts` via `DeferredChart.vue` (`<DeferredChart :option height />`, lazy via IntersectionObserver). Build the `ECOption` object directly. A chart **type must be registered** in `nuxt.config.ts` `echarts.charts` or it fails typecheck and won't render (e.g. `PieChart` was added for the sector donut). CLAUDE.md previously mislabeled this as nuxt-charts.
+- **Notable Investors money is whole USD** — `valueUsd`, `portfolioSize`, `shares` are whole units; format with `formatCompact(v, 'USD')`. `weightPct` and sector `weight` are already 0–100 percentages — use `formatPercent` directly, **no ×100** (unlike the TTM ratio rule).
+- **Notable Investors derived fields are always null** — `changeQoQPct`, `isNew`, `isSoldOut`, `firstAddedQuarter` on positions are not computed by the sync; render a dash / hide the column, never `0`/`false`.
+- **Notable Investor detail is premium-gated client-side** — `notable-investors/[slug].vue` renders `NotableDetail` only when `usePremiumGate().isPremium()`, else `NotableLockedState`; the content component (and its fetch) never mounts for free users. The list page is free for any logged-in user. The stock panel tab guards on `auth.isAuthenticated` (stock pages are public) so a logged-out visitor never triggers the 401 interceptor.
+- **All `/notable-investors*` + `/stocks/{t}/notable-investors` require auth** — the global `auth.global.ts` middleware already forces login for every non-public route, so these never render logged-out; the cookie is attached automatically by `$api`.
 
 ---
 
 ## What Is Not Yet Built
 
 - Sentiment feed (news now live in the News tab on stock detail)
+- Notable Investors advanced widgets that the BE doesn't supply yet: portfolio "profile" radar, portfolio score gauge, buy/sell-behavior gauge, buy/sell activity over time, cross-investor aggregates (most owned / most bought / most sold), follower counts, and per-quarter multi-period performance columns (3Y/5Y/10Y) on the list. All need new BE data/endpoints (QoQ deltas are currently always null).
 - Re-enabled watchlist tiles view (commented out in `watchlist.vue`)
 - Sidebar navigation (prepared in layout, currently hidden)
 - English locale and language switcher

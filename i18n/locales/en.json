@@ -3,6 +3,7 @@
     "home": "Home",
     "stocks": "Stocks",
     "watchlist": "Watchlist",
+    "notableInvestors": "Institutional investors",
     "calendar": "Calendar",
     "compare": "Compare",
     "glossary": "Glossary",
@@ -341,6 +342,7 @@
       "keyMetrics": "Key Metrics",
       "segmentation": "Segmentation",
       "analyst": "Analyst",
+      "notableInvestors": "Investors",
       "news": "News"
     },
     "period": {
@@ -521,6 +523,14 @@
       "addLabel": "Add to watchlist",
       "manageLabel": "Manage watchlists"
     },
+    "notableInvestors": {
+      "heading": "Institutional investors holding this stock",
+      "ofPortfolio": "{weight} of portfolio",
+      "emptyTitle": "No tracked investor",
+      "emptyDescription": "None of our tracked investors hold this stock as of the latest synced quarter.",
+      "loginTitle": "Log in",
+      "loginDescription": "Log in to see institutional investors."
+    },
     "meta": {
       "description": "{name} ({ticker}) — {price} | Market Cap: {marketCap} | {sector} | {exchange}",
       "fallbackDescription": "Stock detail {symbol}"
@@ -588,6 +598,73 @@
     "activeSubscription": "You have an active subscription. To change or cancel your plan, use the subscription manager.",
     "tokensExplainer": "Tokens are consumed when generating AI reports, analyses, and other advanced features. They reset every month.",
     "allPlansInclude": "All plans include stock analysis, financial data, watchlists, and weekly reports."
+  },
+  "notableInvestors": {
+    "title": "Institutional investors",
+    "subtitle": "Portfolios of well-known 13F investors and institutions, from SEC filings",
+    "searchPlaceholder": "Search investor or fund…",
+    "noResults": "No investor matches your search",
+    "loginRequired": {
+      "title": "Log in",
+      "description": "Log in to see institutional investors."
+    },
+    "columns": {
+      "name": "Investor",
+      "capital": "Capital",
+      "positions": "Positions",
+      "performance1Y": "1Y performance",
+      "lastQuarter": "Last quarter",
+      "style": "Style"
+    },
+    "hero": {
+      "assetsValue": "Assets value",
+      "positions": "Positions",
+      "lastFiling": "Last filing",
+      "topPositions": "Top 5 positions"
+    },
+    "bio": {
+      "title": "Investor profile",
+      "readMore": "Read more"
+    },
+    "performance": {
+      "title": "Performance",
+      "annualized": "annualized",
+      "1y": "1 year",
+      "3y": "3 years",
+      "5y": "5 years",
+      "sinceInception": "Since inception",
+      "vsSpy": "vs S&P 500:"
+    },
+    "sectors": {
+      "title": "Sector allocation",
+      "bars": "Bars",
+      "pie": "Pie",
+      "other": "Other"
+    },
+    "positions": {
+      "title": "Portfolio",
+      "count": "{count} positions",
+      "holding": "Holding",
+      "shares": "Shares",
+      "value": "Value",
+      "weight": "Weight",
+      "pageOf": "Page {page} of {total}",
+      "prev": "Previous",
+      "next": "Next",
+      "noDataTitle": "No data yet",
+      "noDataDescription": "We don't have any synced data for this investor yet."
+    },
+    "locked": {
+      "title": "Investor detail is Premium",
+      "description": "Full portfolio, performance and sector allocation for each investor are available with an active subscription.",
+      "cta": "Go Premium",
+      "back": "Back to list"
+    },
+    "detail": {
+      "back": "Back to investors",
+      "notFoundTitle": "Investor not found",
+      "notFoundDescription": "This investor does not exist or has been removed."
+    }
   },
   "tokenLimit": {
     "title": "Not enough tokens",
