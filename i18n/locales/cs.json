@@ -3,6 +3,7 @@
     "home": "Domů",
     "stocks": "Akcie",
     "watchlist": "Watchlist",
+    "notableInvestors": "Institucionální investoři",
     "calendar": "Kalendář",
     "compare": "Porovnávač",
     "glossary": "Slovník",
@@ -341,6 +342,7 @@
       "keyMetrics": "Key Metrics",
       "segmentation": "Segmentation",
       "analyst": "Analyst",
+      "notableInvestors": "Investoři",
       "news": "News"
     },
     "period": {
@@ -503,6 +505,14 @@
       "addLabel": "Přidat do watchlistu",
       "manageLabel": "Spravovat watchlisty"
     },
+    "notableInvestors": {
+      "heading": "Institucionální investoři držící tuto akcii",
+      "ofPortfolio": "{weight} portfolia",
+      "emptyTitle": "Žádný sledovaný investor",
+      "emptyDescription": "Tuto akcii nedrží žádný z našich sledovaných investorů v posledním zpracovaném kvartálu.",
+      "loginTitle": "Přihlaste se",
+      "loginDescription": "Pro zobrazení institucionálních investorů se přihlaste."
+    },
     "meta": {
       "description": "{name} ({ticker}) — {price} | Market Cap: {marketCap} | {sector} | {exchange}",
       "fallbackDescription": "Detail akcie {symbol}"
@@ -570,6 +580,73 @@
     "activeSubscription": "Máš aktivní předplatné. Pro změnu plánu nebo zrušení použij správu předplatného.",
     "tokensExplainer": "Tokeny se spotřebovávají při generování AI reportů, analýz a dalších pokročilých funkcí. Obnovují se každý měsíc.",
     "allPlansInclude": "Všechny plány zahrnují analýzu akcií, finanční data, watchlisty a týdenní reporty."
+  },
+  "notableInvestors": {
+    "title": "Institucionální investoři",
+    "subtitle": "Portfolia známých 13F investorů a institucí podle podání u SEC",
+    "searchPlaceholder": "Hledat investora nebo fond…",
+    "noResults": "Žádný investor neodpovídá hledání",
+    "loginRequired": {
+      "title": "Přihlaste se",
+      "description": "Pro zobrazení institucionálních investorů se přihlaste."
+    },
+    "columns": {
+      "name": "Investor",
+      "capital": "Kapitál",
+      "positions": "Pozic",
+      "performance1Y": "Výkonnost 1R",
+      "lastQuarter": "Poslední kvartál",
+      "style": "Styl"
+    },
+    "hero": {
+      "assetsValue": "Hodnota aktiv",
+      "positions": "Počet pozic",
+      "lastFiling": "Poslední podání",
+      "topPositions": "Top 5 pozic"
+    },
+    "bio": {
+      "title": "Profil investora",
+      "readMore": "Číst více"
+    },
+    "performance": {
+      "title": "Výkonnost",
+      "annualized": "ročně",
+      "1y": "1 rok",
+      "3y": "3 roky",
+      "5y": "5 let",
+      "sinceInception": "Od založení",
+      "vsSpy": "vs S&P 500:"
+    },
+    "sectors": {
+      "title": "Rozložení podle sektorů",
+      "bars": "Bary",
+      "pie": "Koláč",
+      "other": "Ostatní"
+    },
+    "positions": {
+      "title": "Portfolio",
+      "count": "{count} pozic",
+      "holding": "Pozice",
+      "shares": "Akcie",
+      "value": "Hodnota",
+      "weight": "Podíl",
+      "pageOf": "Strana {page} z {total}",
+      "prev": "Předchozí",
+      "next": "Další",
+      "noDataTitle": "Data zatím nedostupná",
+      "noDataDescription": "Pro tohoto investora zatím nemáme zpracovaná žádná data."
+    },
+    "locked": {
+      "title": "Detail investora je Premium",
+      "description": "Plné portfolio, výkonnost a sektorové rozložení investorů jsou dostupné s aktivním předplatným.",
+      "cta": "Přejít na Premium",
+      "back": "Zpět na seznam"
+    },
+    "detail": {
+      "back": "Zpět na investory",
+      "notFoundTitle": "Investor nenalezen",
+      "notFoundDescription": "Tento investor neexistuje nebo byl odebrán."
+    }
   },
   "tokenLimit": {
     "title": "Nedostatek tokenů",

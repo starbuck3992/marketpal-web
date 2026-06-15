@@ -82,7 +82,7 @@ export default defineNuxtConfig({
 
   echarts: {
     renderer: 'svg',
-    charts: ['LineChart', 'ScatterChart', 'BarChart', 'SankeyChart'],
+    charts: ['LineChart', 'ScatterChart', 'BarChart', 'SankeyChart', 'PieChart'],
     components: [
       'GridComponent',
       'TooltipComponent',
