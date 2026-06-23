@@ -9,7 +9,7 @@ export default defineNuxtRouteMiddleware(async (to) => {
   const isPublicRoute = publicRoutes.includes(to.path)
 
   if (authStore.isAuthenticated && isPublicRoute) {
-    return navigateTo('/home')
+    return navigateTo('/dashboard')
   }
 
   if (!authStore.isAuthenticated && !isPublicRoute) {

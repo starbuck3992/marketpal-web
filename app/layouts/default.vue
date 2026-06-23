@@ -6,7 +6,7 @@
     >
       <template #header>
         <NuxtLink
-          to="/home"
+          to="/dashboard"
           class="flex items-center gap-2"
         >
           <NuxtImg
@@ -92,9 +92,10 @@ const { discordOAuthUrl } = useAuthConfig()
 const authStore = useAuthStore()
 
 const route = useRoute()
-const isHomeActive = computed(
-  () => route.path === '/' || route.path.startsWith('/home'),
+const isDashboardActive = computed(
+  () => route.path === '/' || route.path.startsWith('/dashboard'),
 )
+const isPortfolioActive = computed(() => route.path.startsWith('/portfolio'))
 const isWatchlistActive = computed(() => route.path.startsWith('/watchlist'))
 const isCompareActive = computed(() => route.path.startsWith('/compare'))
 const isCalendarActive = computed(() => route.path.startsWith('/calendar'))
@@ -106,10 +107,16 @@ const isNotableInvestorsActive = computed(() =>
 const navItems = computed(() => [
   [
     {
-      label: t('nav.home'),
-      icon: 'i-lucide-home',
-      to: '/home',
-      active: isHomeActive.value,
+      label: t('nav.dashboard'),
+      icon: 'i-lucide-layout-dashboard',
+      to: '/dashboard',
+      active: isDashboardActive.value,
+    },
+    {
+      label: t('nav.portfolio'),
+      icon: 'i-lucide-briefcase',
+      to: '/portfolio',
+      active: isPortfolioActive.value,
     },
     {
       label: t('nav.watchlist'),
