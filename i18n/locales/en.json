@@ -7,7 +7,9 @@
     "calendar": "Calendar",
     "compare": "Compare",
     "glossary": "Glossary",
-    "pricing": "Pricing"
+    "pricing": "Pricing",
+    "dashboard": "Dashboard",
+    "portfolio": "Portfolio"
   },
   "compare": {
     "title": "Compare",
@@ -128,17 +130,6 @@
       "description": "Watchlist \"{name}\" will be permanently deleted. This action cannot be undone.",
       "submit": "Delete"
     },
-    "addStock": {
-      "title": "Add stocks",
-      "searchPlaceholder": "Search stocks…",
-      "popular": "Popular stocks",
-      "results": "Results",
-      "submit": "Add",
-      "noResults": "No results",
-      "selected": "Selected: {n}",
-      "added": "Added: {n}",
-      "notFound": "Not found: {tickers}"
-    },
     "form": {
       "cancel": "Cancel"
     },
@@ -195,11 +186,6 @@
       "stub": {
         "title": "Quiet week",
         "description": "No notable events this week."
-      },
-      "outlook": {
-        "Bullish": "Bullish",
-        "Bearish": "Bearish",
-        "Neutral": "Neutral"
       },
       "toast": {
         "generated": "New report generated"
@@ -697,5 +683,103 @@
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?",
     "pricingTitle": "Our plans"
+  },
+  "sentiment": {
+    "Bullish": "Bullish",
+    "Bearish": "Bearish",
+    "Neutral": "Neutral"
+  },
+  "addStock": {
+    "title": "Add stocks",
+    "searchPlaceholder": "Search stocks…",
+    "popular": "Popular stocks",
+    "noResults": "No results",
+    "selected": "Selected: {n}",
+    "cancel": "Cancel",
+    "submit": "Add"
+  },
+  "portfolio": {
+    "title": "Portfolio",
+    "subtitle": "The stocks you own.",
+    "actions": {
+      "addStocks": "Add stocks"
+    },
+    "noStocks": {
+      "title": "No stocks yet",
+      "description": "Add the stocks you own to track them in one place.",
+      "cta": "Add stocks"
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Earnings and insider activity for your stocks.",
+    "viewAll": "View all",
+    "source": {
+      "portfolio": "Portfolio",
+      "watchlists": "Watchlists"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "earnings": "Earnings",
+      "insider": "Insider trades"
+    },
+    "earnings": {
+      "eps": "EPS",
+      "revenue": "Revenue",
+      "estimateLabel": "estimate",
+      "estimateShort": "est. {value}",
+      "announcement": {
+        "bmo": "Before open",
+        "amc": "After close"
+      },
+      "status": {
+        "reported": "Reported",
+        "upcoming": "Upcoming"
+      },
+      "empty": {
+        "title": "No earnings",
+        "description": "There are no earnings for this source."
+      },
+      "highlights": {
+        "title": "Recent results",
+        "empty": "Nothing has been reported yet."
+      }
+    },
+    "insider": {
+      "shares": "Shares",
+      "value": "Value",
+      "form": "Form {type}",
+      "acquired": "acquired",
+      "disposed": "disposed",
+      "openFiling": "Open SEC filing",
+      "empty": {
+        "title": "No insider trades",
+        "description": "There are no insider transactions for this source."
+      },
+      "highlights": {
+        "title": "Notable insider trades",
+        "empty": "No notable insider buying or selling recently."
+      }
+    },
+    "ai": {
+      "view": "View summary",
+      "unlock": "Unlock · {n} tokens",
+      "generate": "Generate · {n} tokens",
+      "heading": "AI summary · {ticker}",
+      "cost": "Cost: {n} tokens",
+      "balance": "Balance: {n}",
+      "generatingNote": "Generating the summary… this can take a moment.",
+      "verdict": "Verdict",
+      "sections": {
+        "highlights": "Highlights",
+        "pros": "Pros",
+        "cons": "Cons"
+      },
+      "insufficient": {
+        "title": "Not enough tokens",
+        "description": "You need {required} tokens, you have {balance}.",
+        "cta": "View plans"
+      }
+    }
   }
 }

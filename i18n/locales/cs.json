@@ -7,7 +7,9 @@
     "calendar": "Kalendář",
     "compare": "Porovnávač",
     "glossary": "Slovník",
-    "pricing": "Ceník"
+    "pricing": "Ceník",
+    "dashboard": "Dashboard",
+    "portfolio": "Portfolio"
   },
   "compare": {
     "title": "Porovnat",
@@ -128,17 +130,6 @@
       "description": "Watchlist „{name}“ bude trvale smazán. Tuto akci nelze vrátit zpět.",
       "submit": "Smazat"
     },
-    "addStock": {
-      "title": "Přidat akcie",
-      "searchPlaceholder": "Vyhledat akcie…",
-      "popular": "Populární akcie",
-      "results": "Výsledky",
-      "submit": "Přidat",
-      "noResults": "Žádné výsledky",
-      "selected": "Vybráno: {n}",
-      "added": "Přidáno: {n}",
-      "notFound": "Nenalezeno: {tickers}"
-    },
     "form": {
       "cancel": "Zrušit"
     },
@@ -195,11 +186,6 @@
       "stub": {
         "title": "Klidný týden",
         "description": "Žádné významné události v tomto týdnu."
-      },
-      "outlook": {
-        "Bullish": "Bullish",
-        "Bearish": "Bearish",
-        "Neutral": "Neutral"
       },
       "toast": {
         "generated": "Nový report vygenerován"
@@ -679,5 +665,103 @@
     "noAccount": "Nemáš účet?",
     "hasAccount": "Už máš účet?",
     "pricingTitle": "Naše plány"
+  },
+  "sentiment": {
+    "Bullish": "Bullish",
+    "Bearish": "Bearish",
+    "Neutral": "Neutral"
+  },
+  "addStock": {
+    "title": "Přidat akcie",
+    "searchPlaceholder": "Vyhledat akcie…",
+    "popular": "Populární akcie",
+    "noResults": "Žádné výsledky",
+    "selected": "Vybráno: {n}",
+    "cancel": "Zrušit",
+    "submit": "Přidat"
+  },
+  "portfolio": {
+    "title": "Portfolio",
+    "subtitle": "Akcie, které vlastníš.",
+    "actions": {
+      "addStocks": "Přidat akcie"
+    },
+    "noStocks": {
+      "title": "Zatím žádné akcie",
+      "description": "Přidej akcie, které vlastníš, a sleduj je na jednom místě.",
+      "cta": "Přidat akcie"
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Earnings a insider aktivita pro tvé akcie.",
+    "viewAll": "Zobrazit vše",
+    "source": {
+      "portfolio": "Portfolio",
+      "watchlists": "Watchlisty"
+    },
+    "tabs": {
+      "overview": "Přehled",
+      "earnings": "Earnings",
+      "insider": "Insider obchody"
+    },
+    "earnings": {
+      "eps": "EPS",
+      "revenue": "Tržby",
+      "estimateLabel": "odhad",
+      "estimateShort": "odh. {value}",
+      "announcement": {
+        "bmo": "Před otevřením",
+        "amc": "Po zavření"
+      },
+      "status": {
+        "reported": "Oznámeno",
+        "upcoming": "Očekáváno"
+      },
+      "empty": {
+        "title": "Žádné earnings",
+        "description": "Pro tento zdroj nejsou žádné výsledky earnings."
+      },
+      "highlights": {
+        "title": "Poslední výsledky",
+        "empty": "Zatím nebyly oznámeny žádné výsledky."
+      }
+    },
+    "insider": {
+      "shares": "Akcie",
+      "value": "Hodnota",
+      "form": "Form {type}",
+      "acquired": "nabyto",
+      "disposed": "zcizeno",
+      "openFiling": "Otevřít SEC podání",
+      "empty": {
+        "title": "Žádné insider obchody",
+        "description": "Pro tento zdroj nejsou žádné insider transakce."
+      },
+      "highlights": {
+        "title": "Významné insider obchody",
+        "empty": "Žádné významné insider nákupy ani prodeje."
+      }
+    },
+    "ai": {
+      "view": "Zobrazit souhrn",
+      "unlock": "Odemknout · {n} tokenů",
+      "generate": "Vygenerovat · {n} tokenů",
+      "heading": "AI souhrn · {ticker}",
+      "cost": "Cena: {n} tokenů",
+      "balance": "Zůstatek: {n}",
+      "generatingNote": "Generuji souhrn… může to chvíli trvat.",
+      "verdict": "Hodnocení",
+      "sections": {
+        "highlights": "Hlavní body",
+        "pros": "Pro",
+        "cons": "Proti"
+      },
+      "insufficient": {
+        "title": "Nedostatek tokenů",
+        "description": "Potřebuješ {required} tokenů, máš {balance}.",
+        "cta": "Zobrazit plány"
+      }
+    }
   }
 }

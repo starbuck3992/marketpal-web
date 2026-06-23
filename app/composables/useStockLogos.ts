@@ -3,7 +3,7 @@ import type { StockSummary } from '~/types/api-models'
 // Batch-resolves real stock logos by ticker via the /stocks?tickers= endpoint
 // and caches them in a shared keyed map. Used for tickers that don't carry a
 // logoUrl of their own — e.g. 13F portfolio positions, whose PositionDto has a
-// symbol but no logo. Mirrors the batching in useWatchlistQuotes.
+// symbol but no logo. Mirrors the batching in useStockQuotes.
 export function useStockLogos() {
   const { $api } = useNuxtApp()
 

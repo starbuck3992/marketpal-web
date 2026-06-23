@@ -243,7 +243,7 @@
 
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
-import type { TickerQuote } from '~/composables/useWatchlistQuotes'
+import type { TickerQuote } from '~/composables/useStockQuotes'
 import type {
   TtmMetrics,
   UpdateWatchlistStockRequest,

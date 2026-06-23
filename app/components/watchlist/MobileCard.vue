@@ -160,7 +160,7 @@
 </template>
 
 <script setup lang="ts">
-import type { TickerQuote } from '~/composables/useWatchlistQuotes'
+import type { TickerQuote } from '~/composables/useStockQuotes'
 import type {
   TtmMetrics,
   UpdateWatchlistStockRequest,

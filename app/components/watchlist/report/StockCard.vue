@@ -32,7 +32,7 @@
         >
           {{ formatPct(item.priceChangePct) }}
         </span>
-        <WatchlistReportOutlookBadge :outlook="item.outlook" />
+        <SentimentBadge :value="item.outlook" />
       </div>
     </header>
 

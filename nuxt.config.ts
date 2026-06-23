@@ -144,6 +144,13 @@ export default defineNuxtConfig({
     minify: true,
     routeRules: {
       '/stocks/**': { ssr: true },
+      // Legacy entrypoint now points at the personalized dashboard.
+      '/home': { redirect: '/dashboard' },
+      // Dashboard + portfolio are personalized and source/localStorage-driven,
+      // so they render client-side only (no SSR → no hydration mismatch).
+      '/dashboard': { ssr: false },
+      '/dashboard/**': { ssr: false },
+      '/portfolio': { ssr: false },
     },
   },
 

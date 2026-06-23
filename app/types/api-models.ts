@@ -1086,7 +1086,8 @@ export interface GetReportResponse {
 export interface TokenBalance {
   balance: number
   monthlyAllocation: number
-  resetsAt: string
+  // null when no scheduled reset (e.g. no active plan) — render as '—'.
+  resetsAt: string | null
 }
 
 // ─────────────────────────────────────────────────────────────
@@ -1219,4 +1220,206 @@ export interface StockNotableInvestorPosition {
   isNew: boolean | null
   isSoldOut: boolean | null
   firstAddedQuarter: string | null
+}
+
+// ─────────────────────────────────────────────────────────────
+// Portfolio
+// ─────────────────────────────────────────────────────────────
+//
+// The portfolio is a single implicit set of tickers per user (no names, no
+// quantity/cost-basis yet). All endpoints require auth. Add/remove mirror the
+// watchlist response shapes.
+
+// GET /portfolio → PortfolioHolding[]
+export interface PortfolioHolding {
+  ticker: string
+  companyName: string
+  // May be null — fall back to a placeholder / initials (StockLogo).
+  logoUrl: string | null
+}
+
+// POST   /portfolio/stocks → body { tickers: string[] } (reuse
+//        WatchlistTickersRequest) → AddStocksToPortfolioResponse
+// DELETE /portfolio/stocks → body { tickers: string[] } →
+//        RemoveStocksFromPortfolioResponse
+export interface AddStocksToPortfolioResponse {
+  addedCount: number
+  notFoundTickers: string[]
+}
+
+export interface RemoveStocksFromPortfolioResponse {
+  removedCount: number
+}
+
+// ─────────────────────────────────────────────────────────────
+// Dashboard (earnings + insider over a portfolio / watchlist source)
+// ─────────────────────────────────────────────────────────────
+//
+// Every dashboard endpoint is computed over a SOURCE: the user's portfolio by
+// default, or one of their watchlists when `watchlistId` is passed. An unowned
+// / non-existent watchlistId → 404 for the whole endpoint; a valid-but-empty
+// source → 200 with an empty list. List pagination: `page` is 0-based, `limit`
+// 1–100 (out of range → 400). Highlights `limit` is silently clamped to 1–50.
+
+// First char of the SEC Form 4 `transactionType` maps to a category +
+// sentiment. Serialized by the BE as plain strings.
+export const TransactionCategory = {
+  OpenMarketBuy: 'OpenMarketBuy',
+  OpenMarketSell: 'OpenMarketSell',
+  OptionExercise: 'OptionExercise',
+  Award: 'Award',
+  Gift: 'Gift',
+  Other: 'Other',
+} as const
+export type TransactionCategory
+  = (typeof TransactionCategory)[keyof typeof TransactionCategory]
+
+// Shared by insider rows (sentimentDirection) and AI summaries
+// (earnings.outlook / insider.sentiment).
+export const SentimentDirection = {
+  Bullish: 'Bullish',
+  Bearish: 'Bearish',
+  Neutral: 'Neutral',
+} as const
+export type SentimentDirection
+  = (typeof SentimentDirection)[keyof typeof SentimentDirection]
+
+// Earnings announcement timing (FMP). Commonly 'bmo' (before market open) or
+// 'amc' (after market close); null/unknown → render no badge.
+export type AnnouncementTime = 'bmo' | 'amc'
+
+// GET /dashboard/earnings → DashboardEarningsPage
+// Coverage: all past history plus up to +14 days ahead, newest first.
+export interface DashboardEarnings {
+  // ⚠️ NOT stable across imports — always use a freshly-fetched id straight
+  // before calling /ai/earnings/{id}/summary; never persist it client-side.
+  id: string
+  stockId: string
+  ticker: string
+  companyName: string
+  date: string // yyyy-MM-dd
+  announcementTime: string | null // 'bmo' | 'amc' | null
+  // Derived: true when epsActual or revenueActual is present (results are in).
+  reported: boolean
+  epsActual: number | null
+  epsEstimated: number | null
+  // (actual − est)/|est| × 100, 2dp. null when either is null or est = 0 —
+  // render as '—', never '0%'.
+  epsSurprisePct: number | null
+  revenueActual: number | null
+  revenueEstimated: number | null
+  revenueSurprisePct: number | null
+  aiSummaryAvailable: boolean
+  aiSummaryUnlocked: boolean
+}
+
+export interface DashboardEarningsPage {
+  totalCount: number
+  items: DashboardEarnings[]
+}
+
+// GET /dashboard/earnings/highlights → DashboardEarningsItem[]
+// Slim strip of the most recent *reported* earnings, date desc. May be [].
+export interface DashboardEarningsItem {
+  id: string
+  stockId: string
+  ticker: string
+  date: string
+  epsSurprisePct: number | null
+  revenueSurprisePct: number | null
+  aiSummaryAvailable: boolean
+}
+
+// GET /dashboard/insider → DashboardInsiderPage
+// Coverage: all history, newest filing first (filingDate desc).
+export interface DashboardInsider {
+  // Insider trade row id — handle for /ai/insider/{id}/summary. Stable, but
+  // still read it fresh from the current list for safety.
+  id: string
+  stockId: string
+  ticker: string
+  companyName: string
+  filingDate: string // ISO-8601 UTC, date-level
+  // Drives the AI window + shared cache key (stockId + transactionDate).
+  transactionDate: string // ISO-8601 UTC, date-level
+  reportingName: string
+  typeOfOwner: string
+  transactionType: string // raw FMP value, first char is the SEC code
+  transactionCategory: TransactionCategory
+  sentimentDirection: SentimentDirection
+  acquisitionOrDisposition: string // 'A' | 'D'
+  directOrIndirect: string // 'D' | 'I'
+  formType: string
+  formTypeBase: string // amendment suffix stripped: '4/A' → '4'
+  securitiesTransacted: number
+  securitiesOwned: number
+  // ⚠️ Frequently 0 for non-open-market lines (RSU/option/award/gift). Show a
+  // dollar value only when price > 0; otherwise a category badge + share count.
+  price: number
+  transactionValue: number // securitiesTransacted × price (0 whenever price = 0)
+  percentageOfHoldings: number | null
+  securityName: string | null
+  url: string // SEC filing URL
+  // Shared by all same-day trades of a stock (cache key = stockId + date).
+  aiSummaryAvailable: boolean
+  aiSummaryUnlocked: boolean
+}
+
+export interface DashboardInsiderPage {
+  totalCount: number
+  items: DashboardInsider[]
+}
+
+// GET /dashboard/insider/highlights → DashboardInsiderItem[]
+// Conviction strip: open-market P/S only, last 90 days, by transactionValue
+// desc. Frequently [] for mega-caps whose insiders only get RSUs — render an
+// empty state, not an error.
+export interface DashboardInsiderItem {
+  id: string
+  stockId: string
+  ticker: string
+  transactionDate: string
+  reportingName: string
+  transactionCategory: TransactionCategory
+  sentimentDirection: SentimentDirection
+  transactionValue: number
+  aiSummaryAvailable: boolean
+}
+
+// ─────────────────────────────────────────────────────────────
+// AI Summaries (token-gated; earnings = 20 tokens, insider = 20 tokens —
+// mirrors BE TokenCosts, surfaced via config/tokenCosts.ts)
+// ─────────────────────────────────────────────────────────────
+//
+// Flag-driven flow off the list rows:
+//   unlocked             → GET (free)
+//   available, !unlocked → POST (fast unlock, no AI call)
+//   !available           → POST (fresh generation; can take up to minutes)
+// POST → 200 content | 402 InsufficientTokensError | 404 unknown id.
+// GET  → 200 content (only when the caller has unlocked) | 404 otherwise.
+
+// POST/GET /ai/earnings/{earningsId}/summary
+export interface EarningsSummaryContent {
+  summary: string // 3–5 sentence narrative
+  highlights: string[]
+  pros: string[]
+  cons: string[]
+  outlook: SentimentDirection
+}
+
+// POST/GET /ai/insider/{insiderTradeId}/summary
+// Covers the stock's insider activity in the 90 days up to (and including)
+// this trade's transactionDate. Shared per (stockId, transactionDate).
+export interface InsiderSummaryContent {
+  summary: string
+  highlights: string[]
+  pros: string[]
+  cons: string[]
+  sentiment: SentimentDirection
+}
+
+// 402 response body for the AI POST endpoints.
+export interface InsufficientTokensError {
+  balance: number
+  required: number
 }
