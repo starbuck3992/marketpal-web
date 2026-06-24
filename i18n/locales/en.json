@@ -743,6 +743,36 @@
       "highlights": {
         "title": "Recent results",
         "empty": "Nothing has been reported yet."
+      },
+      "metrics": {
+        "yoy": "YoY",
+        "revenue": "Revenue",
+        "netIncome": "Net income",
+        "epsDiluted": "Diluted EPS",
+        "grossProfitMargin": "Gross margin",
+        "operatingProfitMargin": "Operating margin",
+        "freeCashFlow": "Free cash flow",
+        "operatingCashFlow": "Operating cash flow",
+        "returnOnEquity": "ROE",
+        "netDebtToEbitda": "Net debt / EBITDA",
+        "priceToEarningsRatio": "P/E"
+      },
+      "detail": {
+        "title": "Earnings detail",
+        "back": "Back",
+        "keyMetrics": "Key metrics",
+        "fullReport": "Full report",
+        "showFull": "Show full report",
+        "reportUnavailable": "Report not available yet",
+        "reportUnavailableHint": "The 10-Q/10-K hasn't been filed or matched yet. Check back later.",
+        "sectionUnavailable": "This section is not available",
+        "sections": {
+          "income": "Income statement",
+          "balance": "Balance sheet",
+          "cashFlow": "Cash flow",
+          "keyMetrics": "Key metrics",
+          "ratios": "Ratios"
+        }
       }
     },
     "insider": {
@@ -759,12 +789,21 @@
       "highlights": {
         "title": "Notable insider trades",
         "empty": "No notable insider buying or selling recently."
+      },
+      "pctHoldings": "% of holdings",
+      "sharesOwned": "Shares owned after",
+      "ownership": "Ownership",
+      "direct": "Direct",
+      "indirect": "Indirect",
+      "security": "Security",
+      "detail": {
+        "chartUnavailable": "Price chart not available"
       }
     },
     "ai": {
-      "view": "View summary",
-      "unlock": "Unlock · {n} tokens",
-      "generate": "Generate · {n} tokens",
+      "view": "View AI analysis",
+      "unlock": "Generate AI analysis · {n} tokens",
+      "generate": "Generate AI analysis · {n} tokens",
       "heading": "AI summary · {ticker}",
       "cost": "Cost: {n} tokens",
       "balance": "Balance: {n}",
@@ -779,7 +818,8 @@
         "title": "Not enough tokens",
         "description": "You need {required} tokens, you have {balance}.",
         "cta": "View plans"
-      }
+      },
+      "sectionTitle": "AI analysis"
     }
   }
 }

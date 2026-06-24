@@ -39,7 +39,7 @@
       <NuxtLink
         v-for="item in items"
         :key="item.id"
-        :to="`/stocks/${item.ticker}`"
+        :to="{ path: '/dashboard/earnings', query: { expandId: item.id } }"
         class="rounded-xl bg-elevated p-3 min-w-[180px] shrink-0 cursor-pointer hover:bg-accented transition-colors"
       >
         <div class="flex items-center gap-2 mb-2">

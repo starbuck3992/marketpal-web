@@ -9,6 +9,7 @@
       <DashboardEarningsList
         :items="items"
         :mark-unlocked="markUnlocked"
+        :expand-id="expandId"
       />
       <div
         v-if="totalCount > limit"
@@ -34,8 +35,14 @@
 <script setup lang="ts">
 import type { DashboardEarnings } from '~/types/api-models'
 
+const route = useRoute()
 const { items, totalCount, page, limit, status, refresh, setPage }
   = useDashboardPaged<DashboardEarnings>('/dashboard/earnings')
+
+// Deep-link from the overview strip — expand this row if it's on the page.
+const expandId = computed(() =>
+  typeof route.query.expandId === 'string' ? route.query.expandId : null,
+)
 
 // Skeleton while idle or pending and nothing to show yet (covers the initial
 // client load without flashing the empty state).

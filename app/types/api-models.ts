@@ -1309,6 +1309,11 @@ export interface DashboardEarnings {
   revenueActual: number | null
   revenueEstimated: number | null
   revenueSurprisePct: number | null
+  // Matched report keys for the detail view's report batch calls. Null until
+  // the 10-Q/10-K is filed/imported or when no confident match exists — then
+  // render "report not available yet" (never call the batch endpoints).
+  fiscalYear: number | null
+  period: string | null // 'Q1' | 'Q2' | 'Q3' | 'Q4' | 'FY'
   aiSummaryAvailable: boolean
   aiSummaryUnlocked: boolean
 }
@@ -1423,3 +1428,54 @@ export interface InsufficientTokensError {
   balance: number
   required: number
 }
+
+// ─────────────────────────────────────────────────────────────
+// Financial report batch endpoints (earnings detail)
+// ─────────────────────────────────────────────────────────────
+//
+// Five per-type batch POSTs serve the earnings detail page using a row's
+// (ticker, fiscalYear, period). A single-stock detail is a one-item batch.
+//   POST /financials/income-statements?properties=…    body ReportPeriodRequest[]
+//   POST /financials/balance-sheets?properties=…
+//   POST /financials/cash-flow-statements?properties=…
+//   POST /financials/key-metrics?properties=…
+//   POST /financials/ratios?properties=…
+// `?properties=` (CSV) trims VALUES (non-requested numeric fields come back
+// null; metadata always populated), not the object shape. The `data` payload
+// reuses the existing IncomeStatement / BalanceSheet / CashFlowStatement /
+// KeyMetrics / Ratios shapes (each numeric field has a `…YoyGrowth` sibling).
+// 400 only on an empty body; a cell with no report comes back `data: null`.
+
+// Matched report fiscal period.
+export const ReportPeriod = {
+  Q1: 'Q1',
+  Q2: 'Q2',
+  Q3: 'Q3',
+  Q4: 'Q4',
+  FY: 'FY',
+} as const
+export type ReportPeriod = (typeof ReportPeriod)[keyof typeof ReportPeriod]
+
+// One requested cell in a report batch.
+export interface ReportPeriodRequest {
+  ticker: string
+  fiscalYear: number
+  period: string
+}
+
+// One returned cell — the request keys are echoed back for correlation, with
+// `data: null` when no report matched that cell.
+export interface ReportItem<T> {
+  ticker: string
+  fiscalYear: number
+  period: string
+  data: T | null
+}
+
+// The five report statement types as served by the batch endpoints.
+export type ReportStatementType
+  = | 'income-statements'
+    | 'balance-sheets'
+    | 'cash-flow-statements'
+    | 'key-metrics'
+    | 'ratios'

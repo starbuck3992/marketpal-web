@@ -725,6 +725,36 @@
       "highlights": {
         "title": "Poslední výsledky",
         "empty": "Zatím nebyly oznámeny žádné výsledky."
+      },
+      "metrics": {
+        "yoy": "r/r",
+        "revenue": "Tržby",
+        "netIncome": "Čistý zisk",
+        "epsDiluted": "EPS (zředěný)",
+        "grossProfitMargin": "Hrubá marže",
+        "operatingProfitMargin": "Provozní marže",
+        "freeCashFlow": "Volný cash flow",
+        "operatingCashFlow": "Provozní cash flow",
+        "returnOnEquity": "ROE",
+        "netDebtToEbitda": "Čistý dluh / EBITDA",
+        "priceToEarningsRatio": "P/E"
+      },
+      "detail": {
+        "title": "Detail earnings",
+        "back": "Zpět",
+        "keyMetrics": "Klíčové metriky",
+        "fullReport": "Celý report",
+        "showFull": "Zobrazit celý report",
+        "reportUnavailable": "Report zatím není k dispozici",
+        "reportUnavailableHint": "Účetní závěrka (10-Q/10-K) ještě nebyla podána nebo spárována. Zkus to později.",
+        "sectionUnavailable": "Tato sekce není k dispozici",
+        "sections": {
+          "income": "Výsledovka",
+          "balance": "Rozvaha",
+          "cashFlow": "Cash flow",
+          "keyMetrics": "Klíčové ukazatele",
+          "ratios": "Poměrové ukazatele"
+        }
       }
     },
     "insider": {
@@ -741,12 +771,21 @@
       "highlights": {
         "title": "Významné insider obchody",
         "empty": "Žádné významné insider nákupy ani prodeje."
+      },
+      "pctHoldings": "% podílu",
+      "sharesOwned": "Akcie po obchodu",
+      "ownership": "Vlastnictví",
+      "direct": "Přímé",
+      "indirect": "Nepřímé",
+      "security": "Cenný papír",
+      "detail": {
+        "chartUnavailable": "Graf ceny není k dispozici"
       }
     },
     "ai": {
-      "view": "Zobrazit souhrn",
-      "unlock": "Odemknout · {n} tokenů",
-      "generate": "Vygenerovat · {n} tokenů",
+      "view": "Zobrazit AI analýzu",
+      "unlock": "Vygenerovat AI analýzu · {n} tokenů",
+      "generate": "Vygenerovat AI analýzu · {n} tokenů",
       "heading": "AI souhrn · {ticker}",
       "cost": "Cena: {n} tokenů",
       "balance": "Zůstatek: {n}",
@@ -761,7 +800,8 @@
         "title": "Nedostatek tokenů",
         "description": "Potřebuješ {required} tokenů, máš {balance}.",
         "cta": "Zobrazit plány"
-      }
+      },
+      "sectionTitle": "AI analýza"
     }
   }
 }

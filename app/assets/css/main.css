@@ -113,6 +113,33 @@
   }
 }
 
+/* Skeleton placeholder with a sweeping shimmer (lazy-loading state).
+   Base sits on `--ui-bg-accented`; a translucent band sweeps left→right. */
+@utility skeleton-loader {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--ui-bg-accented);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--ui-bg-elevated), white 16%),
+      transparent
+    );
+    animation: skeletonSweep 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes skeletonSweep {
+  100% {
+    transform: translateX(100%);
+  }
+}
+
 @utility scrollbar-hide {
   -ms-overflow-style: none;
   scrollbar-width: none;

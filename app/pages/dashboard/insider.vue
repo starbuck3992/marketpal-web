@@ -9,6 +9,7 @@
       <DashboardInsiderList
         :items="items"
         :mark-unlocked="markUnlocked"
+        :expand-id="expandId"
       />
       <div
         v-if="totalCount > limit"
@@ -34,8 +35,14 @@
 <script setup lang="ts">
 import type { DashboardInsider } from '~/types/api-models'
 
+const route = useRoute()
 const { items, totalCount, page, limit, status, refresh, setPage }
   = useDashboardPaged<DashboardInsider>('/dashboard/insider')
+
+// Deep-link from the overview strip — expand this row if it's on the page.
+const expandId = computed(() =>
+  typeof route.query.expandId === 'string' ? route.query.expandId : null,
+)
 
 const isInitialLoading = computed(
   () => (status.value === 'idle' || status.value === 'pending') && items.value.length === 0,

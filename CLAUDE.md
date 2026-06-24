@@ -33,8 +33,8 @@ app/
 ├── pages/
 │   ├── index.vue                 # Redirect → /coming-soon (302)
 │   ├── coming-soon.vue           # Animated landing page
-│   ├── dashboard.vue             # Parent: source selector + sub-nav + <NuxtPage> + AI slideover (the new /home)
-│   ├── dashboard/                # index.vue (overview highlights) + earnings.vue + insider.vue
+│   ├── dashboard.vue             # Parent: source selector + sub-nav + <NuxtPage> (the new /home)
+│   ├── dashboard/                # index.vue (overview) + earnings/ (index + [id] detail page) + insider.vue
 │   ├── portfolio.vue             # User holdings (tickers only) — read-only quotes + TTM table
 │   ├── usage.vue                 # Token balance + monthly consumption (linked from user menu)
 │   ├── notable-investors/        # index.vue (list, free) + [slug].vue (detail, premium-gated)
@@ -58,11 +58,15 @@ app/
 │   │   ├── SourceSelector.vue    # Portfolio ⇄ watchlist source dropdown
 │   │   ├── HighlightsEarnings.vue # Overview strip — most recent reported earnings
 │   │   ├── HighlightsInsider.vue # Overview strip — open-market conviction trades
-│   │   ├── EarningsList.vue      # Paged earnings cards (+ EarningsMetric)
-│   │   ├── EarningsMetric.vue    # EPS/Revenue actual vs est + surprise %
-│   │   ├── InsiderList.vue       # Paged insider cards (category badge, value, SEC link)
-│   │   ├── AiSummaryButton.vue   # View / Unlock / Generate control (per row)
-│   │   └── AiSummarySlideover.vue # USlideover rendering the AI summary content
+│   │   ├── EarningsList.vue      # Earnings cards — 10 metrics visible + Detail link + AI button
+│   │   ├── EarningsMetric.vue    # EPS/Revenue actual vs est + surprise % (fallback for unmatched rows)
+│   │   ├── EarningsReportMetrics.vue # Lazy per-card 10-metric loader (fetches when card scrolls in)
+│   │   ├── ReportMetricsGrid.vue # 10 key report metrics + YoY (earnings card + detail)
+│   │   ├── ReportSection.vue     # Generic full-report section (every field + YoY)
+│   │   ├── InsiderList.vue       # Insider cards — % of position + price chart visible + AI button
+│   │   ├── InsiderTradeChart.vue # Lazy mini price chart marking one insider trade (reuses useInsiderChart)
+│   │   ├── AiAnalysis.vue        # Inline AI panel — button → generate/view → content (per-card state)
+│   │   └── AiSummaryContent.vue  # AI body (summary/highlights/pros-cons/verdict)
 │   ├── portfolio/                # Portfolio holdings table (read-only)
 │   │   ├── TableView.vue         # Quotes + TTM columns + search + column toggle (no editable cells)
 │   │   └── MobileCard.vue        # Mobile holding card + collapsible TTM
@@ -115,7 +119,8 @@ app/
 │   ├── usePortfolio.ts           # Portfolio holdings CRUD (tickers only)
 │   ├── useDashboardSource.ts     # Shared portfolio/watchlist source selection + persistence + 404 fallback
 │   ├── useDashboardList.ts       # Generic paged + highlights fetchers for dashboard sections
-│   ├── useAiSummary.ts           # AI summary slideover orchestration (premium gate + 402 handling)
+│   ├── useReportApi.ts           # POST /financials/{type} batch report fetcher (thin)
+│   ├── useEarningsReport.ts      # Earnings detail orchestration (10 key metrics + full 5-section report)
 │   ├── useAiSummaryApi.ts        # Raw /ai/{earnings,insider}/{id}/summary calls
 │   ├── useNotableInvestors.ts    # List of curated 13F investors (/notable-investors)
 │   ├── useNotableInvestor.ts     # Investor detail + available quarters
@@ -135,7 +140,9 @@ app/
 │   ├── compareMetrics.ts         # Metric configs for the comparer
 │   ├── keyMetricsConfig.ts       # Key-metrics tab config
 │   ├── ttmMetrics.ts             # 11 TTM metric configs + TTM_PROPERTIES (table, filter, sidebar)
-│   └── tokenCosts.ts             # AI_SUMMARY_TOKEN_COST (mirrors BE TokenCosts)
+│   ├── tokenCosts.ts             # AI_SUMMARY_TOKEN_COST (mirrors BE TokenCosts)
+│   ├── reportMetrics.ts          # 10 earnings-detail key metrics + per-endpoint properties
+│   └── aiSummarySample.ts        # Static blurred sample shown in the AI teaser
 ├── types/
 │   ├── api-models.ts             # All API response interfaces + constants
 │   └── index.ts                  # FinancialPeriod, FinancialTableRow/Column
@@ -352,9 +359,14 @@ Configured in `nuxt.config.ts` via `runtimeConfig.public.apiBase`.
 | GET | `/dashboard/earnings/highlights?watchlistId=&limit=` | `DashboardEarningsItem[]` | useDashboardHighlights (overview) |
 | GET | `/dashboard/insider?watchlistId=&tickers=&page=&limit=` | `DashboardInsiderPage` | useDashboardPaged (insider) |
 | GET | `/dashboard/insider/highlights?watchlistId=&limit=` | `DashboardInsiderItem[]` | useDashboardHighlights (overview) |
-| POST/GET | `/ai/earnings/{earningsId}/summary` | `EarningsSummaryContent` / `402 {balance,required}` | useAiSummary (earnings) |
-| POST/GET | `/ai/insider/{insiderTradeId}/summary` | `InsiderSummaryContent` / `402 {balance,required}` | useAiSummary (insider) |
+| POST/GET | `/ai/earnings/{earningsId}/summary` | `EarningsSummaryContent` / `402 {balance,required}` | AiAnalysis (earnings) |
+| POST/GET | `/ai/insider/{insiderTradeId}/summary` | `InsiderSummaryContent` / `402 {balance,required}` | AiAnalysis (insider) |
 | GET | `/tokens/balance` | `TokenBalance` | useTokenBalance |
+| POST | `/financials/income-statements?properties=` | `ReportItem<IncomeStatement>[]` | useReportApi (earnings detail) |
+| POST | `/financials/balance-sheets?properties=` | `ReportItem<BalanceSheet>[]` | useReportApi (full report) |
+| POST | `/financials/cash-flow-statements?properties=` | `ReportItem<CashFlowStatement>[]` | useReportApi (earnings detail) |
+| POST | `/financials/key-metrics?properties=` | `ReportItem<KeyMetrics>[]` | useReportApi (earnings detail) |
+| POST | `/financials/ratios?properties=` | `ReportItem<Ratios>[]` | useReportApi (earnings detail) |
 
 ### Type Models (`types/api-models.ts`)
 
@@ -406,8 +418,11 @@ Configured in `nuxt.config.ts` via `runtimeConfig.public.apiBase`.
 | `RemoveStocksFromPortfolioResponse` | 1 | `{ removedCount }` |
 | `TransactionCategory` | const | `OpenMarketBuy \| OpenMarketSell \| OptionExercise \| Award \| Gift \| Other` |
 | `SentimentDirection` | const | `Bullish \| Bearish \| Neutral` (insider rows + AI verdict) |
-| `DashboardEarnings` / `…Page` / `…Item` | 15 / 2 / 7 | Paged earnings + slim highlights item |
+| `DashboardEarnings` / `…Page` / `…Item` | 17 / 2 / 7 | Paged earnings (+`fiscalYear`/`period` report keys) + slim highlights item |
 | `DashboardInsider` / `…Page` / `…Item` | 25 / 2 / 9 | Paged insider trades + conviction highlights item |
+| `ReportPeriodRequest` | 3 | Report batch request cell `{ ticker, fiscalYear, period }` |
+| `ReportItem<T>` | 4 | Report batch response cell `{ …keys, data: T \| null }` (T = IncomeStatement / …) |
+| `ReportStatementType` / `ReportPeriod` | const | 5 statement endpoints / `Q1..Q4 \| FY` |
 | `EarningsSummaryContent` | 5 | AI earnings summary (summary/highlights/pros/cons/outlook) |
 | `InsiderSummaryContent` | 5 | AI insider summary (last field `sentiment`) |
 | `InsufficientTokensError` | 2 | 402 body `{ balance, required }` |
@@ -544,8 +559,13 @@ Every data-dependent view follows this template order:
 - **`useStockQuotes` / `useStockTtm` are source-agnostic** — keyed purely by a `Ref<string[]>` of tickers (local `ref`, not shared `useState`), so the watchlist and portfolio tables each get their own instance safely. (Renamed from `useWatchlist*`.)
 - **Dashboard source 404 ≠ empty** — a deleted/unowned `watchlistId` returns 404 for the whole section endpoint; `useDashboardList` catches it and calls `useDashboardSource().resetToPortfolio()` (+ refetch). A valid-but-empty source returns 200 with `items: []` → empty state. Never conflate the two.
 - **Earnings `id` is not stable across imports** — always pass a freshly-fetched `id` from the current list to `/ai/earnings/{id}/summary`; never persist it. (Insider ids are stable but treated the same.)
-- **Insider AI summary is shared per (stockId, transactionDate)** — one summary covers all of a stock's same-day trades; unlocking one flips `aiSummaryUnlocked` on every same-day row (`dashboard/insider.vue` `markUnlocked`). The highlights `DashboardEarningsItem`/`InsiderItem` omit `aiSummaryUnlocked`, so the overview strips link out rather than expose AI controls.
-- **AI summaries: 402 ≠ 429** — AI POST returns `402 {balance,required}` (handled inline in `useAiSummary` → shows balance + `/pricing` CTA + refreshes `useTokenBalance`). The global interceptor only handles 401 (logout) and 429 (`TokenLimitModal`). Generate is premium-gated client-side (`requirePremium()`); free users never POST.
+- **Insider AI summary is shared per (stockId, transactionDate)** — one summary covers all of a stock's same-day trades; unlocking one flips `aiSummaryUnlocked` on every same-day row (`dashboard/insider.vue` `markUnlocked`). Overview highlight strips deep-link to `/dashboard/{earnings,insider}?expandId={id}` (the list auto-expands that card if it's on the loaded page).
+- **AI summaries: 402 ≠ 429** — AI POST returns `402 {balance,required}` (handled inline in the per-card `AiAnalysis.vue` → shows balance + `/pricing` CTA + refreshes `useTokenBalance`). The global interceptor only handles 401 (logout) and 429 (`TokenLimitModal`). Generate is premium-gated client-side (`requirePremium()`); free users never POST.
+- **AI analysis is inline per-card, no slideover/teaser** — `AiAnalysis.vue` (per-instance state) renders a bottom button („Vygenerovat AI analýzu · N tokenů" / „Zobrazit AI analýzu" when unlocked); clicking it generates (or GETs) **directly** into loading → content. No blurred teaser (removed; `aiSummarySample.ts` deleted). The old singleton `useAiSummary` + `AiSummaryButton`/`AiSummarySlideover` are gone; `useAiSummaryApi` (thin) stays.
+- **Earnings/insider cards are not body-expandable** — the key content is always visible: earnings show the 10-metric grid (matched rows) or EPS/Revenue fallback; insider shows the price chart. Both load **lazily per card** via `useElementVisibility` (`EarningsReportMetrics.vue` / `InsiderTradeChart.vue`) — avoids firing key-metrics/ratios + historical-price for every row on page load. Overview deep-link (`?expandId`) scrolls to + briefly ring-highlights the card (no auto-generate).
+- **Earnings report batch (`POST /financials/{type}`)** — `data: null` per cell when no report (always guard); `?properties=` nulls non-requested numeric fields (metadata always populated); margins/ratios YoY is **relative %**, not pp; P/E YoY is low-signal (shown value-only). Endpoints currently need **no JWT** (Authorize commented out) but `$api` sends the cookie anyway. `data` reuses the existing `IncomeStatement`/`BalanceSheet`/… types; the full report renders generically off present keys.
+- **`fiscalYear`/`period` null on an earnings row** → no matched report yet → render "report not available", don't call the batch. Highlights items don't carry these keys, so the detail link/expansion comes from the paged list only.
+- **Dashboard components auto-import with the `Dashboard` prefix** — `components/dashboard/ReportMetricsGrid.vue` → `<DashboardReportMetricsGrid>`. An unprefixed tag silently fails to render at runtime (typecheck/build don't flag it).
 - **Insider `price`/`transactionValue` of `0` is correct data** — RSU/option/award/gift lines carry no cash price. Render the category badge + share count, **never "$0"** (`InsiderList` shows value only when `price > 0`). Earnings surprise `null` → "—", never "0%".
 - **No Prettier config → `format`/`format:check` conflict with ESLint stylistic** — the repo enforces style via ESLint (`semi: false`, single quotes) and has no `.prettierrc`, so `prettier` defaults disagree and flag nearly every file (incl. untouched ones). **Don't run `npm run format`** on `.ts`/`.vue` (it would add semicolons); rely on `npm run lint:fix`. Prettier is fine for `.json` only.
 

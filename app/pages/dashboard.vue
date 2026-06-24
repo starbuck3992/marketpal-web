@@ -26,8 +26,6 @@
     </nav>
 
     <NuxtPage />
-
-    <DashboardAiSummarySlideover />
   </div>
 </template>
 

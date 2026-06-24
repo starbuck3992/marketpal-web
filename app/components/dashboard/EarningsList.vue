@@ -2,13 +2,16 @@
   <div class="space-y-3">
     <div
       v-for="row in items"
+      :id="`earnings-${row.id}`"
       :key="row.id"
-      class="rounded-xl bg-elevated p-4"
+      class="rounded-xl bg-elevated p-4 space-y-3 transition-shadow"
+      :class="{ 'ring-2 ring-primary-500': highlightedId === row.id }"
     >
-      <div class="flex items-start justify-between gap-3">
+      <!-- Header: identity (links to stock) + date / badges -->
+      <div class="space-y-2">
         <NuxtLink
           :to="`/stocks/${row.ticker}`"
-          class="flex items-center gap-3 min-w-0 cursor-pointer"
+          class="flex items-center gap-3 min-w-0 w-fit cursor-pointer"
         >
           <StockLogo
             :symbol="row.ticker"
@@ -25,42 +28,43 @@
           </div>
         </NuxtLink>
 
-        <DashboardAiSummaryButton
-          :id="row.id"
-          kind="earnings"
-          :ticker="row.ticker"
-          :available="row.aiSummaryAvailable"
-          :unlocked="row.aiSummaryUnlocked"
-          :mark-unlocked="() => markUnlocked(row)"
-        />
+        <div class="flex flex-wrap items-center gap-2 text-xs text-muted">
+          <span class="inline-flex items-center gap-1">
+            <UIcon
+              name="i-lucide-calendar"
+              class="size-3.5"
+            />
+            {{ formatDate(row.date) }}
+          </span>
+          <UBadge
+            v-if="announcementLabel(row.announcementTime)"
+            color="neutral"
+            variant="subtle"
+            size="sm"
+          >
+            {{ announcementLabel(row.announcementTime) }}
+          </UBadge>
+          <UBadge
+            :color="row.reported ? 'success' : 'neutral'"
+            variant="subtle"
+            size="sm"
+          >
+            {{ row.reported ? $t('dashboard.earnings.status.reported') : $t('dashboard.earnings.status.upcoming') }}
+          </UBadge>
+        </div>
       </div>
 
-      <div class="flex flex-wrap items-center gap-2 mt-2 text-xs text-muted">
-        <span class="inline-flex items-center gap-1">
-          <UIcon
-            name="i-lucide-calendar"
-            class="size-3.5"
-          />
-          {{ formatDate(row.date) }}
-        </span>
-        <UBadge
-          v-if="announcementLabel(row.announcementTime)"
-          color="neutral"
-          variant="subtle"
-          size="sm"
-        >
-          {{ announcementLabel(row.announcementTime) }}
-        </UBadge>
-        <UBadge
-          :color="row.reported ? 'success' : 'neutral'"
-          variant="subtle"
-          size="sm"
-        >
-          {{ row.reported ? $t('dashboard.earnings.status.reported') : $t('dashboard.earnings.status.upcoming') }}
-        </UBadge>
-      </div>
-
-      <div class="grid grid-cols-2 gap-3 mt-3">
+      <!-- Body: 10 report metrics (lazy) for matched reports; else EPS/Revenue -->
+      <DashboardEarningsReportMetrics
+        v-if="row.reported && row.fiscalYear && row.period"
+        :ticker="row.ticker"
+        :fiscal-year="row.fiscalYear"
+        :period="row.period"
+      />
+      <div
+        v-else
+        class="grid grid-cols-2 gap-3"
+      >
         <DashboardEarningsMetric
           :label="$t('dashboard.earnings.eps')"
           :reported="row.reported"
@@ -78,6 +82,32 @@
           :format="(value) => formatCompact(value)"
         />
       </div>
+
+      <!-- Footer: inline AI analysis, then full-report link below it -->
+      <div class="space-y-3 pt-4">
+        <DashboardAiAnalysis
+          :id="row.id"
+          kind="earnings"
+          :available="row.aiSummaryAvailable"
+          :unlocked="row.aiSummaryUnlocked"
+          :mark-unlocked="() => markUnlocked(row)"
+        />
+
+        <div
+          v-if="row.fiscalYear && row.period"
+          class="flex justify-center"
+        >
+          <UButton
+            color="neutral"
+            variant="soft"
+            trailing-icon="i-lucide-arrow-right"
+            class="cursor-pointer"
+            @click="openDetail(row)"
+          >
+            {{ $t('dashboard.earnings.detail.showFull') }}
+          </UButton>
+        </div>
+      </div>
     </div>
   </div>
 </template>
@@ -90,11 +120,34 @@ const props = defineProps<{
   // Optimistic local flip after an unlock/generate succeeds (the page owns the
   // items ref, so mutating the row here is safe).
   markUnlocked: (row: DashboardEarnings) => void
+  // Row id deep-linked from the overview strip → scroll to + briefly highlight.
+  expandId?: string | null
 }>()
 
 const { t } = useI18n()
 const { formatDate, formatRatio, formatCompact } = useFormatters()
 const { ensureLogos, logoFor } = useStockLogos()
+
+const highlightedId = ref<string | null>(null)
+
+function announcementLabel(announcementTime: string | null) {
+  if (announcementTime === 'bmo') return t('dashboard.earnings.announcement.bmo')
+  if (announcementTime === 'amc') return t('dashboard.earnings.announcement.amc')
+  return null
+}
+
+function openDetail(row: DashboardEarnings) {
+  navigateTo({
+    path: `/dashboard/earnings/${row.id}`,
+    query: {
+      ticker: row.ticker,
+      fy: row.fiscalYear ?? undefined,
+      period: row.period ?? undefined,
+      available: row.aiSummaryAvailable ? '1' : '0',
+      unlocked: row.aiSummaryUnlocked ? '1' : '0',
+    },
+  })
+}
 
 // Resolve real logos by ticker (the dashboard DTOs carry no logoUrl), batched
 // via /stocks?tickers= and shared with the watchlist/portfolio logo cache.
@@ -106,9 +159,22 @@ watch(
   { immediate: true },
 )
 
-function announcementLabel(announcementTime: string | null) {
-  if (announcementTime === 'bmo') return t('dashboard.earnings.announcement.bmo')
-  if (announcementTime === 'amc') return t('dashboard.earnings.announcement.amc')
-  return null
-}
+// Deep-link from the overview strip: scroll to the card + briefly highlight it
+// (metrics are already visible, so there is nothing to expand).
+watch(
+  () => [props.expandId, props.items] as const,
+  ([id]) => {
+    if (!id || !props.items.some(item => item.id === id)) return
+    nextTick(() => {
+      const element = document.getElementById(`earnings-${id}`)
+      if (!element) return
+      element.scrollIntoView({ behavior: 'smooth', block: 'center' })
+      highlightedId.value = id
+      setTimeout(() => {
+        if (highlightedId.value === id) highlightedId.value = null
+      }, 2000)
+    })
+  },
+  { immediate: true },
+)
 </script>

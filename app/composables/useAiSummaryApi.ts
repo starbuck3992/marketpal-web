@@ -6,7 +6,7 @@ import type { EarningsSummaryContent, InsiderSummaryContent } from '~/types/api-
 const GENERATE_TIMEOUT_MS = 180_000
 
 // Thin wrapper around the AI summary endpoints. Holds no state — orchestration
-// (premium gate, 402 handling, flag flipping) lives in useAiSummary.
+// (premium gate, 402 handling, flag flipping) lives in the inline AiAnalysis.vue.
 export function useAiSummaryApi() {
   const { $api } = useNuxtApp()
 

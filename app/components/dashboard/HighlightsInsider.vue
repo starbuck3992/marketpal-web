@@ -39,7 +39,7 @@
       <NuxtLink
         v-for="item in items"
         :key="item.id"
-        :to="`/stocks/${item.ticker}`"
+        :to="{ path: '/dashboard/insider', query: { expandId: item.id } }"
         class="rounded-xl bg-elevated p-3 min-w-[200px] shrink-0 cursor-pointer hover:bg-accented transition-colors"
       >
         <div class="flex items-center gap-2 mb-2">
@@ -54,6 +54,9 @@
             </p>
             <p class="text-[11px] text-dimmed leading-tight truncate max-w-32">
               {{ item.reportingName }}
+            </p>
+            <p class="text-[11px] text-dimmed leading-tight">
+              {{ formatDate(item.transactionDate) }}
             </p>
           </div>
         </div>
@@ -92,7 +95,7 @@ import { CATEGORY_COLORS, type InsiderCategory } from '~/composables/useInsiderD
 const { items, status, refresh } = useDashboardHighlights<DashboardInsiderItem>(
   '/dashboard/insider/highlights',
 )
-const { formatCompact } = useFormatters()
+const { formatCompact, formatDate } = useFormatters()
 const { ensureLogos, logoFor } = useStockLogos()
 
 // Resolve real logos by ticker (highlights DTOs carry no logoUrl), batched via
