@@ -1,41 +1,8 @@
 <template>
-  <div>
-    <!-- Trigger — generates (or views, if unlocked) on click; no teaser -->
-    <div
-      v-if="!started"
-      class="flex justify-center"
-    >
-      <UButton
-        color="primary"
-        size="lg"
-        :icon="unlocked ? 'i-lucide-eye' : 'i-lucide-sparkles'"
-        class="cursor-pointer"
-        @click="start"
-      >
-        {{ unlocked ? $t('dashboard.ai.view') : $t('dashboard.ai.generate', { n: AI_SUMMARY_TOKEN_COST }) }}
-      </UButton>
-    </div>
-
-    <!-- Loading (generation can take a while) -->
-    <div
-      v-else-if="status === 'loading'"
-      class="flex flex-col items-center justify-center gap-3 py-12 text-center"
-    >
-      <UIcon
-        name="i-lucide-loader-2"
-        class="size-6 animate-spin text-primary-500"
-      />
-      <p
-        v-if="mode === 'generate'"
-        class="text-sm text-muted max-w-xs"
-      >
-        {{ $t('dashboard.ai.generatingNote') }}
-      </p>
-    </div>
-
+  <div ref="rootRef">
     <!-- Out of tokens (premium user) -->
     <div
-      v-else-if="insufficientTokens"
+      v-if="insufficientTokens"
       class="rounded-xl border border-warning-200 dark:border-warning-900 bg-warning-50 dark:bg-warning-950/40 p-5 text-center space-y-3"
     >
       <UIcon
@@ -69,25 +36,85 @@
       :retry="retry"
     />
 
-    <!-- Content -->
-    <DashboardAiSummaryContent
-      v-else-if="content"
-      :content="content"
-    />
+    <!-- Generate CTA (nothing generated/unlocked yet) -->
+    <div
+      v-else-if="!unlocked && !content && status === 'idle'"
+      class="flex justify-center"
+    >
+      <UButton
+        color="primary"
+        size="lg"
+        icon="i-lucide-sparkles"
+        class="cursor-pointer"
+        @click="generate"
+      >
+        {{ $t('dashboard.ai.generate', { n: AI_SUMMARY_TOKEN_COST }) }}
+      </UButton>
+    </div>
+
+    <!-- Accordion: AI analysis (unlocked or just generated), open by default -->
+    <div
+      v-else
+      class="rounded-xl border border-default overflow-hidden"
+    >
+      <button
+        type="button"
+        class="w-full flex items-center justify-between gap-2 px-4 py-3 cursor-pointer hover:bg-elevated transition-colors"
+        @click="open = !open"
+      >
+        <span class="flex items-center gap-2 text-sm font-semibold text-highlighted">
+          <UIcon
+            name="i-lucide-sparkles"
+            class="size-4 text-primary-500"
+          />
+          {{ $t('dashboard.ai.sectionTitle') }}
+        </span>
+        <UIcon
+          name="i-lucide-chevron-down"
+          class="size-5 text-dimmed transition-transform"
+          :class="{ 'rotate-180': open }"
+        />
+      </button>
+      <div
+        v-show="open"
+        class="px-4 pb-4"
+      >
+        <DashboardAiSummaryContent
+          v-if="content"
+          :content="content"
+        />
+        <div
+          v-else
+          class="flex flex-col items-center justify-center gap-3 py-8 text-center"
+        >
+          <UIcon
+            name="i-lucide-loader-2"
+            class="size-6 animate-spin text-primary-500"
+          />
+          <p
+            v-if="mode === 'generate'"
+            class="text-sm text-muted max-w-xs"
+          >
+            {{ $t('dashboard.ai.generatingNote') }}
+          </p>
+        </div>
+      </div>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
+import { useElementVisibility } from '@vueuse/core'
 import type {
   EarningsSummaryContent,
   InsiderSummaryContent,
 } from '~/types/api-models'
 import { AI_SUMMARY_TOKEN_COST } from '~/config/tokenCosts'
 
-// Inline AI analysis — one per card (per-instance state, no slideover). The
-// trigger button reveals the analysis: "View" of an already-unlocked summary is
-// a free GET; otherwise it generates (premium-gated; a premium user out of
-// tokens hits 402). There is no teaser — the click generates directly.
+// Inline AI analysis — one per card (per-instance state, no slideover).
+// Not unlocked → a centered "Generate" button (premium-gated; 402 inline).
+// Unlocked or just generated → an "AI analýza" accordion, open by default,
+// with the content GET-loaded lazily (free) when the card scrolls into view.
 const props = defineProps<{
   kind: 'earnings' | 'insider'
   id: string
@@ -101,11 +128,14 @@ const api = useAiSummaryApi()
 const premiumGate = usePremiumGate()
 const tokenBalance = useTokenBalance()
 
-const started = ref(false)
+const rootRef = ref<HTMLElement | null>(null)
+const visible = useElementVisibility(rootRef)
+
 const status = ref<'idle' | 'loading' | 'error'>('idle')
 const mode = ref<'view' | 'generate'>('view')
 const content = ref<EarningsSummaryContent | InsiderSummaryContent | null>(null)
 const insufficientTokens = ref<{ balance: number, required: number } | null>(null)
+const open = ref(true)
 
 function getErrorStatus(error: unknown): number | undefined {
   if (!error || typeof error !== 'object') return undefined
@@ -123,12 +153,12 @@ async function view() {
       : await api.getInsider(props.id)
     status.value = 'idle'
   } catch {
-    // 404 here means "not actually unlocked / missing" — show retry.
     status.value = 'error'
   }
 }
 
 async function generate() {
+  if (!premiumGate.requirePremium()) return
   mode.value = 'generate'
   status.value = 'loading'
   insufficientTokens.value = null
@@ -154,16 +184,18 @@ async function generate() {
   }
 }
 
-// Trigger click: free users are gated here (modal), so generation never fires
-// for them; premium users expand straight into loading → content.
-function start() {
-  if (!props.unlocked && !premiumGate.requirePremium()) return
-  started.value = true
-  if (props.unlocked) view()
-  else generate()
-}
-
 function retry() {
   return mode.value === 'view' ? view() : generate()
 }
+
+// Lazy free GET for already-unlocked summaries — only when the card is in view.
+watch(
+  visible,
+  isVisible => {
+    if (isVisible && props.unlocked && status.value === 'idle' && !content.value) {
+      view()
+    }
+  },
+  { immediate: true },
+)
 </script>

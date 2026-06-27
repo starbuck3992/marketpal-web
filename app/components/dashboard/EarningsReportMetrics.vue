@@ -3,6 +3,7 @@
     <DashboardReportMetricsGrid
       :data="report.keyMetrics.value"
       :loading="report.keyStatus.value === 'idle' || report.keyStatus.value === 'pending'"
+      tile-class="bg-accented"
     />
   </div>
 </template>

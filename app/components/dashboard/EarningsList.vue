@@ -83,8 +83,12 @@
         />
       </div>
 
-      <!-- Footer: inline AI analysis, then full-report link below it -->
-      <div class="space-y-3 pt-4">
+      <!-- Footer: inline AI analysis, then full-report link below it.
+           Only for reported rows — upcoming earnings can't be generated yet. -->
+      <div
+        v-if="row.reported"
+        class="space-y-3 pt-4"
+      >
         <DashboardAiAnalysis
           :id="row.id"
           kind="earnings"

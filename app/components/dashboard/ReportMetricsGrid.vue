@@ -7,12 +7,8 @@
       <div
         v-for="index in REPORT_METRICS.length"
         :key="index"
-        class="flex flex-col justify-center gap-1.5 rounded-xl bg-elevated px-3 py-2.5 min-h-[4.5rem]"
-      >
-        <div class="skeleton-loader h-2.5 w-12 rounded" />
-        <div class="skeleton-loader h-4 w-16 rounded" />
-        <div class="skeleton-loader h-2.5 w-10 rounded" />
-      </div>
+        class="skeleton-loader rounded-xl border border-default min-h-[4.5rem]"
+      />
     </div>
 
     <!-- fiscalYear/period missing, or every cell came back data:null -->
@@ -30,7 +26,8 @@
       <div
         v-for="row in rows"
         :key="row.key"
-        class="flex flex-col justify-center rounded-xl bg-elevated px-3 py-2.5 min-h-[4.5rem]"
+        class="flex flex-col justify-center rounded-xl border border-default px-3 py-2.5 min-h-[4.5rem]"
+        :class="tileBg"
       >
         <p class="text-[11px] text-dimmed truncate">
           {{ $t(`dashboard.earnings.metrics.${row.key}`) }}
@@ -61,9 +58,15 @@ import {
 const props = defineProps<{
   data: ReportKeyMetricsData | null
   loading?: boolean
+  // Tile fill: `bg-accented` on a card surface (list — pops off the elevated
+  // card), `bg-elevated` on a darker/base surface (detail page). Defaults to
+  // the detail look.
+  tileClass?: string
 }>()
 
 const { formatCompact, formatRatio, formatPercent, formatPct } = useFormatters()
+
+const tileBg = computed(() => props.tileClass ?? 'bg-elevated')
 
 // Map each metric's endpoint to the statement object that holds its fields.
 const dataByType = computed<Record<ReportMetricType, Record<string, unknown> | null>>(() => ({

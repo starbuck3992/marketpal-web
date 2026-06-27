@@ -783,7 +783,6 @@
       }
     },
     "ai": {
-      "view": "Zobrazit AI analýzu",
       "unlock": "Vygenerovat AI analýzu · {n} tokenů",
       "generate": "Vygenerovat AI analýzu · {n} tokenů",
       "heading": "AI souhrn · {ticker}",

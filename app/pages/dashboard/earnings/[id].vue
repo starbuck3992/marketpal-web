@@ -55,15 +55,11 @@
         />
       </section>
 
-      <!-- AI analysis -->
+      <!-- AI analysis — the accordion carries its own "AI analýza" label -->
       <section>
-        <h2 class="text-sm font-semibold text-highlighted mb-3">
-          {{ $t('dashboard.ai.sectionTitle') }}
-        </h2>
         <DashboardAiAnalysis
           :id="id"
           kind="earnings"
-          :ticker="ticker"
           :available="available"
           :unlocked="unlocked"
         />

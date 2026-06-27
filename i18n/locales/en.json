@@ -801,7 +801,6 @@
       }
     },
     "ai": {
-      "view": "View AI analysis",
       "unlock": "Generate AI analysis · {n} tokens",
       "generate": "Generate AI analysis · {n} tokens",
       "heading": "AI summary · {ticker}",
