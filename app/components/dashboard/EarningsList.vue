@@ -54,34 +54,37 @@
         </div>
       </div>
 
-      <!-- Body: 10 report metrics (lazy) for matched reports; else EPS/Revenue -->
+      <!-- Body: EPS/Revenue beat (always — actual vs estimate + surprise for
+           reported, estimate for upcoming) as raised tiles with extra padding so
+           they read apart from the 10 report metrics for matched reports. -->
+      <div class="grid grid-cols-2 gap-3">
+        <div class="rounded-xl border border-default bg-accented p-4">
+          <DashboardEarningsMetric
+            :label="$t('dashboard.earnings.eps')"
+            :reported="row.reported"
+            :actual="row.epsActual"
+            :estimated="row.epsEstimated"
+            :surprise-pct="row.epsSurprisePct"
+            :format="formatRatio"
+          />
+        </div>
+        <div class="rounded-xl border border-default bg-accented p-4">
+          <DashboardEarningsMetric
+            :label="$t('dashboard.earnings.revenue')"
+            :reported="row.reported"
+            :actual="row.revenueActual"
+            :estimated="row.revenueEstimated"
+            :surprise-pct="row.revenueSurprisePct"
+            :format="(value) => formatCompact(value)"
+          />
+        </div>
+      </div>
       <DashboardEarningsReportMetrics
         v-if="row.reported && row.fiscalYear && row.period"
         :ticker="row.ticker"
         :fiscal-year="row.fiscalYear"
         :period="row.period"
       />
-      <div
-        v-else
-        class="grid grid-cols-2 gap-3"
-      >
-        <DashboardEarningsMetric
-          :label="$t('dashboard.earnings.eps')"
-          :reported="row.reported"
-          :actual="row.epsActual"
-          :estimated="row.epsEstimated"
-          :surprise-pct="row.epsSurprisePct"
-          :format="formatRatio"
-        />
-        <DashboardEarningsMetric
-          :label="$t('dashboard.earnings.revenue')"
-          :reported="row.reported"
-          :actual="row.revenueActual"
-          :estimated="row.revenueEstimated"
-          :surprise-pct="row.revenueSurprisePct"
-          :format="(value) => formatCompact(value)"
-        />
-      </div>
 
       <!-- Footer: inline AI analysis, then full-report link below it.
            Only for reported rows — upcoming earnings can't be generated yet. -->

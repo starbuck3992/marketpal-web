@@ -30,7 +30,7 @@
         :class="tileBg"
       >
         <p class="text-[11px] text-dimmed truncate">
-          {{ $t(`dashboard.earnings.metrics.${row.key}`) }}
+          {{ row.label }}
         </p>
         <p class="text-sm font-semibold text-highlighted tabular-nums mt-0.5">
           {{ row.valueText }}
@@ -40,7 +40,7 @@
           class="text-[11px] font-medium tabular-nums"
           :class="yoyClass(row.yoy)"
         >
-          {{ row.yoy == null ? '—' : `${$t('dashboard.earnings.metrics.yoy')} ${formatPct(row.yoy)}` }}
+          {{ row.yoy == null ? '—' : formatPct(row.yoy) }}
         </p>
       </div>
     </div>
@@ -96,6 +96,7 @@ const rows = computed(() =>
     const yoyRaw = statement?.[config.yoyField]
     return {
       key: config.key,
+      label: config.label,
       valueText: formatValue(config, statement?.[config.field], currency),
       yoy: typeof yoyRaw === 'number' ? yoyRaw : null,
       showYoy: config.showYoy,

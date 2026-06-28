@@ -682,14 +682,25 @@
   },
   "portfolio": {
     "title": "Portfolio",
-    "subtitle": "Akcie, které vlastníš.",
+    "subtitle": "The stocks you own.",
+    "notice": "CSV import is on the way. For now, your portfolio powers the dashboard's personalized features.",
     "actions": {
-      "addStocks": "Přidat akcie"
+      "addStocks": "Add stocks",
+      "remove": "Remove"
+    },
+    "columns": {
+      "market": "Stock",
+      "price": "Price",
+      "change": "Change 1D"
+    },
+    "filters": {
+      "searchPlaceholder": "Search by ticker or name…",
+      "noResults": "No matching stocks."
     },
     "noStocks": {
-      "title": "Zatím žádné akcie",
-      "description": "Přidej akcie, které vlastníš, a sleduj je na jednom místě.",
-      "cta": "Přidat akcie"
+      "title": "No stocks yet",
+      "description": "Add the stocks you own to track them in one place.",
+      "cta": "Add stocks"
     }
   },
   "dashboard": {
@@ -707,7 +718,7 @@
     },
     "earnings": {
       "eps": "EPS",
-      "revenue": "Tržby",
+      "revenue": "Revenue",
       "estimateLabel": "odhad",
       "estimateShort": "odh. {value}",
       "announcement": {
@@ -726,19 +737,6 @@
         "title": "Poslední výsledky",
         "empty": "Zatím nebyly oznámeny žádné výsledky."
       },
-      "metrics": {
-        "yoy": "r/r",
-        "revenue": "Tržby",
-        "netIncome": "Čistý zisk",
-        "epsDiluted": "EPS (zředěný)",
-        "grossProfitMargin": "Hrubá marže",
-        "operatingProfitMargin": "Provozní marže",
-        "freeCashFlow": "Volný cash flow",
-        "operatingCashFlow": "Provozní cash flow",
-        "returnOnEquity": "ROE",
-        "netDebtToEbitda": "Čistý dluh / EBITDA",
-        "priceToEarningsRatio": "P/E"
-      },
       "detail": {
         "title": "Detail earnings",
         "back": "Zpět",
@@ -747,14 +745,7 @@
         "showFull": "Zobrazit celý report",
         "reportUnavailable": "Report zatím není k dispozici",
         "reportUnavailableHint": "Účetní závěrka (10-Q/10-K) ještě nebyla podána nebo spárována. Zkus to později.",
-        "sectionUnavailable": "Tato sekce není k dispozici",
-        "sections": {
-          "income": "Výsledovka",
-          "balance": "Rozvaha",
-          "cashFlow": "Cash flow",
-          "keyMetrics": "Klíčové ukazatele",
-          "ratios": "Poměrové ukazatele"
-        }
+        "sectionUnavailable": "Tato sekce není k dispozici"
       }
     },
     "insider": {

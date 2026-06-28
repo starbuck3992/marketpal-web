@@ -17,8 +17,12 @@ export type ReportMetricType
   = 'income-statements' | 'ratios' | 'cash-flow-statements' | 'key-metrics'
 
 export interface ReportMetricConfig {
-  // Unique key — i18n label at dashboard.earnings.metrics.{key}.
+  // Unique key (used as the row key in the grid).
   key: string
+  // Display label — hardcoded English, mirroring the stock-detail tabs (the
+  // source of truth for metric naming: useIncomeData / useCashFlowData /
+  // useMarginsData + keyMetricsConfig). Never translated.
+  label: string
   type: ReportMetricType
   field: string
   yoyField: string
@@ -27,16 +31,16 @@ export interface ReportMetricConfig {
 }
 
 export const REPORT_METRICS: ReportMetricConfig[] = [
-  { key: 'revenue', type: 'income-statements', field: 'revenue', yoyField: 'revenueYoyGrowth', format: 'compact', showYoy: true },
-  { key: 'netIncome', type: 'income-statements', field: 'netIncome', yoyField: 'netIncomeYoyGrowth', format: 'compact', showYoy: true },
-  { key: 'epsDiluted', type: 'income-statements', field: 'epsDiluted', yoyField: 'epsDilutedYoyGrowth', format: 'ratio', showYoy: true },
-  { key: 'grossProfitMargin', type: 'ratios', field: 'grossProfitMargin', yoyField: 'grossProfitMarginYoyGrowth', format: 'pct', showYoy: true },
-  { key: 'operatingProfitMargin', type: 'ratios', field: 'operatingProfitMargin', yoyField: 'operatingProfitMarginYoyGrowth', format: 'pct', showYoy: true },
-  { key: 'freeCashFlow', type: 'cash-flow-statements', field: 'freeCashFlow', yoyField: 'freeCashFlowYoyGrowth', format: 'compact', showYoy: true },
-  { key: 'operatingCashFlow', type: 'cash-flow-statements', field: 'operatingCashFlow', yoyField: 'operatingCashFlowYoyGrowth', format: 'compact', showYoy: true },
-  { key: 'returnOnEquity', type: 'key-metrics', field: 'returnOnEquity', yoyField: 'returnOnEquityYoyGrowth', format: 'pct', showYoy: true },
-  { key: 'netDebtToEbitda', type: 'key-metrics', field: 'netDebtToEbitda', yoyField: 'netDebtToEbitdaYoyGrowth', format: 'ratio', showYoy: true },
-  { key: 'priceToEarningsRatio', type: 'ratios', field: 'priceToEarningsRatio', yoyField: 'priceToEarningsRatioYoyGrowth', format: 'ratio', showYoy: false },
+  { key: 'revenue', label: 'Revenue', type: 'income-statements', field: 'revenue', yoyField: 'revenueYoyGrowth', format: 'compact', showYoy: true },
+  { key: 'netIncome', label: 'Net Income', type: 'income-statements', field: 'netIncome', yoyField: 'netIncomeYoyGrowth', format: 'compact', showYoy: true },
+  { key: 'epsDiluted', label: 'EPS (Diluted)', type: 'income-statements', field: 'epsDiluted', yoyField: 'epsDilutedYoyGrowth', format: 'ratio', showYoy: true },
+  { key: 'grossProfitMargin', label: 'Gross Margin', type: 'ratios', field: 'grossProfitMargin', yoyField: 'grossProfitMarginYoyGrowth', format: 'pct', showYoy: true },
+  { key: 'operatingProfitMargin', label: 'Operating Margin', type: 'ratios', field: 'operatingProfitMargin', yoyField: 'operatingProfitMarginYoyGrowth', format: 'pct', showYoy: true },
+  { key: 'freeCashFlow', label: 'Free Cash Flow', type: 'cash-flow-statements', field: 'freeCashFlow', yoyField: 'freeCashFlowYoyGrowth', format: 'compact', showYoy: true },
+  { key: 'operatingCashFlow', label: 'Operating Cash Flow', type: 'cash-flow-statements', field: 'operatingCashFlow', yoyField: 'operatingCashFlowYoyGrowth', format: 'compact', showYoy: true },
+  { key: 'returnOnEquity', label: 'ROE', type: 'key-metrics', field: 'returnOnEquity', yoyField: 'returnOnEquityYoyGrowth', format: 'pct', showYoy: true },
+  { key: 'netDebtToEbitda', label: 'Net Debt/EBITDA', type: 'key-metrics', field: 'netDebtToEbitda', yoyField: 'netDebtToEbitdaYoyGrowth', format: 'ratio', showYoy: true },
+  { key: 'priceToEarningsRatio', label: 'P/E', type: 'ratios', field: 'priceToEarningsRatio', yoyField: 'priceToEarningsRatioYoyGrowth', format: 'ratio', showYoy: false },
 ]
 
 // Base fields to request per endpoint for the default 10 (the batch also fills
