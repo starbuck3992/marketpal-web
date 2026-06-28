@@ -1,6 +1,6 @@
 <template>
-  <div class="rounded-xl bg-elevated p-4 space-y-3">
-    <!-- Header: identity on the left, quote on the right, actions menu -->
+  <div class="rounded-xl bg-elevated p-4">
+    <!-- Header: identity on the left, Price / Change 1D on the right, actions -->
     <div class="flex items-start gap-3">
       <NuxtLink
         :to="`/stocks/${ticker}`"
@@ -57,68 +57,22 @@
                 name="i-lucide-x"
                 class="size-4"
               />
-              {{ $t('watchlist.actions.remove') }}
+              {{ $t('portfolio.actions.remove') }}
             </button>
           </div>
         </template>
       </UPopover>
-    </div>
-
-    <!-- Collapsible TTM metrics -->
-    <div class="pt-3 border-t border-muted">
-      <button
-        class="w-full flex items-center justify-between cursor-pointer"
-        @click="isMetricsExpanded = !isMetricsExpanded"
-      >
-        <span class="text-[11px] font-medium uppercase tracking-wider text-dimmed">
-          {{ $t('stockDetail.ttm.title') }}
-        </span>
-        <UIcon
-          name="i-lucide-chevron-down"
-          class="size-4 text-dimmed transition-transform"
-          :class="isMetricsExpanded ? 'rotate-180' : ''"
-        />
-      </button>
-      <div
-        v-if="isMetricsExpanded"
-        class="grid grid-cols-2 gap-x-6 gap-y-1.5 mt-3"
-      >
-        <div
-          v-for="metricConfig in TTM_METRIC_CONFIGS"
-          :key="metricConfig.key"
-          class="flex items-center justify-between gap-2"
-        >
-          <span class="text-xs text-muted">
-            {{ $t(`watchlist.columns.${metricConfig.key}`) }}
-          </span>
-          <USkeleton
-            v-if="ttmLoading"
-            class="h-3.5 w-10"
-          />
-          <span
-            v-else
-            class="text-xs font-medium tabular-nums text-highlighted"
-          >
-            {{ formatTtmValue(metricConfig, ttm) }}
-          </span>
-        </div>
-      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
 import type { TickerQuote } from '~/composables/useStockQuotes'
-import type { TtmMetrics } from '~/types/api-models'
-import { TTM_METRIC_CONFIGS } from '~/config/ttmMetrics'
 
 const props = defineProps<{
   ticker: string
   companyName: string
   quote: TickerQuote | null
-  ttm: TtmMetrics | null
-  // True while the TTM batch for this ticker is still in flight.
-  ttmLoading: boolean
 }>()
 
 defineEmits<{
@@ -126,9 +80,6 @@ defineEmits<{
 }>()
 
 const { formatPrice, formatChange, formatPct } = useFormatters()
-const { formatTtmValue } = useTtmFormat()
-
-const isMetricsExpanded = ref(false)
 
 const changeTextClass = computed(() => {
   const percentChange = props.quote?.summary?.changePct

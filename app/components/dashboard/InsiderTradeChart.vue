@@ -35,7 +35,8 @@ import type { DashboardInsider, InsiderTrade } from '~/types/api-models'
 // Mini price chart for one insider trade — price line over a window around the
 // transaction, with the trade marked. Reuses the full stock-detail chart
 // builder (useInsiderChart) fed with this single row + windowed price history.
-// Fetches lazily: the price history loads only once the card is in the viewport.
+// Fetches lazily once the card is in the viewport, through a shared per-ticker
+// cache so repeated/clustered trades of the same ticker reuse a single call.
 const props = defineProps<{
   ticker: string
   trade: DashboardInsider
@@ -48,33 +49,43 @@ const WINDOW_DAYS_AFTER = 30
 // that reads as a chart rather than a plain slab.
 const SKELETON_BARS = [38, 52, 45, 60, 55, 68, 62, 74, 70, 82, 78, 88, 84, 92, 96]
 
-const symbolRef = toRef(props, 'ticker')
 const currency = ref('USD') // insider DTO carries no currency; prices are USD
 
 const rootRef = ref<HTMLElement | null>(null)
 const visible = useElementVisibility(rootRef)
 
-// Empty range until the card is visible → useHistoricalPrice does not fetch yet.
-const fromDate = computed(() => {
-  if (!visible.value) return ''
-  return DateTime.fromISO(props.trade.transactionDate)
+const priceCache = useInsiderPriceCache()
+
+// Always-valid display window around this trade. Computed from the transaction
+// date (never gated by visibility) so the fetch can never fire with empty
+// from/to — the 400 that produced.
+const windowFrom = computed(() =>
+  DateTime.fromISO(props.trade.transactionDate)
     .minus({ days: WINDOW_DAYS_BEFORE })
-    .toISODate() ?? ''
-})
-const toDate = computed(() => {
-  if (!visible.value) return ''
+    .toISODate() ?? '',
+)
+const windowTo = computed(() => {
   const after = DateTime.fromISO(props.trade.transactionDate).plus({ days: WINDOW_DAYS_AFTER })
   return DateTime.min(DateTime.now(), after).toISODate() ?? ''
 })
-
-const { sorted, status: priceStatus } = useHistoricalPrice(symbolRef, fromDate, toDate)
 
 function toDateKey(raw: string) {
   return DateTime.fromISO(raw).toISODate() ?? raw
 }
 
+// This chart's slice of the per-ticker cached series — focused on the trade.
 const priceData = computed(() =>
-  sorted.value.map(point => ({ date: toDateKey(point.date), price: point.price })),
+  priceCache.pointsFor(props.ticker).filter(
+    point => point.date >= windowFrom.value && point.date <= windowTo.value,
+  ),
+)
+
+// Loading state derived per-chart from whether THIS window already has points —
+// not from the shared per-ticker status. A range-widening refetch (triggered by
+// another card of the same ticker) must not flash an already-rendered chart back
+// to a skeleton.
+const priceStatus = computed(() =>
+  priceData.value.length ? 'success' : priceCache.statusFor(props.ticker),
 )
 
 // Close price on (or the last available before) a given date — used to place
@@ -88,6 +99,15 @@ function resolveClose(dateStr: string): number | null {
   }
   return resolved ?? priceData.value[0]?.price ?? null
 }
+
+// Warm the shared per-ticker cache lazily, once the card scrolls into view.
+watch(
+  visible,
+  isVisible => {
+    if (isVisible) priceCache.ensureRange(props.ticker, props.trade.transactionDate)
+  },
+  { immediate: true },
+)
 
 // useInsiderChart expects InsiderTrade[]; DashboardInsider carries every field
 // its tooltip reads (reportingName, transactionCategory, price, …).

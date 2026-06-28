@@ -91,7 +91,7 @@
           <DashboardReportSection
             v-for="section in fullSections"
             :key="section.key"
-            :title="$t(`dashboard.earnings.detail.sections.${section.key}`)"
+            :title="$t(section.titleKey)"
             :data="section.data"
           />
         </div>
@@ -133,14 +133,16 @@ function cell(): ReportPeriodRequest {
 }
 
 // The five full-report sections, rendered generically off the keys present.
+// Titles mirror the stock-detail tabs (the source of truth for section naming);
+// the ratios report maps to that page's "Margins" tab.
 const fullSections = computed(() => {
   const data = report.full.value
   return [
-    { key: 'income', data: (data?.income ?? null) as Record<string, unknown> | null },
-    { key: 'balance', data: (data?.balance ?? null) as Record<string, unknown> | null },
-    { key: 'cashFlow', data: (data?.cashFlow ?? null) as Record<string, unknown> | null },
-    { key: 'keyMetrics', data: (data?.keyMetrics ?? null) as Record<string, unknown> | null },
-    { key: 'ratios', data: (data?.ratios ?? null) as Record<string, unknown> | null },
+    { key: 'income', titleKey: 'stockDetail.tabs.financials', data: (data?.income ?? null) as Record<string, unknown> | null },
+    { key: 'balance', titleKey: 'stockDetail.tabs.balanceSheet', data: (data?.balance ?? null) as Record<string, unknown> | null },
+    { key: 'cashFlow', titleKey: 'stockDetail.tabs.cashFlow', data: (data?.cashFlow ?? null) as Record<string, unknown> | null },
+    { key: 'keyMetrics', titleKey: 'stockDetail.tabs.keyMetrics', data: (data?.keyMetrics ?? null) as Record<string, unknown> | null },
+    { key: 'ratios', titleKey: 'stockDetail.tabs.margins', data: (data?.ratios ?? null) as Record<string, unknown> | null },
   ]
 })
 

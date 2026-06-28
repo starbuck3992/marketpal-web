@@ -1,79 +1,15 @@
 <template>
   <div class="space-y-3">
-    <!-- Toolbar: ticker/name search + column visibility multiselect.
-         The column picker only affects the table, so it is hidden on
-         mobile where the card layout shows a fixed set of fields. -->
-    <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+    <!-- Toolbar: ticker/name search only (the table is a fixed Price / Change
+         1D view, so there are no columns to toggle). -->
+    <div class="flex items-center gap-2">
       <UInput
         v-model="searchQuery"
         icon="i-lucide-search"
         size="sm"
-        :placeholder="$t('watchlist.filters.searchPlaceholder')"
+        :placeholder="$t('portfolio.filters.searchPlaceholder')"
         class="w-full sm:w-64"
       />
-
-      <USelectMenu
-        v-model="visibleColumnKeys"
-        :items="toggleableColumnItems"
-        multiple
-        value-key="value"
-        :search-input="false"
-        size="sm"
-        class="hidden lg:flex lg:min-w-48 lg:max-w-md"
-        :ui="{ base: 'cursor-pointer', content: 'min-w-56' }"
-      >
-        <div class="flex items-center flex-wrap gap-1 min-h-5">
-          <template v-if="orderedVisibleColumnKeys.length > 0">
-            <UBadge
-              v-for="columnKey in visibleColumnChips"
-              :key="columnKey"
-              color="neutral"
-              variant="subtle"
-              size="sm"
-              class="gap-1"
-            >
-              {{ $t(`watchlist.columns.${columnKey}`) }}
-              <button
-                class="cursor-pointer text-dimmed hover:text-highlighted"
-                @pointerdown.stop
-                @click.stop="hideColumn(columnKey)"
-              >
-                <UIcon
-                  name="i-lucide-circle-x"
-                  class="size-3"
-                />
-              </button>
-            </UBadge>
-            <UBadge
-              v-if="hiddenColumnChipCount > 0"
-              color="neutral"
-              variant="subtle"
-              size="sm"
-            >
-              +{{ hiddenColumnChipCount }}
-            </UBadge>
-          </template>
-          <span
-            v-else
-            class="text-dimmed"
-          >{{ $t('watchlist.filters.columns') }}</span>
-        </div>
-
-        <template #content-top>
-          <div class="p-1 border-b border-muted">
-            <button
-              class="w-full flex items-center gap-2 px-2 py-1.5 text-sm rounded-md hover:bg-accented text-muted hover:text-highlighted cursor-pointer"
-              @click="toggleAllColumns"
-            >
-              <UIcon
-                :name="selectAllIcon"
-                class="size-4"
-              />
-              {{ $t('watchlist.filters.selectAll') }}
-            </button>
-          </div>
-        </template>
-      </USelectMenu>
     </div>
 
     <!-- No row matches the search -->
@@ -81,7 +17,7 @@
       v-if="filteredRows.length === 0"
       class="text-sm text-muted text-center py-10"
     >
-      {{ $t('watchlist.filters.noResults') }}
+      {{ $t('portfolio.filters.noResults') }}
     </p>
 
     <template v-else>
@@ -93,13 +29,11 @@
           :ticker="tableRow.ticker"
           :company-name="tableRow.companyName"
           :quote="tableRow.quote"
-          :ttm="tableRow.ttm"
-          :ttm-loading="isTtmCellLoading(tableRow)"
           @remove="$emit('remove', $event)"
         />
       </div>
 
-      <!-- Desktop: comparison table -->
+      <!-- Desktop: Price / Change 1D table -->
       <UTable
         :data="filteredRows"
         :columns="columns"
@@ -150,19 +84,6 @@
           </div>
         </template>
 
-        <!-- TTM metric cells share one dynamic template per visible config -->
-        <template
-          v-for="metricConfig in visibleTtmConfigs"
-          :key="metricConfig.key"
-          #[`${metricConfig.key}-cell`]="{ row }"
-        >
-          <USkeleton
-            v-if="isTtmCellLoading(row.original)"
-            class="h-4 w-10 ml-auto"
-          />
-          <span v-else>{{ formatTtmValue(metricConfig, row.original.ttm) }}</span>
-        </template>
-
         <template #actions-cell="{ row }">
           <UPopover
             mode="click"
@@ -187,7 +108,7 @@
                     name="i-lucide-x"
                     class="size-4"
                   />
-                  {{ $t('watchlist.actions.remove') }}
+                  {{ $t('portfolio.actions.remove') }}
                 </button>
               </div>
             </template>
@@ -201,23 +122,18 @@
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
 import type { TickerQuote } from '~/composables/useStockQuotes'
-import type { PortfolioHolding, TtmMetrics } from '~/types/api-models'
-import { TTM_METRIC_CONFIGS } from '~/config/ttmMetrics'
+import type { PortfolioHolding } from '~/types/api-models'
 
 interface PortfolioTableRow {
   ticker: string
   companyName: string
   // Price/change/logo plus the summary loaded by useStockQuotes.
   quote: TickerQuote | null
-  // Trailing-twelve-month metrics; null (or missing key) renders '--'.
-  ttm: TtmMetrics | null
 }
 
 const props = defineProps<{
   holdings: PortfolioHolding[]
   quotes: Record<string, TickerQuote>
-  ttmByTicker: Record<string, TtmMetrics | null>
-  ttmStatus: 'idle' | 'pending' | 'success' | 'error'
 }>()
 
 defineEmits<{
@@ -226,14 +142,12 @@ defineEmits<{
 
 const { t } = useI18n()
 const { formatPrice, formatChange, formatPct } = useFormatters()
-const { formatTtmValue } = useTtmFormat()
 
 const tableRows = computed<PortfolioTableRow[]>(() =>
   props.holdings.map(holding => ({
     ticker: holding.ticker,
     companyName: holding.companyName,
     quote: props.quotes[holding.ticker] ?? null,
-    ttm: props.ttmByTicker[holding.ticker] ?? null,
   })),
 )
 
@@ -253,124 +167,18 @@ const filteredRows = computed(() => {
   })
 })
 
-// ── Column visibility multiselect ────────────────────────────────
-// `market` and `actions` are always visible. Column order stays fixed
-// regardless of the order the user toggles columns in.
-
-const ALL_TOGGLEABLE_COLUMN_KEYS: string[] = [
-  'price',
-  'change',
-  ...TTM_METRIC_CONFIGS.map(metricConfig => metricConfig.key),
-]
-
-const visibleColumnKeys = ref<string[]>([...ALL_TOGGLEABLE_COLUMN_KEYS])
-
-const toggleableColumnItems = computed(() =>
-  ALL_TOGGLEABLE_COLUMN_KEYS.map(columnKey => ({
-    label: t(`watchlist.columns.${columnKey}`),
-    value: columnKey,
-  })),
-)
-
-const visibleColumnKeySet = computed(() => new Set(visibleColumnKeys.value))
-
-const orderedVisibleColumnKeys = computed(() =>
-  ALL_TOGGLEABLE_COLUMN_KEYS.filter(columnKey => visibleColumnKeySet.value.has(columnKey)),
-)
-
-const MAX_VISIBLE_COLUMN_CHIPS = 3
-
-const visibleColumnChips = computed(() =>
-  orderedVisibleColumnKeys.value.slice(0, MAX_VISIBLE_COLUMN_CHIPS),
-)
-
-const hiddenColumnChipCount = computed(
-  () => orderedVisibleColumnKeys.value.length - visibleColumnChips.value.length,
-)
-
-function hideColumn(columnKey: string) {
-  visibleColumnKeys.value = visibleColumnKeys.value.filter(
-    selectedKey => selectedKey !== columnKey,
-  )
-}
-
-const allColumnsSelected = computed(
-  () => visibleColumnKeys.value.length === ALL_TOGGLEABLE_COLUMN_KEYS.length,
-)
-
-const selectAllIcon = computed(() => {
-  if (allColumnsSelected.value) return 'i-lucide-square-check'
-  if (visibleColumnKeys.value.length > 0) return 'i-lucide-square-minus'
-  return 'i-lucide-square'
-})
-
-function toggleAllColumns() {
-  visibleColumnKeys.value = allColumnsSelected.value
-    ? []
-    : [...ALL_TOGGLEABLE_COLUMN_KEYS]
-}
-
-const visibleTtmConfigs = computed(() =>
-  TTM_METRIC_CONFIGS.filter(metricConfig => visibleColumnKeySet.value.has(metricConfig.key)),
-)
-
-// ── Columns ──────────────────────────────────────────────────────
+// ── Columns: fixed Stock / Price / Change 1D + row actions ────────
 
 const RIGHT_ALIGNED_META = {
   class: { th: 'text-right whitespace-nowrap', td: 'text-right whitespace-nowrap' },
 }
 
-const columns = computed<TableColumn<PortfolioTableRow>[]>(() => {
-  const tableColumns: TableColumn<PortfolioTableRow>[] = [
-    {
-      id: 'market',
-      header: t('watchlist.columns.market'),
-    },
-  ]
-
-  if (visibleColumnKeySet.value.has('price')) {
-    tableColumns.push({
-      id: 'price',
-      header: t('watchlist.columns.price'),
-      meta: RIGHT_ALIGNED_META,
-    })
-  }
-
-  if (visibleColumnKeySet.value.has('change')) {
-    tableColumns.push({
-      id: 'change',
-      header: t('watchlist.columns.change'),
-      meta: RIGHT_ALIGNED_META,
-    })
-  }
-
-  for (const metricConfig of visibleTtmConfigs.value) {
-    tableColumns.push({
-      id: metricConfig.key,
-      header: t(`watchlist.columns.${metricConfig.key}`),
-      meta: {
-        class: {
-          th: 'text-right whitespace-nowrap',
-          td: 'text-right tabular-nums text-toned whitespace-nowrap',
-        },
-      },
-    })
-  }
-
-  tableColumns.push({
-    id: 'actions',
-    header: '',
-    meta: { class: { th: 'w-10', td: 'w-10 text-right' } },
-  })
-
-  return tableColumns
-})
-
-// TTM cells show a skeleton only while the batch is in flight and this
-// ticker has not been resolved yet (a present null key means "no data").
-function isTtmCellLoading(tableRow: PortfolioTableRow) {
-  return props.ttmStatus === 'pending' && !(tableRow.ticker in props.ttmByTicker)
-}
+const columns = computed<TableColumn<PortfolioTableRow>[]>(() => [
+  { id: 'market', header: t('portfolio.columns.market') },
+  { id: 'price', header: t('portfolio.columns.price'), meta: RIGHT_ALIGNED_META },
+  { id: 'change', header: t('portfolio.columns.change'), meta: RIGHT_ALIGNED_META },
+  { id: 'actions', header: '', meta: { class: { th: 'w-10', td: 'w-10 text-right' } } },
+])
 
 function changeTextClassFor(ticker: string) {
   const percentChange = props.quotes[ticker]?.summary?.changePct

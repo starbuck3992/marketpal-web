@@ -35,7 +35,7 @@ app/
 │   ├── coming-soon.vue           # Animated landing page
 │   ├── dashboard.vue             # Parent: source selector + sub-nav + <NuxtPage> (the new /home)
 │   ├── dashboard/                # index.vue (overview) + earnings/ (index + [id] detail page) + insider.vue
-│   ├── portfolio.vue             # User holdings (tickers only) — read-only quotes + TTM table
+│   ├── portfolio.vue             # User holdings (tickers only) — read-only Price/Change 1D + CSV-import notice (English UI)
 │   ├── usage.vue                 # Token balance + monthly consumption (linked from user menu)
 │   ├── notable-investors/        # index.vue (list, free) + [slug].vue (detail, premium-gated)
 │   └── stocks/[symbol].vue       # Stock detail + financial tabs + Notable Investors tab
@@ -64,12 +64,12 @@ app/
 │   │   ├── ReportMetricsGrid.vue # 10 key report metrics + YoY (earnings card + detail)
 │   │   ├── ReportSection.vue     # Generic full-report section (every field + YoY)
 │   │   ├── InsiderList.vue       # Insider cards — % of position + price chart visible + AI button
-│   │   ├── InsiderTradeChart.vue # Lazy mini price chart marking one insider trade (reuses useInsiderChart)
+│   │   ├── InsiderTradeChart.vue # Lazy mini price chart marking one insider trade (reuses useInsiderChart + useInsiderPriceCache)
 │   │   ├── AiAnalysis.vue        # Inline AI panel — button → generate/view → content (per-card state)
 │   │   └── AiSummaryContent.vue  # AI body (summary/highlights/pros-cons/verdict)
 │   ├── portfolio/                # Portfolio holdings table (read-only)
-│   │   ├── TableView.vue         # Quotes + TTM columns + search + column toggle (no editable cells)
-│   │   └── MobileCard.vue        # Mobile holding card + collapsible TTM
+│   │   ├── TableView.vue         # Price/Change 1D table + search (no TTM, no column toggle, no editable cells)
+│   │   └── MobileCard.vue        # Mobile holding card — Price/Change 1D only
 │   ├── stock/                    # Stock detail page widgets (Heading, tabs, picker)
 │   │   ├── NewsTab.vue           # News tab — LatestNews + PressReleases side by side
 │   │   ├── TtmSidebar.vue        # Sidebar with 11 TTM metrics (valuation/margins/returns)
@@ -121,6 +121,7 @@ app/
 │   ├── useDashboardList.ts       # Generic paged + highlights fetchers for dashboard sections
 │   ├── useReportApi.ts           # POST /financials/{type} batch report fetcher (thin)
 │   ├── useEarningsReport.ts      # Earnings detail orchestration (10 key metrics + full 5-section report)
+│   ├── useInsiderPriceCache.ts   # Shared per-ticker historical-price cache for insider charts (union window, dedup)
 │   ├── useAiSummaryApi.ts        # Raw /ai/{earnings,insider}/{id}/summary calls
 │   ├── useNotableInvestors.ts    # List of curated 13F investors (/notable-investors)
 │   ├── useNotableInvestor.ts     # Investor detail + available quarters
@@ -556,13 +557,17 @@ Every data-dependent view follows this template order:
 - **Notable Investors derived fields are always null** — `changeQoQPct`, `isNew`, `isSoldOut`, `firstAddedQuarter` on positions are not computed by the sync; render a dash / hide the column, never `0`/`false`.
 - **Notable Investor detail is premium-gated client-side** — `notable-investors/[slug].vue` renders `NotableDetail` only when `usePremiumGate().isPremium()`, else `NotableLockedState`; the content component (and its fetch) never mounts for free users. The list page is free for any logged-in user. The stock panel tab guards on `auth.isAuthenticated` (stock pages are public) so a logged-out visitor never triggers the 401 interceptor.
 - **All `/notable-investors*` + `/stocks/{t}/notable-investors` require auth** — the global `auth.global.ts` middleware already forces login for every non-public route, so these never render logged-out; the cookie is attached automatically by `$api`.
-- **`useStockQuotes` / `useStockTtm` are source-agnostic** — keyed purely by a `Ref<string[]>` of tickers (local `ref`, not shared `useState`), so the watchlist and portfolio tables each get their own instance safely. (Renamed from `useWatchlist*`.)
+- **`useStockQuotes` / `useStockTtm` are source-agnostic** — keyed purely by a `Ref<string[]>` of tickers (local `ref`, not shared `useState`), so the watchlist and portfolio tables each get their own instance safely. (Renamed from `useWatchlist*`.) **The portfolio no longer uses `useStockTtm`** — it shows Price + Change 1D only; the watchlist still does.
+- **Portfolio is intentionally minimal & English** — Price + Change 1D columns only (no TTM, no column toggle, no editable cells) + an info notice that CSV import is planned and holdings currently power the dashboard. All copy is English via `portfolio.*` i18n keys whose values are **identical in `cs.json` and `en.json`**, so the page reads English regardless of the active locale while the watchlist stays Czech. Don't reach for shared `watchlist.*` keys here.
 - **Dashboard source 404 ≠ empty** — a deleted/unowned `watchlistId` returns 404 for the whole section endpoint; `useDashboardList` catches it and calls `useDashboardSource().resetToPortfolio()` (+ refetch). A valid-but-empty source returns 200 with `items: []` → empty state. Never conflate the two.
 - **Earnings `id` is not stable across imports** — always pass a freshly-fetched `id` from the current list to `/ai/earnings/{id}/summary`; never persist it. (Insider ids are stable but treated the same.)
 - **Insider AI summary is shared per (stockId, transactionDate)** — one summary covers all of a stock's same-day trades; unlocking one flips `aiSummaryUnlocked` on every same-day row (`dashboard/insider.vue` `markUnlocked`). Overview highlight strips deep-link to `/dashboard/{earnings,insider}?expandId={id}` (the list auto-expands that card if it's on the loaded page).
 - **AI summaries: 402 ≠ 429** — AI POST returns `402 {balance,required}` (handled inline in the per-card `AiAnalysis.vue` → shows balance + `/pricing` CTA + refreshes `useTokenBalance`). The global interceptor only handles 401 (logout) and 429 (`TokenLimitModal`). Generate is premium-gated client-side (`requirePremium()`); free users never POST.
 - **AI analysis is inline per-card, no slideover/teaser** — `AiAnalysis.vue` (per-instance state) renders a bottom button („Vygenerovat AI analýzu · N tokenů" / „Zobrazit AI analýzu" when unlocked); clicking it generates (or GETs) **directly** into loading → content. No blurred teaser (removed; `aiSummarySample.ts` deleted). The old singleton `useAiSummary` + `AiSummaryButton`/`AiSummarySlideover` are gone; `useAiSummaryApi` (thin) stays.
-- **Earnings/insider cards are not body-expandable** — the key content is always visible: earnings show the 10-metric grid (matched rows) or EPS/Revenue fallback; insider shows the price chart. Both load **lazily per card** via `useElementVisibility` (`EarningsReportMetrics.vue` / `InsiderTradeChart.vue`) — avoids firing key-metrics/ratios + historical-price for every row on page load. Overview deep-link (`?expandId`) scrolls to + briefly ring-highlights the card (no auto-generate).
+- **Earnings/insider cards are not body-expandable** — the key content is always visible: earnings show the EPS/Revenue **beat row** (actual vs estimate + surprise %, via `EarningsMetric.vue`) on top, then the 10-metric grid (matched rows); insider shows the price chart. The grid + chart load **lazily per card** via `useElementVisibility` (`EarningsReportMetrics.vue` / `InsiderTradeChart.vue`) — avoids firing key-metrics/ratios + historical-price for every row on page load. Overview deep-link (`?expandId`) scrolls to + briefly ring-highlights the card (no auto-generate).
+- **Insider price charts share a per-ticker cache** — `useInsiderPriceCache` (shared `useState`) fetches **one** historical-price call per ticker (a window union widened to cover every requested trade), reused across same-ticker cards and re-scrolls; never per-card. `from`/`to` are derived from the trade date (never visibility-gated), so the fetch can't fire with empty params (the old 400). Each chart slices its own ±90/30d window from the cached series; its loading state is derived from whether **its** window has points (not the shared status) so a range-widening refetch doesn't flash an already-rendered chart back to a skeleton.
+- **Metric naming = stock detail (English, hardcoded)** — the stock-detail tabs are the source of truth for any metric label. The 10 earnings key metrics carry hardcoded English `label`s in `config/reportMetrics.ts` mirroring `useIncomeData`/`useCashFlowData`/`useMarginsData` + `keyMetricsConfig.ts` (`Revenue`, `Net Income`, `EPS (Diluted)`, `Gross Margin`, `Operating Margin`, `Free Cash Flow`, `Operating Cash Flow`, `ROE`, `Net Debt/EBITDA`, `P/E`) — **not** i18n. YoY shows a bare colored `+X%` (no "r/r"/"YoY" prefix), matching `FinancialTable`. The full report's generic fields stay humanized English.
+- **Full report = collapsible accordions** — `ReportSection.vue` is a default-collapsed accordion (button + `v-show` + chevron, like `AiAnalysis.vue`). The earnings detail (`dashboard/earnings/[id].vue`) titles its 5 sections via `stockDetail.tabs.*` (income→`financials`, balance→`balanceSheet`, cashFlow→`cashFlow`, keyMetrics→`keyMetrics`, **ratios→`margins`**) to match the stock-detail section names.
 - **Earnings report batch (`POST /financials/{type}`)** — `data: null` per cell when no report (always guard); `?properties=` nulls non-requested numeric fields (metadata always populated); margins/ratios YoY is **relative %**, not pp; P/E YoY is low-signal (shown value-only). Endpoints currently need **no JWT** (Authorize commented out) but `$api` sends the cookie anyway. `data` reuses the existing `IncomeStatement`/`BalanceSheet`/… types; the full report renders generically off present keys.
 - **`fiscalYear`/`period` null on an earnings row** → no matched report yet → render "report not available", don't call the batch. Highlights items don't carry these keys, so the detail link/expansion comes from the paged list only.
 - **Dashboard components auto-import with the `Dashboard` prefix** — `components/dashboard/ReportMetricsGrid.vue` → `<DashboardReportMetricsGrid>`. An unprefixed tag silently fails to render at runtime (typecheck/build don't flag it).

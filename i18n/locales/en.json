@@ -701,8 +701,19 @@
   "portfolio": {
     "title": "Portfolio",
     "subtitle": "The stocks you own.",
+    "notice": "CSV import is on the way. For now, your portfolio powers the dashboard's personalized features.",
     "actions": {
-      "addStocks": "Add stocks"
+      "addStocks": "Add stocks",
+      "remove": "Remove"
+    },
+    "columns": {
+      "market": "Stock",
+      "price": "Price",
+      "change": "Change 1D"
+    },
+    "filters": {
+      "searchPlaceholder": "Search by ticker or name…",
+      "noResults": "No matching stocks."
     },
     "noStocks": {
       "title": "No stocks yet",
@@ -744,19 +755,6 @@
         "title": "Recent results",
         "empty": "Nothing has been reported yet."
       },
-      "metrics": {
-        "yoy": "YoY",
-        "revenue": "Revenue",
-        "netIncome": "Net income",
-        "epsDiluted": "Diluted EPS",
-        "grossProfitMargin": "Gross margin",
-        "operatingProfitMargin": "Operating margin",
-        "freeCashFlow": "Free cash flow",
-        "operatingCashFlow": "Operating cash flow",
-        "returnOnEquity": "ROE",
-        "netDebtToEbitda": "Net debt / EBITDA",
-        "priceToEarningsRatio": "P/E"
-      },
       "detail": {
         "title": "Earnings detail",
         "back": "Back",
@@ -765,14 +763,7 @@
         "showFull": "Show full report",
         "reportUnavailable": "Report not available yet",
         "reportUnavailableHint": "The 10-Q/10-K hasn't been filed or matched yet. Check back later.",
-        "sectionUnavailable": "This section is not available",
-        "sections": {
-          "income": "Income statement",
-          "balance": "Balance sheet",
-          "cashFlow": "Cash flow",
-          "keyMetrics": "Key metrics",
-          "ratios": "Ratios"
-        }
+        "sectionUnavailable": "This section is not available"
       }
     },
     "insider": {

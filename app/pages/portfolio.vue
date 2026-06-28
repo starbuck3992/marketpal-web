@@ -18,9 +18,20 @@
         <span class="hidden sm:inline">{{ $t('portfolio.actions.addStocks') }}</span>
       </UButton>
     </div>
-    <p class="text-sm text-muted mt-1 mb-4 sm:mb-6">
+    <p class="text-sm text-muted mt-1">
       {{ $t('portfolio.subtitle') }}
     </p>
+
+    <!-- Read-only for now: holdings power the dashboard; CSV import is planned. -->
+    <div class="flex items-start gap-2.5 rounded-lg border border-muted bg-elevated px-4 py-3 mt-3 mb-4 sm:mb-6">
+      <UIcon
+        name="i-lucide-info"
+        class="size-4 text-primary-500 shrink-0 mt-0.5"
+      />
+      <p class="text-sm text-muted">
+        {{ $t('portfolio.notice') }}
+      </p>
+    </div>
 
     <TabSkeleton v-if="status === 'pending' && holdings.length === 0" />
     <ErrorState
@@ -47,8 +58,6 @@
       v-else
       :holdings="holdings"
       :quotes="quotes"
-      :ttm-by-ticker="ttmByTicker"
-      :ttm-status="ttmStatus"
       @remove="handleRemoveSingleTicker"
     />
 
@@ -71,7 +80,6 @@ const { holdings, tickers, status, fetchHoldings, addTickers, removeTickers }
   = usePortfolio()
 
 const { quotes } = useStockQuotes(tickers)
-const { ttmByTicker, status: ttmStatus } = useStockTtm(tickers)
 
 const isAddStockDialogOpen = ref(false)
 const isAddStockSubmitting = ref(false)
