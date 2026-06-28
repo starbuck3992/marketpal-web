@@ -68,18 +68,17 @@ const props = defineProps<{
   slug: string
 }>()
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const slugRef = toRef(props, 'slug')
 
 const { detail, detailStatus, detailError, refreshDetail, quarters }
   = useNotableInvestor(slugRef)
 
-// Prefer the Czech bio for the cs locale; fall back to the English one.
+// The app UI is English-only — always use the English bio.
 const bioText = computed(() => {
   const investor = detail.value
   if (!investor) return ''
-  const preferred = locale.value.startsWith('cs') ? investor.bioCs : investor.bio
-  return preferred ?? investor.bio ?? ''
+  return investor.bio ?? investor.bioCs ?? ''
 })
 
 const sectors = computed(() => detail.value?.latestSnapshot?.sectors ?? [])

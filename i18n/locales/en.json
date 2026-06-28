@@ -238,6 +238,7 @@
   "user": {
     "login": "Log in",
     "logout": "Log out",
+    "settings": "Settings",
     "usage": "Usage",
     "subscription": "Subscription",
     "managePlan": "Manage subscription",
@@ -248,6 +249,33 @@
     "confirmPassword": "Confirm new password",
     "passwordChanged": "Password changed successfully",
     "passwordMismatch": "Passwords do not match"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your account, report language, and security.",
+    "account": {
+      "title": "Account",
+      "discord": "Signed in with Discord"
+    },
+    "language": {
+      "title": "Report language",
+      "description": "Choose the language for AI-generated reports and summaries. The app interface stays in English.",
+      "english": "English",
+      "czech": "Czech",
+      "saved": "Report language updated.",
+      "failed": "Couldn't update the language. Please try again."
+    },
+    "security": {
+      "title": "Security",
+      "changePassword": "Change password",
+      "discordNote": "You're signed in with Discord — your password is managed there."
+    },
+    "links": {
+      "usage": "Usage",
+      "usageHint": "Token balance and monthly consumption",
+      "subscription": "Subscription",
+      "subscriptionHint": "Manage your plan and billing"
+    }
   },
   "usage": {
     "title": "Usage",

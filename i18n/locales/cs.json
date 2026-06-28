@@ -238,6 +238,7 @@
   "user": {
     "login": "Přihlásit se",
     "logout": "Odhlásit se",
+    "settings": "Nastavení",
     "usage": "Využití",
     "subscription": "Předplatné",
     "managePlan": "Spravovat předplatné",
@@ -248,6 +249,33 @@
     "confirmPassword": "Potvrdit nové heslo",
     "passwordChanged": "Heslo bylo úspěšně změněno",
     "passwordMismatch": "Hesla se neshodují"
+  },
+  "settings": {
+    "title": "Nastavení",
+    "subtitle": "Spravuj svůj účet, jazyk reportů a zabezpečení.",
+    "account": {
+      "title": "Účet",
+      "discord": "Přihlášen přes Discord"
+    },
+    "language": {
+      "title": "Jazyk reportů",
+      "description": "Vyber jazyk pro AI reporty a souhrny. Rozhraní aplikace zůstává v angličtině.",
+      "english": "Angličtina",
+      "czech": "Čeština",
+      "saved": "Jazyk reportů byl aktualizován.",
+      "failed": "Jazyk se nepodařilo změnit. Zkus to znovu."
+    },
+    "security": {
+      "title": "Zabezpečení",
+      "changePassword": "Změnit heslo",
+      "discordNote": "Jsi přihlášen přes Discord — heslo se spravuje tam."
+    },
+    "links": {
+      "usage": "Využití",
+      "usageHint": "Stav tokenů a měsíční spotřeba",
+      "subscription": "Předplatné",
+      "subscriptionHint": "Spravuj plán a fakturaci"
+    }
   },
   "usage": {
     "title": "Využití",

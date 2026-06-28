@@ -36,7 +36,8 @@ app/
 │   ├── dashboard.vue             # Parent: source selector + sub-nav + <NuxtPage> (the new /home)
 │   ├── dashboard/                # index.vue (overview) + earnings/ (index + [id] detail page) + insider.vue
 │   ├── portfolio.vue             # User holdings (tickers only) — read-only Price/Change 1D + CSV-import notice (English UI)
-│   ├── usage.vue                 # Token balance + monthly consumption (linked from user menu)
+│   ├── usage.vue                 # Token balance + monthly consumption (linked from settings)
+│   ├── settings.vue              # Settings hub — report-language toggle + change password; links to /usage, /pricing
 │   ├── notable-investors/        # index.vue (list, free) + [slug].vue (detail, premium-gated)
 │   └── stocks/[symbol].vue       # Stock detail + financial tabs + Notable Investors tab
 ├── layouts/
@@ -48,7 +49,7 @@ app/
 │   ├── EmptyState.vue            # No data fallback
 │   ├── ErrorState.vue            # Error with retry + go home
 │   ├── TabSkeleton.vue           # Loading skeleton mimicking chart layout
-│   ├── UserMenu.vue              # Authed user popover (Usage, Subscription, Change password, Log out)
+│   ├── UserMenu.vue              # Authed user popover (Settings link + Log out)
 │   ├── PremiumRequiredModal.vue  # Upgrade gate shown when a free user triggers a premium-only action
 │   ├── TokenLimitModal.vue       # 429 catch — shown by interceptor when user runs out of tokens
 │   ├── SubscriptionBadge.vue     # Plan badge in user menu
@@ -335,7 +336,9 @@ Configured in `nuxt.config.ts` via `runtimeConfig.public.apiBase`.
 | GET | `/earnings-calendar?from=&to=&limit=5&tickers[]=` | `EarningsCalendarDay[]` | earnings calendar |
 | POST | `/auth/discord` | `AuthResult` | Discord login |
 | POST | `/auth/logout` | — | logout |
-| GET | `/auth/me` | `CurrentUser` | current user |
+| GET | `/auth/me` | `CurrentUser` | current user (incl. `language`) |
+| PUT | `/auth/language` | 204 | set report-language preference (`{ language: 'en' \| 'cs' }`) |
+| POST | `/auth/change-password` | 204 | change password (rejects Discord-only accounts) |
 | GET | `/watchlist` | `Watchlist[]` | watchlist list |
 | POST | `/watchlist` | `CreateWatchlistResponse` | create watchlist |
 | PATCH | `/watchlist/{id}` | 204 | rename watchlist |
@@ -394,7 +397,7 @@ Configured in `nuxt.config.ts` via `runtimeConfig.public.apiBase`.
 | `GradesConsensus` | 6 | Analyst grade distribution |
 | `EarningsCalendarDay` | 3 | Earnings grouped by day |
 | `EarningsCalendar` | 8 | Per-stock earnings entry |
-| `AuthResult` / `CurrentUser` | 6 | Auth payloads |
+| `AuthResult` / `CurrentUser` | 8 / 9 | Auth payloads (`CurrentUser` from `/auth/me` adds `language`) |
 | `Watchlist` | 3 | Watchlist row |
 | `WatchlistStock` | 5 | Watchlist stock row (ticker + sell/buy target, note, reason) |
 | `UpdateWatchlistStockRequest` | 4 | PUT body — full replace of stock metadata |
@@ -539,7 +542,11 @@ Every data-dependent view follows this template order:
 - **`coming-soon.vue` is 376 lines** — heaviest page with 140+ lines of scoped CSS animations (orbs, particles, orbits). Treat as standalone landing art — don't refactor animation code unless specifically asked.
 - **No Pinia stores exist** — only the persistence plugin is registered. State lives in composables and component refs.
 - **`usePopularStocks` is hardcoded** — returns static array of 6 tickers (AAPL, MSFT, GOOGL, AMZN, NVDA, TSLA). Not fetched from API.
-- **`UserMenu.vue` is demo-only** — shows "Demo uživatel" / `demo@marketpal.app`. No auth integration.
+- **`UserMenu.vue` is real auth** — shows the authed user (name/avatar/plan from `authStore`); the menu is just **Settings** (→`/settings`) + **Log out**. All other account actions live on `/settings`.
+- **App is English-only** — i18n `defaultLocale: 'en'` + `detectBrowserLanguage: false` (ignores browser/`i18n_redirected` cookie); `useFormatters`/`useTimeAgo` hardcode `'en-US'` and `calendar.vue` uses `'en'`, so numbers (`$111.2B`, dot decimal — never `mld.`/`mil.`) and dates (`Apr 30, 2026`, worded) are always English regardless of any preference. `<UApp :locale="en">`; `htmlAttrs.lang: 'en'`; `notable/Detail.vue` always shows the English bio.
+- **Report language ≠ UI language** — the Settings toggle calls `auth.setLanguage('en'|'cs')` → `PUT /auth/language`, a **server-side** preference the BE uses to localize AI reports/summaries (FE sends no language param when generating). It does **not** call `setLocale` — the UI stays English. Read via `auth.language` (from `CurrentUser.language`, BE default `'cs'`).
+- **Discord users can't change password** — `auth.isDiscordUser` (`= !!user.discordId`); `/settings` hides the change-password button and shows a note (the BE rejects passwordless accounts regardless). `login`/`register` call `refreshUser()` so `user` is always the full `CurrentUser` (incl. `language`).
+- **Czech still remains in `app/data/glossary.ts` + `components/landing/*` + SEO `<head>` meta** — these are content/marketing (glossary definitions, the pre-auth landing, brand "Chytrá Opice") and were left as-is; translate separately if the whole surface must be English.
 - **`index.vue` redirects to `/coming-soon`** — change to `/dashboard` when launching the main app.
 - **`/home` is gone → `/dashboard`** — the old popular-stocks `home.vue` was removed; `routeRules` redirects `/home` → `/dashboard` and the post-login redirect (middleware + `AuthCard`) targets `/dashboard`. The dashboard is the personalized home.
 - **`/dashboard/**` + `/portfolio` are `ssr: false`** — they are personalized and source/localStorage-driven, so they render client-side only (set in `nitro.routeRules`). This avoids hydration mismatch from the persisted source selection.
@@ -582,7 +589,6 @@ Every data-dependent view follows this template order:
 - Notable Investors advanced widgets that the BE doesn't supply yet: portfolio "profile" radar, portfolio score gauge, buy/sell-behavior gauge, buy/sell activity over time, cross-investor aggregates (most owned / most bought / most sold), follower counts, and per-quarter multi-period performance columns (3Y/5Y/10Y) on the list. All need new BE data/endpoints (QoQ deltas are currently always null).
 - Re-enabled watchlist tiles view (commented out in `watchlist.vue`)
 - Sidebar navigation (prepared in layout, currently hidden)
-- English locale and language switcher
 - Real search suggestions/autocomplete from API
 - Pagination on watchlist / notable-investors lists (dashboard earnings & insider sections are paged via `UPagination`)
 - Dashboard `tickers` filter UI (BE supports `?tickers=` intersection; source selector is the only narrowing for now)

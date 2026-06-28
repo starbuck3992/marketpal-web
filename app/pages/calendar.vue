@@ -117,7 +117,7 @@ definePageMeta({ layout: 'default' })
 
 const DAILY_LIMIT = 4
 
-const { t, locale } = useI18n()
+const { t } = useI18n()
 const { $api } = useNuxtApp()
 const loading = ref(true)
 const isMobile = useMediaQuery('(max-width: 640px)')
@@ -149,7 +149,7 @@ const dayModalLoading = ref(false)
 const dayModalTitle = computed(() => {
   if (!dayModalDate.value) return ''
   return DateTime.fromISO(dayModalDate.value)
-    .setLocale(locale.value)
+    .setLocale('en-US')
     .toLocaleString(DateTime.DATE_FULL)
 })
 
@@ -220,7 +220,7 @@ function toEvents(days: EarningsCalendarDay[]): EventInput[] {
 const calendarOptions = computed<CalendarOptions>(() => ({
   plugins: [dayGridPlugin, listPlugin, luxonPlugin],
   initialView: 'dayGridMonth',
-  locale: locale.value,
+  locale: 'en',
   firstDay: 1,
   height: 'auto',
   headerToolbar: {

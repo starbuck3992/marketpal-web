@@ -1,5 +1,5 @@
 <template>
-  <UApp :locale="cs">
+  <UApp :locale="en">
     <NuxtLoadingIndicator color="var(--color-primary-500)" />
     <NuxtLayout>
       <NuxtPage />
@@ -10,5 +10,5 @@
 </template>
 
 <script setup lang="ts">
-import { cs } from '@nuxt/ui/locale'
+import { en } from '@nuxt/ui/locale'
 </script>

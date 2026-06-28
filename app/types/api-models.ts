@@ -836,6 +836,9 @@ export interface CurrentUser {
   avatarUrl: string | null
   patreonMember: boolean
   plan: SubscriptionPlan | null
+  // Report-language preference ("en" | "cs"). Drives the language of AI reports
+  // and summaries only (the app UI is always English). Set via PUT /auth/language.
+  language: string
 }
 
 // POST /auth/register → request body
