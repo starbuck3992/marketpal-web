@@ -3,10 +3,13 @@
     "home": "Domů",
     "stocks": "Akcie",
     "watchlist": "Watchlist",
+    "notableInvestors": "Institucionální investoři",
     "calendar": "Kalendář",
     "compare": "Porovnávač",
     "glossary": "Slovník",
-    "pricing": "Ceník"
+    "pricing": "Ceník",
+    "dashboard": "Dashboard",
+    "portfolio": "Portfolio"
   },
   "compare": {
     "title": "Porovnat",
@@ -127,17 +130,6 @@
       "description": "Watchlist „{name}“ bude trvale smazán. Tuto akci nelze vrátit zpět.",
       "submit": "Smazat"
     },
-    "addStock": {
-      "title": "Přidat akcie",
-      "searchPlaceholder": "Vyhledat akcie…",
-      "popular": "Populární akcie",
-      "results": "Výsledky",
-      "submit": "Přidat",
-      "noResults": "Žádné výsledky",
-      "selected": "Vybráno: {n}",
-      "added": "Přidáno: {n}",
-      "notFound": "Nenalezeno: {tickers}"
-    },
     "form": {
       "cancel": "Zrušit"
     },
@@ -195,11 +187,6 @@
         "title": "Klidný týden",
         "description": "Žádné významné události v tomto týdnu."
       },
-      "outlook": {
-        "Bullish": "Bullish",
-        "Bearish": "Bearish",
-        "Neutral": "Neutral"
-      },
       "toast": {
         "generated": "Nový report vygenerován"
       },
@@ -251,6 +238,7 @@
   "user": {
     "login": "Přihlásit se",
     "logout": "Odhlásit se",
+    "settings": "Nastavení",
     "usage": "Využití",
     "subscription": "Předplatné",
     "managePlan": "Spravovat předplatné",
@@ -261,6 +249,34 @@
     "confirmPassword": "Potvrdit nové heslo",
     "passwordChanged": "Heslo bylo úspěšně změněno",
     "passwordMismatch": "Hesla se neshodují"
+  },
+  "settings": {
+    "title": "Nastavení",
+    "subtitle": "Spravuj svůj účet, jazyk reportů a zabezpečení.",
+    "account": {
+      "title": "Účet",
+      "discord": "Přihlášen přes Discord"
+    },
+    "language": {
+      "title": "Jazyk reportů",
+      "description": "Vyber jazyk pro AI reporty a souhrny. Rozhraní aplikace zůstává v angličtině.",
+      "english": "Angličtina",
+      "czech": "Čeština",
+      "saving": "Ukládání…",
+      "saved": "Jazyk reportů byl aktualizován.",
+      "failed": "Jazyk se nepodařilo změnit. Zkus to znovu."
+    },
+    "security": {
+      "title": "Zabezpečení",
+      "changePassword": "Změnit heslo",
+      "discordNote": "Jsi přihlášen přes Discord - heslo se spravuje tam."
+    },
+    "links": {
+      "usage": "Využití",
+      "usageHint": "Stav tokenů a měsíční spotřeba",
+      "subscription": "Předplatné",
+      "subscriptionHint": "Spravuj plán a fakturaci"
+    }
   },
   "usage": {
     "title": "Využití",
@@ -341,6 +357,7 @@
       "keyMetrics": "Key Metrics",
       "segmentation": "Segmentation",
       "analyst": "Analyst",
+      "notableInvestors": "Investoři",
       "news": "News"
     },
     "period": {
@@ -503,6 +520,14 @@
       "addLabel": "Přidat do watchlistu",
       "manageLabel": "Spravovat watchlisty"
     },
+    "notableInvestors": {
+      "heading": "Institucionální investoři držící tuto akcii",
+      "ofPortfolio": "{weight} portfolia",
+      "emptyTitle": "Žádný sledovaný investor",
+      "emptyDescription": "Tuto akcii nedrží žádný z našich sledovaných investorů v posledním zpracovaném kvartálu.",
+      "loginTitle": "Přihlaste se",
+      "loginDescription": "Pro zobrazení institucionálních investorů se přihlaste."
+    },
     "meta": {
       "description": "{name} ({ticker}) — {price} | Market Cap: {marketCap} | {sector} | {exchange}",
       "fallbackDescription": "Detail akcie {symbol}"
@@ -571,6 +596,73 @@
     "tokensExplainer": "Tokeny se spotřebovávají při generování AI reportů, analýz a dalších pokročilých funkcí. Obnovují se každý měsíc.",
     "allPlansInclude": "Všechny plány zahrnují analýzu akcií, finanční data, watchlisty a týdenní reporty."
   },
+  "notableInvestors": {
+    "title": "Institucionální investoři",
+    "subtitle": "Portfolia známých 13F investorů a institucí podle podání u SEC",
+    "searchPlaceholder": "Hledat investora nebo fond…",
+    "noResults": "Žádný investor neodpovídá hledání",
+    "loginRequired": {
+      "title": "Přihlaste se",
+      "description": "Pro zobrazení institucionálních investorů se přihlaste."
+    },
+    "columns": {
+      "name": "Investor",
+      "capital": "Kapitál",
+      "positions": "Pozic",
+      "performance1Y": "Výkonnost 1R",
+      "lastQuarter": "Poslední kvartál",
+      "style": "Styl"
+    },
+    "hero": {
+      "assetsValue": "Hodnota aktiv",
+      "positions": "Počet pozic",
+      "lastFiling": "Poslední podání",
+      "topPositions": "Top 5 pozic"
+    },
+    "bio": {
+      "title": "Profil investora",
+      "readMore": "Číst více"
+    },
+    "performance": {
+      "title": "Výkonnost",
+      "annualized": "ročně",
+      "1y": "1 rok",
+      "3y": "3 roky",
+      "5y": "5 let",
+      "sinceInception": "Od založení",
+      "vsSpy": "vs S&P 500:"
+    },
+    "sectors": {
+      "title": "Rozložení podle sektorů",
+      "bars": "Bary",
+      "pie": "Koláč",
+      "other": "Ostatní"
+    },
+    "positions": {
+      "title": "Portfolio",
+      "count": "{count} pozic",
+      "holding": "Pozice",
+      "shares": "Akcie",
+      "value": "Hodnota",
+      "weight": "Podíl",
+      "pageOf": "Strana {page} z {total}",
+      "prev": "Předchozí",
+      "next": "Další",
+      "noDataTitle": "Data zatím nedostupná",
+      "noDataDescription": "Pro tohoto investora zatím nemáme zpracovaná žádná data."
+    },
+    "locked": {
+      "title": "Detail investora je Premium",
+      "description": "Plné portfolio, výkonnost a sektorové rozložení investorů jsou dostupné s aktivním předplatným.",
+      "cta": "Přejít na Premium",
+      "back": "Zpět na seznam"
+    },
+    "detail": {
+      "back": "Zpět na investory",
+      "notFoundTitle": "Investor nenalezen",
+      "notFoundDescription": "Tento investor neexistuje nebo byl odebrán."
+    }
+  },
   "tokenLimit": {
     "title": "Nedostatek tokenů",
     "description": "Na tuto akci nemáš dostatek tokenů. Upgraduj svůj plán pro více tokenů měsíčně.",
@@ -602,5 +694,139 @@
     "noAccount": "Nemáš účet?",
     "hasAccount": "Už máš účet?",
     "pricingTitle": "Naše plány"
+  },
+  "sentiment": {
+    "Bullish": "Bullish",
+    "Bearish": "Bearish",
+    "Neutral": "Neutral"
+  },
+  "addStock": {
+    "title": "Přidat akcie",
+    "searchPlaceholder": "Vyhledat akcie…",
+    "popular": "Populární akcie",
+    "noResults": "Žádné výsledky",
+    "selected": "Vybráno: {n}",
+    "cancel": "Zrušit",
+    "submit": "Přidat"
+  },
+  "portfolio": {
+    "title": "Portfolio",
+    "subtitle": "The stocks you own.",
+    "notice": "CSV import is on the way. For now, your portfolio powers the dashboard's personalized features.",
+    "actions": {
+      "addStocks": "Add stocks",
+      "remove": "Remove"
+    },
+    "columns": {
+      "market": "Stock",
+      "price": "Price",
+      "change": "Change 1D"
+    },
+    "filters": {
+      "searchPlaceholder": "Search by ticker or name…",
+      "noResults": "No matching stocks."
+    },
+    "noStocks": {
+      "title": "No stocks yet",
+      "description": "Add the stocks you own to track them in one place.",
+      "cta": "Add stocks"
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Earnings a insider aktivita pro tvé akcie.",
+    "viewAll": "Zobrazit vše",
+    "source": {
+      "portfolio": "Portfolio",
+      "watchlists": "Watchlisty"
+    },
+    "tabs": {
+      "overview": "Přehled",
+      "earnings": "Earnings",
+      "insider": "Insider obchody"
+    },
+    "earnings": {
+      "eps": "EPS",
+      "revenue": "Revenue",
+      "beatTitle": "Výsledky vs. odhady",
+      "metricsTitle": "Vykázané fundamenty",
+      "estimateLabel": "odhad",
+      "estimateShort": "odh. {value}",
+      "announcement": {
+        "bmo": "Před otevřením",
+        "amc": "Po zavření"
+      },
+      "status": {
+        "reported": "Oznámeno",
+        "upcoming": "Očekáváno"
+      },
+      "empty": {
+        "title": "Žádné earnings",
+        "description": "Pro tento zdroj nejsou žádné výsledky earnings."
+      },
+      "highlights": {
+        "title": "Poslední výsledky",
+        "empty": "Zatím nebyly oznámeny žádné výsledky."
+      },
+      "detail": {
+        "title": "Detail earnings",
+        "back": "Zpět",
+        "keyMetrics": "Klíčové metriky",
+        "fullReport": "Celý report",
+        "showFull": "Zobrazit celý report",
+        "reportUnavailable": "Report zatím není k dispozici",
+        "reportUnavailableHint": "Účetní závěrka (10-Q/10-K) ještě nebyla podána nebo spárována. Zkus to později.",
+        "sectionUnavailable": "Tato sekce není k dispozici"
+      }
+    },
+    "insider": {
+      "shares": "Akcie",
+      "value": "Hodnota",
+      "form": "Form {type}",
+      "acquired": "nabyto",
+      "disposed": "zcizeno",
+      "openFiling": "Otevřít SEC podání",
+      "empty": {
+        "title": "Žádné insider obchody",
+        "description": "Pro tento zdroj nejsou žádné insider transakce."
+      },
+      "highlights": {
+        "title": "Významné insider obchody",
+        "empty": "Žádné významné insider nákupy ani prodeje."
+      },
+      "pctHoldings": "% podílu",
+      "sharesOwned": "Akcie po obchodu",
+      "ownership": "Vlastnictví",
+      "direct": "Přímé",
+      "indirect": "Nepřímé",
+      "security": "Cenný papír",
+      "detail": {
+        "chartUnavailable": "Graf ceny není k dispozici"
+      }
+    },
+    "read": {
+      "markRead": "Označit jako přečtené",
+      "markUnread": "Označit jako nepřečtené"
+    },
+    "ai": {
+      "unlock": "Vysvětlit, co se stalo · {n} tokenů",
+      "generate": "Vysvětlit, co se stalo · {n} tokenů",
+      "heading": "AI souhrn · {ticker}",
+      "cost": "Cena: {n} tokenů",
+      "balance": "Zůstatek: {n}",
+      "generatingNote": "Generuji souhrn… může to chvíli trvat.",
+      "verdict": "Hodnocení",
+      "sections": {
+        "highlights": "Hlavní body",
+        "pros": "Pro",
+        "cons": "Proti"
+      },
+      "insufficient": {
+        "title": "Nedostatek tokenů",
+        "description": "Potřebuješ {required} tokenů, máš {balance}.",
+        "cta": "Zobrazit plány"
+      },
+      "sectionTitle": "AI analýza"
+    }
   }
 }

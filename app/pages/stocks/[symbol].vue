@@ -91,6 +91,13 @@
               />
             </template>
 
+            <template #investors>
+              <StockNotableInvestorsTab
+                v-if="activatedTabs.has('investors')"
+                :symbol="symbol"
+              />
+            </template>
+
             <template #news>
               <StockNewsTab
                 v-if="activatedTabs.has('news')"
@@ -186,6 +193,12 @@ const tabs = [
     icon: 'i-lucide-user-check',
     slot: 'insiders',
     value: 'insiders',
+  },
+  {
+    label: t('stockDetail.tabs.notableInvestors'),
+    icon: 'i-lucide-landmark',
+    slot: 'investors',
+    value: 'investors',
   },
   {
     label: t('stockDetail.tabs.news'),

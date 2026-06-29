@@ -265,7 +265,7 @@ async function handleLogin() {
       return
     }
     await authStore.refreshUser()
-    navigateTo('/home', { replace: true })
+    navigateTo('/dashboard', { replace: true })
   } finally {
     loading.value = false
   }
@@ -283,7 +283,7 @@ async function handleRegister() {
       return
     }
     await authStore.refreshUser()
-    navigateTo('/home', { replace: true })
+    navigateTo('/dashboard', { replace: true })
   } finally {
     loading.value = false
   }
@@ -292,7 +292,7 @@ async function handleRegister() {
 const onDiscordSuccess = async () => {
   discordError.value = null
   await authStore.refreshUser()
-  navigateTo('/home', { replace: true })
+  navigateTo('/dashboard', { replace: true })
 }
 
 const onDiscordError = () => {

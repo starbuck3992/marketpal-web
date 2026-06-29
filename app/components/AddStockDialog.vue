@@ -1,14 +1,14 @@
 <template>
   <UModal
     v-model:open="openModel"
-    :title="$t('watchlist.addStock.title')"
+    :title="$t('addStock.title')"
     :ui="{ content: 'max-w-xl' }"
   >
     <template #body>
       <div class="flex flex-col gap-3">
         <UInput
           v-model="searchTerm"
-          :placeholder="$t('watchlist.addStock.searchPlaceholder')"
+          :placeholder="$t('addStock.searchPlaceholder')"
           icon="i-lucide-search"
           size="lg"
           autofocus
@@ -17,13 +17,13 @@
         <div class="max-h-96 overflow-y-auto -mx-2 px-2">
           <template v-if="!searchTerm">
             <p class="py-2 text-xs font-medium text-dimmed uppercase tracking-wider">
-              {{ $t('watchlist.addStock.popular') }}
+              {{ $t('addStock.popular') }}
             </p>
             <button
               v-for="stock in popularStocks"
               :key="stock.id"
               class="w-full flex items-center gap-3 px-2 py-2 rounded-md hover:bg-accented cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-              :disabled="isAlreadyInWatchlist(stock.suffix)"
+              :disabled="isAlreadyAdded(stock.suffix)"
               @click="toggleTickerInSelection(stock.suffix)"
             >
               <StockLogo
@@ -62,7 +62,7 @@
                 v-for="searchResult in searchResults ?? []"
                 :key="searchResult.id"
                 class="w-full flex items-center gap-3 px-2 py-2 rounded-md hover:bg-accented cursor-pointer disabled:opacity-50 disabled:cursor-not-allowed"
-                :disabled="isAlreadyInWatchlist(searchResult.ticker)"
+                :disabled="isAlreadyAdded(searchResult.ticker)"
                 @click="toggleTickerInSelection(searchResult.ticker)"
               >
                 <StockLogo
@@ -88,7 +88,7 @@
                 v-if="searchStatus === 'success' && (!searchResults || searchResults.length === 0)"
                 class="py-8 text-center text-sm text-muted"
               >
-                {{ $t('watchlist.addStock.noResults') }}
+                {{ $t('addStock.noResults') }}
               </div>
             </template>
           </template>
@@ -97,7 +97,7 @@
         <div class="flex items-center justify-between gap-3 pt-4 border-t border-muted">
           <p class="text-xs text-muted">
             <span v-if="selectedTickerCount > 0">
-              {{ $t('watchlist.addStock.selected', { n: selectedTickerCount }) }}
+              {{ $t('addStock.selected', { n: selectedTickerCount }) }}
             </span>
           </p>
           <div class="flex gap-2">
@@ -108,7 +108,7 @@
               :disabled="submitting"
               @click="openModel = false"
             >
-              {{ $t('watchlist.form.cancel') }}
+              {{ $t('addStock.cancel') }}
             </UButton>
             <UButton
               color="primary"
@@ -117,7 +117,7 @@
               :disabled="selectedTickerCount === 0 || submitting"
               @click="submitSelection"
             >
-              {{ $t('watchlist.addStock.submit') }}
+              {{ $t('addStock.submit') }}
             </UButton>
           </div>
         </div>
@@ -130,6 +130,9 @@
 import { refDebounced } from '@vueuse/core'
 import type { StockSearchResult } from '~/types/api-models'
 
+// Shared "add tickers" dialog (debounced search + popular grid + multi-select).
+// Used by both the watchlist and portfolio pages — emits the selected tickers
+// and lets the caller perform the add + refetch.
 const SEARCH_DEBOUNCE_MS = 300
 const SEARCH_RESULT_LIMIT = 20
 
@@ -141,7 +144,7 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
-  submit: [tickers: string[]]
+  'submit': [tickers: string[]]
 }>()
 
 const openModel = computed({
@@ -157,7 +160,7 @@ const searchTermDebounced = refDebounced(searchTerm, SEARCH_DEBOUNCE_MS)
 const searchResults = ref<StockSearchResult[] | null>(null)
 const searchStatus = ref<'idle' | 'pending' | 'success' | 'error'>('idle')
 
-watch(searchTermDebounced, async (rawQuery) => {
+watch(searchTermDebounced, async rawQuery => {
   const trimmedQuery = rawQuery.trim()
   if (!trimmedQuery) {
     searchResults.value = null
@@ -178,7 +181,7 @@ watch(searchTermDebounced, async (rawQuery) => {
 
 const selectedTickers = ref<Set<string>>(new Set())
 
-function isAlreadyInWatchlist(ticker: string) {
+function isAlreadyAdded(ticker: string) {
   return props.existingTickers.includes(ticker.toUpperCase())
 }
 
@@ -188,7 +191,7 @@ function isInCurrentSelection(ticker: string) {
 
 function toggleTickerInSelection(ticker: string) {
   const normalizedTicker = ticker.toUpperCase()
-  if (isAlreadyInWatchlist(normalizedTicker)) return
+  if (isAlreadyAdded(normalizedTicker)) return
 
   const updatedSelection = new Set(selectedTickers.value)
   if (updatedSelection.has(normalizedTicker)) updatedSelection.delete(normalizedTicker)
@@ -197,12 +200,12 @@ function toggleTickerInSelection(ticker: string) {
 }
 
 function statusIconForTicker(ticker: string) {
-  if (isAlreadyInWatchlist(ticker)) return 'i-lucide-check'
+  if (isAlreadyAdded(ticker)) return 'i-lucide-check'
   return isInCurrentSelection(ticker) ? 'i-lucide-check-circle-2' : 'i-lucide-plus-circle'
 }
 
 function statusIconColorClassForTicker(ticker: string) {
-  if (isAlreadyInWatchlist(ticker)) return 'text-dimmed'
+  if (isAlreadyAdded(ticker)) return 'text-dimmed'
   return isInCurrentSelection(ticker) ? 'text-primary-500' : 'text-dimmed'
 }
 
@@ -215,7 +218,7 @@ function submitSelection() {
 
 watch(
   () => props.open,
-  (isNowOpen) => {
+  isNowOpen => {
     if (isNowOpen) {
       selectedTickers.value = new Set()
       searchTerm.value = ''

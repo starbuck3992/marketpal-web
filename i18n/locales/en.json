@@ -3,10 +3,13 @@
     "home": "Home",
     "stocks": "Stocks",
     "watchlist": "Watchlist",
+    "notableInvestors": "Institutional investors",
     "calendar": "Calendar",
     "compare": "Compare",
     "glossary": "Glossary",
-    "pricing": "Pricing"
+    "pricing": "Pricing",
+    "dashboard": "Dashboard",
+    "portfolio": "Portfolio"
   },
   "compare": {
     "title": "Compare",
@@ -127,17 +130,6 @@
       "description": "Watchlist \"{name}\" will be permanently deleted. This action cannot be undone.",
       "submit": "Delete"
     },
-    "addStock": {
-      "title": "Add stocks",
-      "searchPlaceholder": "Search stocks…",
-      "popular": "Popular stocks",
-      "results": "Results",
-      "submit": "Add",
-      "noResults": "No results",
-      "selected": "Selected: {n}",
-      "added": "Added: {n}",
-      "notFound": "Not found: {tickers}"
-    },
     "form": {
       "cancel": "Cancel"
     },
@@ -195,11 +187,6 @@
         "title": "Quiet week",
         "description": "No notable events this week."
       },
-      "outlook": {
-        "Bullish": "Bullish",
-        "Bearish": "Bearish",
-        "Neutral": "Neutral"
-      },
       "toast": {
         "generated": "New report generated"
       },
@@ -251,6 +238,7 @@
   "user": {
     "login": "Log in",
     "logout": "Log out",
+    "settings": "Settings",
     "usage": "Usage",
     "subscription": "Subscription",
     "managePlan": "Manage subscription",
@@ -261,6 +249,34 @@
     "confirmPassword": "Confirm new password",
     "passwordChanged": "Password changed successfully",
     "passwordMismatch": "Passwords do not match"
+  },
+  "settings": {
+    "title": "Settings",
+    "subtitle": "Manage your account, report language, and security.",
+    "account": {
+      "title": "Account",
+      "discord": "Signed in with Discord"
+    },
+    "language": {
+      "title": "Report language",
+      "description": "Choose the language for AI-generated reports and summaries. The app interface stays in English.",
+      "english": "English",
+      "czech": "Czech",
+      "saving": "Saving…",
+      "saved": "Report language updated.",
+      "failed": "Couldn't update the language. Please try again."
+    },
+    "security": {
+      "title": "Security",
+      "changePassword": "Change password",
+      "discordNote": "You're signed in with Discord - your password is managed there."
+    },
+    "links": {
+      "usage": "Usage",
+      "usageHint": "Token balance and monthly consumption",
+      "subscription": "Subscription",
+      "subscriptionHint": "Manage your plan and billing"
+    }
   },
   "usage": {
     "title": "Usage",
@@ -341,6 +357,7 @@
       "keyMetrics": "Key Metrics",
       "segmentation": "Segmentation",
       "analyst": "Analyst",
+      "notableInvestors": "Investors",
       "news": "News"
     },
     "period": {
@@ -521,6 +538,14 @@
       "addLabel": "Add to watchlist",
       "manageLabel": "Manage watchlists"
     },
+    "notableInvestors": {
+      "heading": "Institutional investors holding this stock",
+      "ofPortfolio": "{weight} of portfolio",
+      "emptyTitle": "No tracked investor",
+      "emptyDescription": "None of our tracked investors hold this stock as of the latest synced quarter.",
+      "loginTitle": "Log in",
+      "loginDescription": "Log in to see institutional investors."
+    },
     "meta": {
       "description": "{name} ({ticker}) — {price} | Market Cap: {marketCap} | {sector} | {exchange}",
       "fallbackDescription": "Stock detail {symbol}"
@@ -589,6 +614,73 @@
     "tokensExplainer": "Tokens are consumed when generating AI reports, analyses, and other advanced features. They reset every month.",
     "allPlansInclude": "All plans include stock analysis, financial data, watchlists, and weekly reports."
   },
+  "notableInvestors": {
+    "title": "Institutional investors",
+    "subtitle": "Portfolios of well-known 13F investors and institutions, from SEC filings",
+    "searchPlaceholder": "Search investor or fund…",
+    "noResults": "No investor matches your search",
+    "loginRequired": {
+      "title": "Log in",
+      "description": "Log in to see institutional investors."
+    },
+    "columns": {
+      "name": "Investor",
+      "capital": "Capital",
+      "positions": "Positions",
+      "performance1Y": "1Y performance",
+      "lastQuarter": "Last quarter",
+      "style": "Style"
+    },
+    "hero": {
+      "assetsValue": "Assets value",
+      "positions": "Positions",
+      "lastFiling": "Last filing",
+      "topPositions": "Top 5 positions"
+    },
+    "bio": {
+      "title": "Investor profile",
+      "readMore": "Read more"
+    },
+    "performance": {
+      "title": "Performance",
+      "annualized": "annualized",
+      "1y": "1 year",
+      "3y": "3 years",
+      "5y": "5 years",
+      "sinceInception": "Since inception",
+      "vsSpy": "vs S&P 500:"
+    },
+    "sectors": {
+      "title": "Sector allocation",
+      "bars": "Bars",
+      "pie": "Pie",
+      "other": "Other"
+    },
+    "positions": {
+      "title": "Portfolio",
+      "count": "{count} positions",
+      "holding": "Holding",
+      "shares": "Shares",
+      "value": "Value",
+      "weight": "Weight",
+      "pageOf": "Page {page} of {total}",
+      "prev": "Previous",
+      "next": "Next",
+      "noDataTitle": "No data yet",
+      "noDataDescription": "We don't have any synced data for this investor yet."
+    },
+    "locked": {
+      "title": "Investor detail is Premium",
+      "description": "Full portfolio, performance and sector allocation for each investor are available with an active subscription.",
+      "cta": "Go Premium",
+      "back": "Back to list"
+    },
+    "detail": {
+      "back": "Back to investors",
+      "notFoundTitle": "Investor not found",
+      "notFoundDescription": "This investor does not exist or has been removed."
+    }
+  },
   "tokenLimit": {
     "title": "Not enough tokens",
     "description": "You don't have enough tokens for this action. Upgrade your plan for more tokens per month.",
@@ -620,5 +712,139 @@
     "noAccount": "Don't have an account?",
     "hasAccount": "Already have an account?",
     "pricingTitle": "Our plans"
+  },
+  "sentiment": {
+    "Bullish": "Bullish",
+    "Bearish": "Bearish",
+    "Neutral": "Neutral"
+  },
+  "addStock": {
+    "title": "Add stocks",
+    "searchPlaceholder": "Search stocks…",
+    "popular": "Popular stocks",
+    "noResults": "No results",
+    "selected": "Selected: {n}",
+    "cancel": "Cancel",
+    "submit": "Add"
+  },
+  "portfolio": {
+    "title": "Portfolio",
+    "subtitle": "The stocks you own.",
+    "notice": "CSV import is on the way. For now, your portfolio powers the dashboard's personalized features.",
+    "actions": {
+      "addStocks": "Add stocks",
+      "remove": "Remove"
+    },
+    "columns": {
+      "market": "Stock",
+      "price": "Price",
+      "change": "Change 1D"
+    },
+    "filters": {
+      "searchPlaceholder": "Search by ticker or name…",
+      "noResults": "No matching stocks."
+    },
+    "noStocks": {
+      "title": "No stocks yet",
+      "description": "Add the stocks you own to track them in one place.",
+      "cta": "Add stocks"
+    }
+  },
+  "dashboard": {
+    "title": "Dashboard",
+    "subtitle": "Earnings and insider activity for your stocks.",
+    "viewAll": "View all",
+    "source": {
+      "portfolio": "Portfolio",
+      "watchlists": "Watchlists"
+    },
+    "tabs": {
+      "overview": "Overview",
+      "earnings": "Earnings",
+      "insider": "Insider trades"
+    },
+    "earnings": {
+      "eps": "EPS",
+      "revenue": "Revenue",
+      "beatTitle": "Results vs. estimates",
+      "metricsTitle": "Reported fundamentals",
+      "estimateLabel": "estimate",
+      "estimateShort": "est. {value}",
+      "announcement": {
+        "bmo": "Before open",
+        "amc": "After close"
+      },
+      "status": {
+        "reported": "Reported",
+        "upcoming": "Upcoming"
+      },
+      "empty": {
+        "title": "No earnings",
+        "description": "There are no earnings for this source."
+      },
+      "highlights": {
+        "title": "Recent results",
+        "empty": "Nothing has been reported yet."
+      },
+      "detail": {
+        "title": "Earnings detail",
+        "back": "Back",
+        "keyMetrics": "Key metrics",
+        "fullReport": "Full report",
+        "showFull": "Show full report",
+        "reportUnavailable": "Report not available yet",
+        "reportUnavailableHint": "The 10-Q/10-K hasn't been filed or matched yet. Check back later.",
+        "sectionUnavailable": "This section is not available"
+      }
+    },
+    "insider": {
+      "shares": "Shares",
+      "value": "Value",
+      "form": "Form {type}",
+      "acquired": "acquired",
+      "disposed": "disposed",
+      "openFiling": "Open SEC filing",
+      "empty": {
+        "title": "No insider trades",
+        "description": "There are no insider transactions for this source."
+      },
+      "highlights": {
+        "title": "Notable insider trades",
+        "empty": "No notable insider buying or selling recently."
+      },
+      "pctHoldings": "% of holdings",
+      "sharesOwned": "Shares owned after",
+      "ownership": "Ownership",
+      "direct": "Direct",
+      "indirect": "Indirect",
+      "security": "Security",
+      "detail": {
+        "chartUnavailable": "Price chart not available"
+      }
+    },
+    "read": {
+      "markRead": "Mark as read",
+      "markUnread": "Mark as unread"
+    },
+    "ai": {
+      "unlock": "Explain what happened · {n} tokens",
+      "generate": "Explain what happened · {n} tokens",
+      "heading": "AI summary · {ticker}",
+      "cost": "Cost: {n} tokens",
+      "balance": "Balance: {n}",
+      "generatingNote": "Generating the summary… this can take a moment.",
+      "verdict": "Verdict",
+      "sections": {
+        "highlights": "Highlights",
+        "pros": "Pros",
+        "cons": "Cons"
+      },
+      "insufficient": {
+        "title": "Not enough tokens",
+        "description": "You need {required} tokens, you have {balance}.",
+        "cta": "View plans"
+      },
+      "sectionTitle": "AI analysis"
+    }
   }
 }

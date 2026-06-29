@@ -1,19 +1,20 @@
 import { DateTime } from 'luxon'
 
 export function useFormatters() {
-  const { locale } = useI18n()
-
-  const loc = computed(() => locale.value.replace('_', '-'))
+  // Numbers and dates always render in English (en-US) regardless of the
+  // report-language preference — financial output stays in one canonical format
+  // (no "mld."/"mil.", dot decimal separator, worded English dates).
+  const loc = 'en-US'
 
   function formatPrice(price: number | null, currency?: string) {
     if (price == null || !currency) return '--'
-    return new Intl.NumberFormat(loc.value, { style: 'currency', currency }).format(Number(price))
+    return new Intl.NumberFormat(loc, { style: 'currency', currency }).format(Number(price))
   }
 
   function formatChange(change: number | null) {
     if (change == null) return '--'
     const n = Number(change)
-    const formatted = new Intl.NumberFormat(loc.value, {
+    const formatted = new Intl.NumberFormat(loc, {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(Math.abs(n))
@@ -23,7 +24,7 @@ export function useFormatters() {
   function formatPct(pct: number | null) {
     if (pct == null) return '--'
     const n = Number(pct)
-    const formatted = new Intl.NumberFormat(loc.value, {
+    const formatted = new Intl.NumberFormat(loc, {
       minimumFractionDigits: 2,
       maximumFractionDigits: 2,
     }).format(Math.abs(n))
@@ -37,12 +38,12 @@ export function useFormatters() {
       opts.style = 'currency'
       opts.currency = currency
     }
-    return new Intl.NumberFormat(loc.value, opts).format(Number(value))
+    return new Intl.NumberFormat(loc, opts).format(Number(value))
   }
 
   function formatInteger(value: number | null) {
     if (value == null) return '--'
-    return new Intl.NumberFormat(loc.value, { maximumFractionDigits: 0 }).format(Number(value))
+    return new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }).format(Number(value))
   }
 
   function formatDate(
@@ -50,12 +51,12 @@ export function useFormatters() {
     opts: Intl.DateTimeFormatOptions = { day: 'numeric', month: 'short', year: 'numeric' },
   ) {
     if (dateStr == null) return '--'
-    return DateTime.fromISO(dateStr).setLocale(loc.value).toLocaleString(opts)
+    return DateTime.fromISO(dateStr).setLocale(loc).toLocaleString(opts)
   }
 
   function formatRatio(value: number | null, decimals = 2) {
     if (value == null) return '--'
-    return new Intl.NumberFormat(loc.value, {
+    return new Intl.NumberFormat(loc, {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
     }).format(Number(value))
@@ -63,7 +64,7 @@ export function useFormatters() {
 
   function formatPercent(value: number | null, decimals = 1) {
     if (value == null) return '--'
-    return new Intl.NumberFormat(loc.value, {
+    return new Intl.NumberFormat(loc, {
       minimumFractionDigits: decimals,
       maximumFractionDigits: decimals,
     }).format(Number(value)) + '%'
@@ -71,7 +72,7 @@ export function useFormatters() {
 
   function formatDays(value: number | null) {
     if (value == null) return '--'
-    return new Intl.NumberFormat(loc.value, { maximumFractionDigits: 0 }).format(Number(value)) + 'd'
+    return new Intl.NumberFormat(loc, { maximumFractionDigits: 0 }).format(Number(value)) + 'd'
   }
 
   function czPlural(n: number, one: string, few: string, many: string) {

@@ -6,7 +6,11 @@ export interface TickerQuote {
   loading: boolean
 }
 
-export function useWatchlistQuotes(tickers: Ref<string[]>) {
+// Batched stock summaries (price / change / market cap …) for a reactive set
+// of tickers. Source-agnostic and keyed purely by ticker — shared by the
+// watchlist and portfolio tables. One batch call per ticker-set change,
+// fetching only the tickers not cached yet and pruning the removed ones.
+export function useStockQuotes(tickers: Ref<string[]>) {
   const { $api } = useNuxtApp()
   const quotes = ref<Record<string, TickerQuote>>({})
 
@@ -31,7 +35,7 @@ export function useWatchlistQuotes(tickers: Ref<string[]>) {
     quotes.value = { ...quotes.value, ...Object.fromEntries(resolvedEntries) }
   }
 
-  watch(tickers, (currentTickers) => {
+  watch(tickers, currentTickers => {
     if (!import.meta.client) return
     const activeTickerSet = new Set(currentTickers)
 

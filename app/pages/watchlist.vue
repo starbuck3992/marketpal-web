@@ -198,7 +198,7 @@
       :submitting="isDeleteSubmitting"
       @confirm="handleDeleteWatchlist"
     />
-    <WatchlistAddStockDialog
+    <AddStockDialog
       v-model:open="isAddStockDialogOpen"
       :existing-tickers="tickers"
       :submitting="isAddStockSubmitting"
@@ -244,8 +244,8 @@ const {
   updateStock,
 } = useWatchlistStocks(selectedId)
 
-const { quotes } = useWatchlistQuotes(tickers)
-const { ttmByTicker, status: ttmStatus } = useWatchlistTtm(tickers)
+const { quotes } = useStockQuotes(tickers)
+const { ttmByTicker, status: ttmStatus } = useStockTtm(tickers)
 
 // Tiles view temporarily disabled — the table is the only view for now.
 // const viewMode = computed({

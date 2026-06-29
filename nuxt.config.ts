@@ -1,10 +1,23 @@
 // https://nuxt.com/docs/api/configuration/nuxt-config
 export default defineNuxtConfig({
+
+  modules: [
+    '@nuxt/ui',
+    '@nuxt/image',
+    '@nuxt/eslint',
+    '@pinia/nuxt',
+    '@nuxtjs/i18n',
+    'nuxt-echarts',
+  ],
+
+  ssr: true,
+
+  devtools: { enabled: true },
   app: {
     baseURL: '/',
     head: {
       htmlAttrs: {
-        lang: 'cs',
+        lang: 'en',
       },
       charset: 'utf-8',
       viewport: 'width=device-width, initial-scale=1',
@@ -69,20 +82,58 @@ export default defineNuxtConfig({
     },
   },
 
+  css: ['~/assets/css/main.css'],
+
   colorMode: {
     preference: 'system',
     storageKey: 'marketpal-color-mode',
   },
 
+  runtimeConfig: {
+    basicAuthEnabled: '',
+    basicAuthUser: '',
+    basicAuthPass: '',
+    public: {
+      apiBase: '',
+      discordClientId: '',
+      discordRedirectUri: '',
+      maintenanceMode: '',
+    },
+  },
+
   compatibilityDate: '2025-07-15',
 
-  css: ['~/assets/css/main.css'],
+  // @ts-expect-error nitro type not resolved in defineNuxtConfig
+  nitro: {
+    compressPublicAssets: true,
+    minify: true,
+    routeRules: {
+      '/stocks/**': { ssr: true },
+      // Legacy entrypoint now points at the personalized dashboard.
+      '/home': { redirect: '/dashboard' },
+      // Dashboard + portfolio are personalized and source/localStorage-driven,
+      // so they render client-side only (no SSR → no hydration mismatch).
+      '/dashboard': { ssr: false },
+      '/dashboard/**': { ssr: false },
+      '/portfolio': { ssr: false },
+    },
+  },
 
-  devtools: { enabled: true },
+  vite: {
+    optimizeDeps: {
+      include: [
+        'echarts/core',
+        'echarts/charts',
+        'echarts/components',
+        'echarts/renderers',
+        'vue-echarts',
+      ],
+    },
+  },
 
   echarts: {
     renderer: 'svg',
-    charts: ['LineChart', 'ScatterChart', 'BarChart', 'SankeyChart'],
+    charts: ['LineChart', 'ScatterChart', 'BarChart', 'SankeyChart', 'PieChart'],
     components: [
       'GridComponent',
       'TooltipComponent',
@@ -114,7 +165,11 @@ export default defineNuxtConfig({
   },
 
   i18n: {
-    defaultLocale: 'cs',
+    // The app UI is English-only. `detectBrowserLanguage: false` ignores the
+    // browser/`i18n_redirected` cookie so the locale is always `en` (the report
+    // language is a separate, server-side user preference — see /auth/language).
+    defaultLocale: 'en',
+    detectBrowserLanguage: false,
     langDir: '../i18n/locales',
     locales: [
       { code: 'cs', language: 'cs-CZ', file: 'cs.json', name: 'Čeština' },
@@ -129,51 +184,7 @@ export default defineNuxtConfig({
     format: ['webp'],
   },
 
-  modules: [
-    '@nuxt/ui',
-    '@nuxt/image',
-    '@nuxt/eslint',
-    '@pinia/nuxt',
-    '@nuxtjs/i18n',
-    'nuxt-echarts',
-  ],
-
-  // @ts-expect-error nitro type not resolved in defineNuxtConfig
-  nitro: {
-    compressPublicAssets: true,
-    minify: true,
-    routeRules: {
-      '/stocks/**': { ssr: true },
-    },
-  },
-
   pinia: {
     storesDirs: ['./stores/**'],
-  },
-
-  runtimeConfig: {
-    basicAuthEnabled: '',
-    basicAuthUser: '',
-    basicAuthPass: '',
-    public: {
-      apiBase: '',
-      discordClientId: '',
-      discordRedirectUri: '',
-      maintenanceMode: '',
-    },
-  },
-
-  ssr: true,
-
-  vite: {
-    optimizeDeps: {
-      include: [
-        'echarts/core',
-        'echarts/charts',
-        'echarts/components',
-        'echarts/renderers',
-        'vue-echarts',
-      ],
-    },
   },
 })

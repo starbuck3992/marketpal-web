@@ -20,7 +20,7 @@
         :search-input="false"
         size="sm"
         class="hidden lg:flex lg:min-w-48 lg:max-w-md"
-        :ui="{ content: 'min-w-56' }"
+        :ui="{ base: 'cursor-pointer', content: 'min-w-56' }"
       >
         <!-- Trigger mirrors a chips multiselect: first chips + overflow count -->
         <div class="flex items-center flex-wrap gap-1 min-h-5">
@@ -243,7 +243,7 @@
 
 <script setup lang="ts">
 import type { TableColumn } from '@nuxt/ui'
-import type { TickerQuote } from '~/composables/useWatchlistQuotes'
+import type { TickerQuote } from '~/composables/useStockQuotes'
 import type {
   TtmMetrics,
   UpdateWatchlistStockRequest,

@@ -2,9 +2,10 @@ import type { TtmMetrics, TtmMetricsBatchItem } from '~/types/api-models'
 import { TTM_PROPERTIES } from '~/config/ttmMetrics'
 
 // Batched trailing-twelve-month metrics for a reactive set of tickers.
-// Mirrors useWatchlistQuotes: one batch call per ticker-set change, fetching
-// only the tickers not cached yet and pruning the removed ones.
-export function useWatchlistTtm(tickers: Ref<string[]>) {
+// Source-agnostic (keyed by ticker) — shared by the watchlist and portfolio
+// tables. Mirrors useStockQuotes: one batch call per ticker-set change,
+// fetching only the tickers not cached yet and pruning the removed ones.
+export function useStockTtm(tickers: Ref<string[]>) {
   const { $api } = useNuxtApp()
 
   // A present key with a null value means "fetched, no TTM data" — those

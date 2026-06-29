@@ -31,47 +31,16 @@
             block
             color="neutral"
             variant="ghost"
-            icon="i-lucide-bar-chart-3"
+            icon="i-lucide-settings"
             class="justify-start cursor-pointer"
             @click="
               () => {
                 popoverOpen = false
-                navigateTo('/usage')
+                navigateTo('/settings')
               }
             "
           >
-            {{ $t('user.usage') }}
-          </UButton>
-          <UButton
-            block
-            color="neutral"
-            variant="ghost"
-            icon="i-lucide-credit-card"
-            class="justify-start cursor-pointer"
-            @click="
-              () => {
-                popoverOpen = false
-                navigateTo('/pricing')
-              }
-            "
-          >
-            {{ $t('user.subscription') }}
-          </UButton>
-          <UButton
-            v-if="authStore.user?.email"
-            block
-            color="neutral"
-            variant="ghost"
-            icon="i-lucide-key"
-            class="justify-start cursor-pointer"
-            @click="
-              () => {
-                popoverOpen = false
-                changePasswordOpen = true
-              }
-            "
-          >
-            {{ $t('user.changePassword') }}
+            {{ $t('user.settings') }}
           </UButton>
           <UButton
             block
@@ -87,8 +56,6 @@
       </div>
     </template>
   </UPopover>
-
-  <ChangePasswordDialog v-model:open="changePasswordOpen" />
 </template>
 
 <script setup lang="ts">
@@ -96,7 +63,6 @@ import { useAuthStore } from '~/stores/auth'
 
 const authStore = useAuthStore()
 const popoverOpen = ref(false)
-const changePasswordOpen = ref(false)
 
 const displayName = computed(
   () => authStore.user?.globalName ?? authStore.user?.username ?? '',

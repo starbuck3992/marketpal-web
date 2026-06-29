@@ -836,6 +836,9 @@ export interface CurrentUser {
   avatarUrl: string | null
   patreonMember: boolean
   plan: SubscriptionPlan | null
+  // Report-language preference ("en" | "cs"). Drives the language of AI reports
+  // and summaries only (the app UI is always English). Set via PUT /auth/language.
+  language: string
 }
 
 // POST /auth/register → request body
@@ -1086,5 +1089,402 @@ export interface GetReportResponse {
 export interface TokenBalance {
   balance: number
   monthlyAllocation: number
-  resetsAt: string
+  // null when no scheduled reset (e.g. no active plan) — render as '—'.
+  resetsAt: string | null
 }
+
+// ─────────────────────────────────────────────────────────────
+// Notable Investors (13F filings)
+// ─────────────────────────────────────────────────────────────
+//
+// Curated catalogue of well-known 13F filers (Buffett, Burry, Ackman, …) and
+// their quarterly portfolios from SEC Form 13F. All five endpoints require a
+// valid auth cookie (the $api interceptor forwards it). Mirrors the BE DTOs in
+// marketpal-api/src/MarketPal.Application/Notable/Dtos 1:1.
+//
+// Money fields (portfolioSize, valueUsd) are WHOLE USD. weightPct and the
+// sector weights are already 0–100 percentages. The derived position fields
+// (changeQoQPct, isNew, isSoldOut, firstAddedQuarter) are currently always
+// null — render them as "not available", never as 0/false.
+
+// GET /notable-investors → NotableInvestorListItem[]
+// Full curated list (IsActive && IsPublic), ~64 entries, no pagination.
+// Nullable performance fields are null when the investor has no synced data.
+export interface NotableInvestorListItem {
+  id: string
+  slug: string
+  name: string
+  fundName: string
+  style: string
+  styleLabel: string | null
+  avatarColor: string | null
+  portfolioSize: number | null
+  positionsCount: number | null
+  performance1Year: number | null
+  lastQuarter: string | null
+}
+
+// GET /notable-investors/{slug} → NotableInvestorDetail (404 if slug unknown)
+// `latestSnapshot` is a preview (top 20 positions + full sectors). Use the
+// portfolio endpoint for the full positions table / a different quarter.
+export interface NotableInvestorDetail {
+  id: string
+  slug: string
+  name: string
+  fundName: string
+  style: string
+  styleLabel: string | null
+  bio: string | null
+  bioCs: string | null
+  avatarColor: string | null
+  performance: InvestorPerformance | null
+  latestSnapshot: PortfolioSnapshot | null
+}
+
+export interface InvestorPerformance {
+  portfolioSize: number
+  positionsCount: number
+  averageHoldingPeriodQuarters: number | null
+  turnover: number | null
+  performance1Year: number | null
+  performance3Year: number | null
+  performance5Year: number | null
+  performanceSinceInception: number | null
+  perfVsSpy1Year: number | null
+  perfVsSpy3Year: number | null
+  perfVsSpy5Year: number | null
+  perfVsSpySinceInception: number | null
+  lastFilingDate: string | null
+  lastQuarter: string | null
+}
+
+// GET /notable-investors/{slug}/quarters → Quarter[] (newest first, may be [])
+export interface Quarter {
+  year: number
+  quarter: number
+}
+
+// GET /notable-investors/{slug}/portfolio?year=&quarter=&page=&limit=
+// → PortfolioSnapshot. `positions` is paginated (<= limit, sorted by valueUsd
+// desc); `sectors` is always the full ~40-entry taxonomy.
+// 400 for invalid params, 404 if slug unknown or no data for that quarter.
+export interface PortfolioSnapshot {
+  year: number
+  quarter: number
+  totalPositions: number
+  positions: Position[]
+  sectors: Sector[]
+}
+
+export interface Position {
+  // null for foreign equities / exotics not in our Stock table — render from
+  // symbol/nameOfIssuer instead of linking.
+  stockId: string | null
+  symbol: string | null
+  nameOfIssuer: string
+  shares: number
+  valueUsd: number
+  weightPct: number
+  changeQoQPct: number | null
+  isNew: boolean | null
+  isSoldOut: boolean | null
+  firstAddedQuarter: string | null
+}
+
+export interface Sector {
+  industryTitle: string
+  industryTitleCs: string | null
+  weight: number
+  lastWeight: number | null
+  changeInWeight: number | null
+  performance: number | null
+}
+
+// GET /stocks/{ticker}/notable-investors → StockNotableInvestors
+// Always 200; `investors: []` means no curated investor holds the stock as of
+// the most recent synced quarter (render an empty state, not an error).
+export interface StockNotableInvestors {
+  year: number
+  quarter: number
+  investors: StockNotableInvestorPosition[]
+}
+
+export interface StockNotableInvestorPosition {
+  slug: string
+  name: string
+  fundName: string
+  style: string
+  styleLabel: string | null
+  avatarColor: string | null
+  shares: number
+  valueUsd: number
+  weightPct: number
+  changeQoQPct: number | null
+  isNew: boolean | null
+  isSoldOut: boolean | null
+  firstAddedQuarter: string | null
+}
+
+// ─────────────────────────────────────────────────────────────
+// Portfolio
+// ─────────────────────────────────────────────────────────────
+//
+// The portfolio is a single implicit set of tickers per user (no names, no
+// quantity/cost-basis yet). All endpoints require auth. Add/remove mirror the
+// watchlist response shapes.
+
+// GET /portfolio → PortfolioHolding[]
+export interface PortfolioHolding {
+  ticker: string
+  companyName: string
+  // May be null — fall back to a placeholder / initials (StockLogo).
+  logoUrl: string | null
+}
+
+// POST   /portfolio/stocks → body { tickers: string[] } (reuse
+//        WatchlistTickersRequest) → AddStocksToPortfolioResponse
+// DELETE /portfolio/stocks → body { tickers: string[] } →
+//        RemoveStocksFromPortfolioResponse
+export interface AddStocksToPortfolioResponse {
+  addedCount: number
+  notFoundTickers: string[]
+}
+
+export interface RemoveStocksFromPortfolioResponse {
+  removedCount: number
+}
+
+// ─────────────────────────────────────────────────────────────
+// Dashboard (earnings + insider over a portfolio / watchlist source)
+// ─────────────────────────────────────────────────────────────
+//
+// Every dashboard endpoint is computed over a SOURCE: the user's portfolio by
+// default, or one of their watchlists when `watchlistId` is passed. An unowned
+// / non-existent watchlistId → 404 for the whole endpoint; a valid-but-empty
+// source → 200 with an empty list. List pagination: `page` is 0-based, `limit`
+// 1–100 (out of range → 400). Highlights `limit` is silently clamped to 1–50.
+
+// First char of the SEC Form 4 `transactionType` maps to a category +
+// sentiment. Serialized by the BE as plain strings.
+export const TransactionCategory = {
+  OpenMarketBuy: 'OpenMarketBuy',
+  OpenMarketSell: 'OpenMarketSell',
+  OptionExercise: 'OptionExercise',
+  Award: 'Award',
+  Gift: 'Gift',
+  Other: 'Other',
+} as const
+export type TransactionCategory
+  = (typeof TransactionCategory)[keyof typeof TransactionCategory]
+
+// Shared by insider rows (sentimentDirection) and AI summaries
+// (earnings.outlook / insider.sentiment).
+export const SentimentDirection = {
+  Bullish: 'Bullish',
+  Bearish: 'Bearish',
+  Neutral: 'Neutral',
+} as const
+export type SentimentDirection
+  = (typeof SentimentDirection)[keyof typeof SentimentDirection]
+
+// Earnings announcement timing (FMP). Commonly 'bmo' (before market open) or
+// 'amc' (after market close); null/unknown → render no badge.
+export type AnnouncementTime = 'bmo' | 'amc'
+
+// GET /dashboard/earnings → DashboardEarningsPage
+// Coverage: all past history plus up to +14 days ahead, newest first.
+export interface DashboardEarnings {
+  // ⚠️ NOT stable across imports — always use a freshly-fetched id straight
+  // before calling /ai/earnings/{id}/summary; never persist it client-side.
+  id: string
+  stockId: string
+  ticker: string
+  companyName: string
+  date: string // yyyy-MM-dd
+  announcementTime: string | null // 'bmo' | 'amc' | null
+  // Derived: true when epsActual or revenueActual is present (results are in).
+  reported: boolean
+  epsActual: number | null
+  epsEstimated: number | null
+  // (actual − est)/|est| × 100, 2dp. null when either is null or est = 0 —
+  // render as '—', never '0%'.
+  epsSurprisePct: number | null
+  revenueActual: number | null
+  revenueEstimated: number | null
+  revenueSurprisePct: number | null
+  // Matched report keys for the detail view's report batch calls. Null until
+  // the 10-Q/10-K is filed/imported or when no confident match exists — then
+  // render "report not available yet" (never call the batch endpoints).
+  fiscalYear: number | null
+  period: string | null // 'Q1' | 'Q2' | 'Q3' | 'Q4' | 'FY'
+  aiSummaryAvailable: boolean
+  aiSummaryUnlocked: boolean
+  // Per-user read state (default false). Toggled via POST/DELETE /dashboard/earnings/read.
+  isRead: boolean
+}
+
+export interface DashboardEarningsPage {
+  totalCount: number
+  items: DashboardEarnings[]
+}
+
+// GET /dashboard/earnings/highlights → DashboardEarningsItem[]
+// Slim strip of the most recent *reported* earnings, date desc. May be [].
+export interface DashboardEarningsItem {
+  id: string
+  stockId: string
+  ticker: string
+  date: string
+  epsSurprisePct: number | null
+  revenueSurprisePct: number | null
+  aiSummaryAvailable: boolean
+  isRead: boolean
+}
+
+// GET /dashboard/insider → DashboardInsiderPage
+// Coverage: all history, newest filing first (filingDate desc).
+export interface DashboardInsider {
+  // Insider trade row id — handle for /ai/insider/{id}/summary. Stable, but
+  // still read it fresh from the current list for safety.
+  id: string
+  stockId: string
+  ticker: string
+  companyName: string
+  filingDate: string // ISO-8601 UTC, date-level
+  // Drives the AI window + shared cache key (stockId + transactionDate).
+  transactionDate: string // ISO-8601 UTC, date-level
+  reportingName: string
+  typeOfOwner: string
+  transactionType: string // raw FMP value, first char is the SEC code
+  transactionCategory: TransactionCategory
+  sentimentDirection: SentimentDirection
+  acquisitionOrDisposition: string // 'A' | 'D'
+  directOrIndirect: string // 'D' | 'I'
+  formType: string
+  formTypeBase: string // amendment suffix stripped: '4/A' → '4'
+  securitiesTransacted: number
+  securitiesOwned: number
+  // ⚠️ Frequently 0 for non-open-market lines (RSU/option/award/gift). Show a
+  // dollar value only when price > 0; otherwise a category badge + share count.
+  price: number
+  transactionValue: number // securitiesTransacted × price (0 whenever price = 0)
+  percentageOfHoldings: number | null
+  securityName: string | null
+  url: string // SEC filing URL
+  // Shared by all same-day trades of a stock (cache key = stockId + date).
+  aiSummaryAvailable: boolean
+  aiSummaryUnlocked: boolean
+  // Per-user read state (default false). Toggled via POST/DELETE /dashboard/insider/read.
+  isRead: boolean
+}
+
+export interface DashboardInsiderPage {
+  totalCount: number
+  items: DashboardInsider[]
+}
+
+// GET /dashboard/insider/highlights → DashboardInsiderItem[]
+// Conviction strip: open-market P/S only, last 90 days, by transactionValue
+// desc. Frequently [] for mega-caps whose insiders only get RSUs — render an
+// empty state, not an error.
+export interface DashboardInsiderItem {
+  id: string
+  stockId: string
+  ticker: string
+  transactionDate: string
+  reportingName: string
+  transactionCategory: TransactionCategory
+  sentimentDirection: SentimentDirection
+  transactionValue: number
+  aiSummaryAvailable: boolean
+  isRead: boolean
+}
+
+// ─────────────────────────────────────────────────────────────
+// AI Summaries (token-gated; earnings = 20 tokens, insider = 20 tokens —
+// mirrors BE TokenCosts, surfaced via config/tokenCosts.ts)
+// ─────────────────────────────────────────────────────────────
+//
+// Flag-driven flow off the list rows:
+//   unlocked             → GET (free)
+//   available, !unlocked → POST (fast unlock, no AI call)
+//   !available           → POST (fresh generation; can take up to minutes)
+// POST → 200 content | 402 InsufficientTokensError | 404 unknown id.
+// GET  → 200 content (only when the caller has unlocked) | 404 otherwise.
+
+// POST/GET /ai/earnings/{earningsId}/summary
+export interface EarningsSummaryContent {
+  summary: string // 3–5 sentence narrative
+  highlights: string[]
+  pros: string[]
+  cons: string[]
+  outlook: SentimentDirection
+}
+
+// POST/GET /ai/insider/{insiderTradeId}/summary
+// Covers the stock's insider activity in the 90 days up to (and including)
+// this trade's transactionDate. Shared per (stockId, transactionDate).
+export interface InsiderSummaryContent {
+  summary: string
+  highlights: string[]
+  pros: string[]
+  cons: string[]
+  sentiment: SentimentDirection
+}
+
+// 402 response body for the AI POST endpoints.
+export interface InsufficientTokensError {
+  balance: number
+  required: number
+}
+
+// ─────────────────────────────────────────────────────────────
+// Financial report batch endpoints (earnings detail)
+// ─────────────────────────────────────────────────────────────
+//
+// Five per-type batch POSTs serve the earnings detail page using a row's
+// (ticker, fiscalYear, period). A single-stock detail is a one-item batch.
+//   POST /financials/income-statements?properties=…    body ReportPeriodRequest[]
+//   POST /financials/balance-sheets?properties=…
+//   POST /financials/cash-flow-statements?properties=…
+//   POST /financials/key-metrics?properties=…
+//   POST /financials/ratios?properties=…
+// `?properties=` (CSV) trims VALUES (non-requested numeric fields come back
+// null; metadata always populated), not the object shape. The `data` payload
+// reuses the existing IncomeStatement / BalanceSheet / CashFlowStatement /
+// KeyMetrics / Ratios shapes (each numeric field has a `…YoyGrowth` sibling).
+// 400 only on an empty body; a cell with no report comes back `data: null`.
+
+// Matched report fiscal period.
+export const ReportPeriod = {
+  Q1: 'Q1',
+  Q2: 'Q2',
+  Q3: 'Q3',
+  Q4: 'Q4',
+  FY: 'FY',
+} as const
+export type ReportPeriod = (typeof ReportPeriod)[keyof typeof ReportPeriod]
+
+// One requested cell in a report batch.
+export interface ReportPeriodRequest {
+  ticker: string
+  fiscalYear: number
+  period: string
+}
+
+// One returned cell — the request keys are echoed back for correlation, with
+// `data: null` when no report matched that cell.
+export interface ReportItem<T> {
+  ticker: string
+  fiscalYear: number
+  period: string
+  data: T | null
+}
+
+// The five report statement types as served by the batch endpoints.
+export type ReportStatementType
+  = | 'income-statements'
+    | 'balance-sheets'
+    | 'cash-flow-statements'
+    | 'key-metrics'
+    | 'ratios'

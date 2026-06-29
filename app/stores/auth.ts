@@ -7,6 +7,11 @@ export const useAuthStore = defineStore('auth', () => {
   const user = ref<CurrentUser | null>(null)
   const isAuthenticated = computed(() => !!user.value)
   const isInitialized = ref(false)
+  // Report-language preference (BE default is "cs"); drives report/summary
+  // language only — the app UI is always English.
+  const language = computed(() => user.value?.language ?? 'cs')
+  // Discord-only accounts have no password to change.
+  const isDiscordUser = computed(() => !!user.value?.discordId)
 
   async function initAuth() {
     try {
@@ -45,13 +50,14 @@ export const useAuthStore = defineStore('auth', () => {
     password: string,
   ): Promise<string | null> {
     try {
-      const data = await $fetch<AuthResult>('/auth/login', {
+      await $fetch<AuthResult>('/auth/login', {
         baseURL: apiBase,
         method: 'POST',
         credentials: 'include',
         body: { email, password },
       })
-      user.value = data
+      // Refetch the full CurrentUser (incl. `language`) — AuthResult omits it.
+      await refreshUser()
       return null
     } catch (err: unknown) {
       if (isStatusError(err, 401)) return 'auth.errors.invalidCredentials'
@@ -65,13 +71,14 @@ export const useAuthStore = defineStore('auth', () => {
     username: string,
   ): Promise<string | null> {
     try {
-      const data = await $fetch<AuthResult>('/auth/register', {
+      await $fetch<AuthResult>('/auth/register', {
         baseURL: apiBase,
         method: 'POST',
         credentials: 'include',
         body: { email, password, username },
       })
-      user.value = data
+      // Refetch the full CurrentUser (incl. `language`) — AuthResult omits it.
+      await refreshUser()
       return null
     } catch (err: unknown) {
       if (isStatusError(err, 409)) return 'auth.errors.emailAlreadyUsed'
@@ -109,6 +116,23 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  // Update the report-language preference. Server-side only — does NOT change
+  // the app UI locale (which stays English).
+  async function setLanguage(nextLanguage: 'cs' | 'en'): Promise<boolean> {
+    try {
+      await $fetch('/auth/language', {
+        baseURL: apiBase,
+        method: 'PUT',
+        credentials: 'include',
+        body: { language: nextLanguage },
+      })
+      if (user.value) user.value = { ...user.value, language: nextLanguage }
+      return true
+    } catch {
+      return false
+    }
+  }
+
   async function logout() {
     try {
       await $fetch('/auth/logout', {
@@ -128,11 +152,14 @@ export const useAuthStore = defineStore('auth', () => {
     user,
     isAuthenticated,
     isInitialized,
+    language,
+    isDiscordUser,
     initAuth,
     refreshUser,
     loginWithEmail,
     registerWithEmail,
     changePassword,
+    setLanguage,
     logout,
   }
 })

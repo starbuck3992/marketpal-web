@@ -63,6 +63,13 @@
   background-color: var(--ui-bg);
 }
 
+/* A panel one step darker than the card's `bg-elevated` (mixed halfway toward
+   the page `--ui-bg`) — recessed tiles read as separate without going fully
+   black like `bg-default` would. */
+@utility bg-sunken {
+  background-color: color-mix(in oklab, var(--ui-bg-elevated), var(--ui-bg));
+}
+
 @utility from-base {
   --tw-gradient-from: var(--ui-bg);
 }
@@ -110,6 +117,33 @@
   }
   50% {
     background-position: 0% 50%;
+  }
+}
+
+/* Skeleton placeholder with a sweeping shimmer (lazy-loading state).
+   Base sits on `--ui-bg-accented`; a translucent band sweeps left→right. */
+@utility skeleton-loader {
+  position: relative;
+  overflow: hidden;
+  background-color: var(--ui-bg-accented);
+  &::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    transform: translateX(-100%);
+    background-image: linear-gradient(
+      90deg,
+      transparent,
+      color-mix(in oklab, var(--ui-bg-elevated), white 16%),
+      transparent
+    );
+    animation: skeletonSweep 1.6s ease-in-out infinite;
+  }
+}
+
+@keyframes skeletonSweep {
+  100% {
+    transform: translateX(100%);
   }
 }
 
