@@ -262,6 +262,7 @@
       "description": "Vyber jazyk pro AI reporty a souhrny. Rozhraní aplikace zůstává v angličtině.",
       "english": "Angličtina",
       "czech": "Čeština",
+      "saving": "Ukládání…",
       "saved": "Jazyk reportů byl aktualizován.",
       "failed": "Jazyk se nepodařilo změnit. Zkus to znovu."
     },

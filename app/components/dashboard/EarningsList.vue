@@ -68,7 +68,7 @@
           {{ $t('dashboard.earnings.beatTitle') }}
         </p>
         <div class="grid grid-cols-2 gap-3">
-          <div class="rounded-xl border border-default bg-default p-4">
+          <div class="rounded-xl border border-default bg-sunken p-4">
             <DashboardEarningsMetric
               :label="$t('dashboard.earnings.eps')"
               :reported="row.reported"
@@ -78,7 +78,7 @@
               :format="formatRatio"
             />
           </div>
-          <div class="rounded-xl border border-default bg-default p-4">
+          <div class="rounded-xl border border-default bg-sunken p-4">
             <DashboardEarningsMetric
               :label="$t('dashboard.earnings.revenue')"
               :reported="row.reported"

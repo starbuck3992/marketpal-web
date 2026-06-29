@@ -44,28 +44,39 @@
         <p class="text-xs text-muted mt-1 mb-3">
           {{ $t('settings.language.description') }}
         </p>
-        <UButtonGroup>
-          <UButton
-            :color="auth.language === 'en' ? 'primary' : 'neutral'"
-            :variant="auth.language === 'en' ? 'solid' : 'subtle'"
-            :loading="saving === 'en'"
-            :disabled="!!saving"
-            class="cursor-pointer"
-            @click="choose('en')"
+        <div class="flex items-center gap-3">
+          <UButtonGroup>
+            <UButton
+              :color="auth.language === 'en' ? 'primary' : 'neutral'"
+              :variant="auth.language === 'en' ? 'solid' : 'subtle'"
+              :disabled="!!saving"
+              class="cursor-pointer"
+              @click="choose('en')"
+            >
+              {{ $t('settings.language.english') }}
+            </UButton>
+            <UButton
+              :color="auth.language === 'cs' ? 'primary' : 'neutral'"
+              :variant="auth.language === 'cs' ? 'solid' : 'subtle'"
+              :disabled="!!saving"
+              class="cursor-pointer"
+              @click="choose('cs')"
+            >
+              {{ $t('settings.language.czech') }}
+            </UButton>
+          </UButtonGroup>
+          <!-- Loading lives outside the group so the buttons keep a stable size. -->
+          <span
+            v-if="saving"
+            class="inline-flex items-center gap-1.5 text-xs text-muted"
           >
-            {{ $t('settings.language.english') }}
-          </UButton>
-          <UButton
-            :color="auth.language === 'cs' ? 'primary' : 'neutral'"
-            :variant="auth.language === 'cs' ? 'solid' : 'subtle'"
-            :loading="saving === 'cs'"
-            :disabled="!!saving"
-            class="cursor-pointer"
-            @click="choose('cs')"
-          >
-            {{ $t('settings.language.czech') }}
-          </UButton>
-        </UButtonGroup>
+            <UIcon
+              name="i-lucide-loader-2"
+              class="size-4 animate-spin"
+            />
+            {{ $t('settings.language.saving') }}
+          </span>
+        </div>
       </section>
 
       <!-- Security -->

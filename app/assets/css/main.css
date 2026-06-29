@@ -63,6 +63,13 @@
   background-color: var(--ui-bg);
 }
 
+/* A panel one step darker than the card's `bg-elevated` (mixed halfway toward
+   the page `--ui-bg`) — recessed tiles read as separate without going fully
+   black like `bg-default` would. */
+@utility bg-sunken {
+  background-color: color-mix(in oklab, var(--ui-bg-elevated), var(--ui-bg));
+}
+
 @utility from-base {
   --tw-gradient-from: var(--ui-bg);
 }
