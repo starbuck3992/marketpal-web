@@ -100,9 +100,10 @@ const isWatchlistActive = computed(() => route.path.startsWith('/watchlist'))
 const isCompareActive = computed(() => route.path.startsWith('/compare'))
 const isCalendarActive = computed(() => route.path.startsWith('/calendar'))
 const isGlossaryActive = computed(() => route.path.startsWith('/glossary'))
-const isNotableInvestorsActive = computed(() =>
-  route.path.startsWith('/notable-investors'),
-)
+// Institutional Investors nav is commented out below — re-enable together.
+// const isNotableInvestorsActive = computed(() =>
+//   route.path.startsWith('/notable-investors'),
+// )
 
 const navItems = computed(() => [
   [
@@ -124,12 +125,13 @@ const navItems = computed(() => [
       to: '/watchlist',
       active: isWatchlistActive.value,
     },
-    {
-      label: t('nav.notableInvestors'),
-      icon: 'i-lucide-landmark',
-      to: '/notable-investors',
-      active: isNotableInvestorsActive.value,
-    },
+    // Institutional Investors (13F) — temporarily hidden from the menu.
+    // {
+    //   label: t('nav.notableInvestors'),
+    //   icon: 'i-lucide-landmark',
+    //   to: '/notable-investors',
+    //   active: isNotableInvestorsActive.value,
+    // },
     {
       label: t('nav.compare'),
       icon: 'i-lucide-chart-line',

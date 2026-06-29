@@ -1319,6 +1319,8 @@ export interface DashboardEarnings {
   period: string | null // 'Q1' | 'Q2' | 'Q3' | 'Q4' | 'FY'
   aiSummaryAvailable: boolean
   aiSummaryUnlocked: boolean
+  // Per-user read state (default false). Toggled via POST/DELETE /dashboard/earnings/read.
+  isRead: boolean
 }
 
 export interface DashboardEarningsPage {
@@ -1336,6 +1338,7 @@ export interface DashboardEarningsItem {
   epsSurprisePct: number | null
   revenueSurprisePct: number | null
   aiSummaryAvailable: boolean
+  isRead: boolean
 }
 
 // GET /dashboard/insider → DashboardInsiderPage
@@ -1371,6 +1374,8 @@ export interface DashboardInsider {
   // Shared by all same-day trades of a stock (cache key = stockId + date).
   aiSummaryAvailable: boolean
   aiSummaryUnlocked: boolean
+  // Per-user read state (default false). Toggled via POST/DELETE /dashboard/insider/read.
+  isRead: boolean
 }
 
 export interface DashboardInsiderPage {
@@ -1392,6 +1397,7 @@ export interface DashboardInsiderItem {
   sentimentDirection: SentimentDirection
   transactionValue: number
   aiSummaryAvailable: boolean
+  isRead: boolean
 }
 
 // ─────────────────────────────────────────────────────────────

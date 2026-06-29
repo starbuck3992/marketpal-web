@@ -268,7 +268,7 @@
     "security": {
       "title": "Security",
       "changePassword": "Change password",
-      "discordNote": "You're signed in with Discord — your password is managed there."
+      "discordNote": "You're signed in with Discord - your password is managed there."
     },
     "links": {
       "usage": "Usage",
@@ -765,6 +765,8 @@
     "earnings": {
       "eps": "EPS",
       "revenue": "Revenue",
+      "beatTitle": "Results vs. estimates",
+      "metricsTitle": "Reported fundamentals",
       "estimateLabel": "estimate",
       "estimateShort": "est. {value}",
       "announcement": {
@@ -819,9 +821,13 @@
         "chartUnavailable": "Price chart not available"
       }
     },
+    "read": {
+      "markRead": "Mark as read",
+      "markUnread": "Mark as unread"
+    },
     "ai": {
-      "unlock": "Generate AI analysis · {n} tokens",
-      "generate": "Generate AI analysis · {n} tokens",
+      "unlock": "Explain what happened · {n} tokens",
+      "generate": "Explain what happened · {n} tokens",
       "heading": "AI summary · {ticker}",
       "cost": "Cost: {n} tokens",
       "balance": "Balance: {n}",

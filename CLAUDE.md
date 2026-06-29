@@ -66,6 +66,7 @@ app/
 │   │   ├── ReportSection.vue     # Generic full-report section (every field + YoY)
 │   │   ├── InsiderList.vue       # Insider cards — % of position + price chart visible + AI button
 │   │   ├── InsiderTradeChart.vue # Lazy mini price chart marking one insider trade (reuses useInsiderChart + useInsiderPriceCache)
+│   │   ├── ReadToggle.vue        # Minimal read/unread dot on dashboard cards (toggles via useDashboardRead)
 │   │   ├── AiAnalysis.vue        # Inline AI panel — button → generate/view → content (per-card state)
 │   │   └── AiSummaryContent.vue  # AI body (summary/highlights/pros-cons/verdict)
 │   ├── portfolio/                # Portfolio holdings table (read-only)
@@ -123,6 +124,7 @@ app/
 │   ├── useReportApi.ts           # POST /financials/{type} batch report fetcher (thin)
 │   ├── useEarningsReport.ts      # Earnings detail orchestration (10 key metrics + full 5-section report)
 │   ├── useInsiderPriceCache.ts   # Shared per-ticker historical-price cache for insider charts (union window, dedup)
+│   ├── useDashboardRead.ts       # POST/DELETE /dashboard/{kind}/read — mark dashboard items read/unread
 │   ├── useAiSummaryApi.ts        # Raw /ai/{earnings,insider}/{id}/summary calls
 │   ├── useNotableInvestors.ts    # List of curated 13F investors (/notable-investors)
 │   ├── useNotableInvestor.ts     # Investor detail + available quarters
@@ -162,6 +164,12 @@ i18n/
 ---
 
 ## Architecture Patterns
+
+### Reuse & DRY (FOLLOW THIS)
+
+**When the same logic appears more than twice, make it reusable** — extract it into a composable (or a shared component / util) instead of copy-pasting. When two things are the same, factor out one source of truth rather than maintaining parallel copies.
+
+Worked example: the per-row read/unread **optimistic toggle** (flip `isRead` → `POST`/`DELETE` → revert on failure) was duplicated across the two paged dashboard pages **and** the two overview highlight components. It was lifted into `useDashboardRead(kind)` as a shared `toggleRead(item)`, collapsing every call site to `const { toggleRead } = useDashboardRead('earnings' | 'insider')`. The marker UI is likewise one shared `ReadToggle.vue`, not a per-card reimplementation.
 
 ### Data Flow
 
@@ -363,6 +371,8 @@ Configured in `nuxt.config.ts` via `runtimeConfig.public.apiBase`.
 | GET | `/dashboard/earnings/highlights?watchlistId=&limit=` | `DashboardEarningsItem[]` | useDashboardHighlights (overview) |
 | GET | `/dashboard/insider?watchlistId=&tickers=&page=&limit=` | `DashboardInsiderPage` | useDashboardPaged (insider) |
 | GET | `/dashboard/insider/highlights?watchlistId=&limit=` | `DashboardInsiderItem[]` | useDashboardHighlights (overview) |
+| POST / DELETE | `/dashboard/earnings/read` | `{ count }` | useDashboardRead (mark read / unread; body `{ ids }`) |
+| POST / DELETE | `/dashboard/insider/read` | `{ count }` | useDashboardRead (mark read / unread; body `{ ids }`) |
 | POST/GET | `/ai/earnings/{earningsId}/summary` | `EarningsSummaryContent` / `402 {balance,required}` | AiAnalysis (earnings) |
 | POST/GET | `/ai/insider/{insiderTradeId}/summary` | `InsiderSummaryContent` / `402 {balance,required}` | AiAnalysis (insider) |
 | GET | `/tokens/balance` | `TokenBalance` | useTokenBalance |
@@ -570,11 +580,12 @@ Every data-dependent view follows this template order:
 - **Earnings `id` is not stable across imports** — always pass a freshly-fetched `id` from the current list to `/ai/earnings/{id}/summary`; never persist it. (Insider ids are stable but treated the same.)
 - **Insider AI summary is shared per (stockId, transactionDate)** — one summary covers all of a stock's same-day trades; unlocking one flips `aiSummaryUnlocked` on every same-day row (`dashboard/insider.vue` `markUnlocked`). Overview highlight strips deep-link to `/dashboard/{earnings,insider}?expandId={id}` (the list auto-expands that card if it's on the loaded page).
 - **AI summaries: 402 ≠ 429** — AI POST returns `402 {balance,required}` (handled inline in the per-card `AiAnalysis.vue` → shows balance + `/pricing` CTA + refreshes `useTokenBalance`). The global interceptor only handles 401 (logout) and 429 (`TokenLimitModal`). Generate is premium-gated client-side (`requirePremium()`); free users never POST.
-- **AI analysis is inline per-card, no slideover/teaser** — `AiAnalysis.vue` (per-instance state) renders a bottom button („Vygenerovat AI analýzu · N tokenů" / „Zobrazit AI analýzu" when unlocked); clicking it generates (or GETs) **directly** into loading → content. No blurred teaser (removed; `aiSummarySample.ts` deleted). The old singleton `useAiSummary` + `AiSummaryButton`/`AiSummarySlideover` are gone; `useAiSummaryApi` (thin) stays.
-- **Earnings/insider cards are not body-expandable** — the key content is always visible: earnings show the EPS/Revenue **beat row** (actual vs estimate + surprise %, via `EarningsMetric.vue`) on top, then the 10-metric grid (matched rows); insider shows the price chart. The grid + chart load **lazily per card** via `useElementVisibility` (`EarningsReportMetrics.vue` / `InsiderTradeChart.vue`) — avoids firing key-metrics/ratios + historical-price for every row on page load. Overview deep-link (`?expandId`) scrolls to + briefly ring-highlights the card (no auto-generate).
+- **Dashboard read/unread** — every dashboard item DTO (paged + highlights, earnings + insider) carries `isRead` (default `false`). `useDashboardRead` calls `POST /dashboard/{earnings,insider}/read` (mark read) / `DELETE` (mark unread), body `{ ids }` (max 500) → `{ count }`; state is **per-row** (BE keys `UserId+ItemType+ItemId`). The `<DashboardReadToggle>` dot (solid primary = unread, hollow = read) appears on **both** the paged `EarningsList`/`InsiderList` cards **and** the overview `Highlights{Earnings,Insider}` cards; each owner (the page for paged lists; the Highlights component for the overview — both own a mutable `items` ref) does the optimistic flip + call in `toggleRead` (mirrors `markUnlocked`). On the highlight cards the toggle is a **sibling** of the card `<NuxtLink>` inside a `relative` wrapper (never a `<button>` nested in the `<a>`).
+- **AI analysis is inline per-card, no slideover/teaser** — `AiAnalysis.vue` (per-instance state) renders a bottom button (the generate CTA is "Explain what happened · N tokens" via `dashboard.ai.generate`; an "AI analysis" accordion once unlocked); clicking it generates (or GETs) **directly** into loading → content. No blurred teaser (removed; `aiSummarySample.ts` deleted). The old singleton `useAiSummary` + `AiSummaryButton`/`AiSummarySlideover` are gone; `useAiSummaryApi` (thin) stays.
+- **Earnings/insider cards are not body-expandable** — the key content is always visible: earnings show the EPS/Revenue **beat row** (actual vs estimate + surprise %, via `EarningsMetric.vue`) on top — in darker `bg-default` tiles under a "Results vs. estimates" title — then the 10-metric grid (matched rows) in lighter `bg-accented` tiles under a "Reported fundamentals" title; insider shows the price chart. The grid + chart load **lazily per card** via `useElementVisibility` (`EarningsReportMetrics.vue` / `InsiderTradeChart.vue`) — avoids firing key-metrics/ratios + historical-price for every row on page load. Overview deep-link (`?expandId`) scrolls to + briefly ring-highlights the card (no auto-generate).
 - **Insider price charts share a per-ticker cache** — `useInsiderPriceCache` (shared `useState`) fetches **one** historical-price call per ticker (a window union widened to cover every requested trade), reused across same-ticker cards and re-scrolls; never per-card. `from`/`to` are derived from the trade date (never visibility-gated), so the fetch can't fire with empty params (the old 400). Each chart slices its own ±90/30d window from the cached series; its loading state is derived from whether **its** window has points (not the shared status) so a range-widening refetch doesn't flash an already-rendered chart back to a skeleton.
 - **Metric naming = stock detail (English, hardcoded)** — the stock-detail tabs are the source of truth for any metric label. The 10 earnings key metrics carry hardcoded English `label`s in `config/reportMetrics.ts` mirroring `useIncomeData`/`useCashFlowData`/`useMarginsData` + `keyMetricsConfig.ts` (`Revenue`, `Net Income`, `EPS (Diluted)`, `Gross Margin`, `Operating Margin`, `Free Cash Flow`, `Operating Cash Flow`, `ROE`, `Net Debt/EBITDA`, `P/E`) — **not** i18n. YoY shows a bare colored `+X%` (no "r/r"/"YoY" prefix), matching `FinancialTable`. The full report's generic fields stay humanized English.
-- **Full report = collapsible accordions** — `ReportSection.vue` is a default-collapsed accordion (button + `v-show` + chevron, like `AiAnalysis.vue`). The earnings detail (`dashboard/earnings/[id].vue`) titles its 5 sections via `stockDetail.tabs.*` (income→`financials`, balance→`balanceSheet`, cashFlow→`cashFlow`, keyMetrics→`keyMetrics`, **ratios→`margins`**) to match the stock-detail section names.
+- **Full report = collapsible accordions** — `ReportSection.vue` is a default-collapsed accordion (button + `v-show` + chevron, like `AiAnalysis.vue`). The earnings detail (`dashboard/earnings/[id].vue`) titles its **4** sections via `stockDetail.tabs.*` (income→`financials`, balance→`balanceSheet`, cashFlow→`cashFlow`, keyMetrics→`keyMetrics`). **Ratios are merged into the Key Metrics section** (`{ ...keyMetrics, ...ratios }`) — mirroring the stock detail, whose Key Metrics tab combines both; there is **no** separate "Margins" accordion.
 - **Earnings report batch (`POST /financials/{type}`)** — `data: null` per cell when no report (always guard); `?properties=` nulls non-requested numeric fields (metadata always populated); margins/ratios YoY is **relative %**, not pp; P/E YoY is low-signal (shown value-only). Endpoints currently need **no JWT** (Authorize commented out) but `$api` sends the cookie anyway. `data` reuses the existing `IncomeStatement`/`BalanceSheet`/… types; the full report renders generically off present keys.
 - **`fiscalYear`/`period` null on an earnings row** → no matched report yet → render "report not available", don't call the batch. Highlights items don't carry these keys, so the detail link/expansion comes from the paged list only.
 - **Dashboard components auto-import with the `Dashboard` prefix** — `components/dashboard/ReportMetricsGrid.vue` → `<DashboardReportMetricsGrid>`. An unprefixed tag silently fails to render at runtime (typecheck/build don't flag it).
@@ -588,6 +599,7 @@ Every data-dependent view follows this template order:
 - Sentiment feed (news now live in the News tab on stock detail)
 - Notable Investors advanced widgets that the BE doesn't supply yet: portfolio "profile" radar, portfolio score gauge, buy/sell-behavior gauge, buy/sell activity over time, cross-investor aggregates (most owned / most bought / most sold), follower counts, and per-quarter multi-period performance columns (3Y/5Y/10Y) on the list. All need new BE data/endpoints (QoQ deltas are currently always null).
 - Re-enabled watchlist tiles view (commented out in `watchlist.vue`)
+- Re-enabled Notable / Institutional Investors nav entry (commented out in `layouts/default.vue`; the `/notable-investors*` pages still exist, just unlinked)
 - Sidebar navigation (prepared in layout, currently hidden)
 - Real search suggestions/autocomplete from API
 - Pagination on watchlist / notable-investors lists (dashboard earnings & insider sections are paged via `UPagination`)

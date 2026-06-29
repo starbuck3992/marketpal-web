@@ -268,7 +268,7 @@
     "security": {
       "title": "Zabezpečení",
       "changePassword": "Změnit heslo",
-      "discordNote": "Jsi přihlášen přes Discord — heslo se spravuje tam."
+      "discordNote": "Jsi přihlášen přes Discord - heslo se spravuje tam."
     },
     "links": {
       "usage": "Využití",
@@ -747,6 +747,8 @@
     "earnings": {
       "eps": "EPS",
       "revenue": "Revenue",
+      "beatTitle": "Výsledky vs. odhady",
+      "metricsTitle": "Vykázané fundamenty",
       "estimateLabel": "odhad",
       "estimateShort": "odh. {value}",
       "announcement": {
@@ -801,9 +803,13 @@
         "chartUnavailable": "Graf ceny není k dispozici"
       }
     },
+    "read": {
+      "markRead": "Označit jako přečtené",
+      "markUnread": "Označit jako nepřečtené"
+    },
     "ai": {
-      "unlock": "Vygenerovat AI analýzu · {n} tokenů",
-      "generate": "Vygenerovat AI analýzu · {n} tokenů",
+      "unlock": "Vysvětlit, co se stalo · {n} tokenů",
+      "generate": "Vysvětlit, co se stalo · {n} tokenů",
       "heading": "AI souhrn · {ticker}",
       "cost": "Cena: {n} tokenů",
       "balance": "Zůstatek: {n}",

@@ -9,6 +9,7 @@
       <DashboardInsiderList
         :items="items"
         :mark-unlocked="markUnlocked"
+        :toggle-read="toggleRead"
         :expand-id="expandId"
       />
       <div
@@ -59,6 +60,10 @@ function markUnlocked(row: DashboardInsider) {
     }
   }
 }
+
+// Read state is per-row (unlike the shared same-day AI summary): the toggle flips
+// just this row, optimistically, via useDashboardRead.
+const { toggleRead } = useDashboardRead('insider')
 
 function onPageChange(uiPage: number) {
   setPage(uiPage - 1)

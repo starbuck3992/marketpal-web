@@ -36,52 +36,61 @@
       v-else-if="items.length"
       class="flex gap-3 overflow-x-auto scrollbar-hide pb-1 -mx-1 px-1"
     >
-      <NuxtLink
+      <div
         v-for="item in items"
         :key="item.id"
-        :to="{ path: '/dashboard/earnings', query: { expandId: item.id } }"
-        class="rounded-xl bg-elevated p-3 min-w-[180px] shrink-0 cursor-pointer hover:bg-accented transition-colors"
+        class="relative min-w-[180px] shrink-0"
       >
-        <div class="flex items-center gap-2 mb-2">
-          <StockLogo
-            :symbol="item.ticker"
-            :url="logoFor(item.ticker)"
-            class="size-7! text-xs shrink-0"
-          />
-          <div class="min-w-0">
-            <p class="text-sm font-semibold text-highlighted leading-tight">
-              {{ item.ticker }}
-            </p>
-            <p class="text-[11px] text-dimmed leading-tight">
-              {{ formatDate(item.date) }}
-            </p>
+        <NuxtLink
+          :to="{ path: '/dashboard/earnings', query: { expandId: item.id } }"
+          class="block rounded-xl bg-elevated p-3 cursor-pointer hover:bg-accented transition-colors"
+        >
+          <div class="flex items-center gap-2 mb-2">
+            <StockLogo
+              :symbol="item.ticker"
+              :url="logoFor(item.ticker)"
+              class="size-7! text-xs shrink-0"
+            />
+            <div class="min-w-0">
+              <p class="text-sm font-semibold text-highlighted leading-tight">
+                {{ item.ticker }}
+              </p>
+              <p class="text-[11px] text-dimmed leading-tight">
+                {{ formatDate(item.date) }}
+              </p>
+            </div>
           </div>
-        </div>
-        <dl class="space-y-0.5">
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <dt class="text-muted">
-              {{ $t('dashboard.earnings.eps') }}
-            </dt>
-            <dd
-              class="font-medium tabular-nums"
-              :class="surpriseClass(item.epsSurprisePct)"
-            >
-              {{ item.epsSurprisePct == null ? '—' : formatPct(item.epsSurprisePct) }}
-            </dd>
-          </div>
-          <div class="flex items-center justify-between gap-2 text-xs">
-            <dt class="text-muted">
-              {{ $t('dashboard.earnings.revenue') }}
-            </dt>
-            <dd
-              class="font-medium tabular-nums"
-              :class="surpriseClass(item.revenueSurprisePct)"
-            >
-              {{ item.revenueSurprisePct == null ? '—' : formatPct(item.revenueSurprisePct) }}
-            </dd>
-          </div>
-        </dl>
-      </NuxtLink>
+          <dl class="space-y-0.5">
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <dt class="text-muted">
+                {{ $t('dashboard.earnings.eps') }}
+              </dt>
+              <dd
+                class="font-medium tabular-nums"
+                :class="surpriseClass(item.epsSurprisePct)"
+              >
+                {{ item.epsSurprisePct == null ? '—' : formatPct(item.epsSurprisePct) }}
+              </dd>
+            </div>
+            <div class="flex items-center justify-between gap-2 text-xs">
+              <dt class="text-muted">
+                {{ $t('dashboard.earnings.revenue') }}
+              </dt>
+              <dd
+                class="font-medium tabular-nums"
+                :class="surpriseClass(item.revenueSurprisePct)"
+              >
+                {{ item.revenueSurprisePct == null ? '—' : formatPct(item.revenueSurprisePct) }}
+              </dd>
+            </div>
+          </dl>
+        </NuxtLink>
+        <DashboardReadToggle
+          :read="item.isRead"
+          class="absolute top-2 right-2 z-10"
+          @toggle="() => toggleRead(item)"
+        />
+      </div>
     </div>
 
     <p
@@ -101,6 +110,7 @@ const { items, status, refresh } = useDashboardHighlights<DashboardEarningsItem>
 )
 const { formatDate, formatPct } = useFormatters()
 const { ensureLogos, logoFor } = useStockLogos()
+const { toggleRead } = useDashboardRead('earnings')
 
 // Resolve real logos by ticker (highlights DTOs carry no logoUrl), batched via
 // /stocks?tickers= and shared with the watchlist/portfolio logo cache.

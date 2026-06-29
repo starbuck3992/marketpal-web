@@ -4,9 +4,15 @@
       v-for="row in items"
       :id="`earnings-${row.id}`"
       :key="row.id"
-      class="rounded-xl bg-elevated p-4 space-y-3 transition-shadow"
+      class="relative rounded-xl bg-elevated p-4 space-y-3 transition-shadow"
       :class="{ 'ring-2 ring-primary-500': highlightedId === row.id }"
     >
+      <DashboardReadToggle
+        :read="row.isRead"
+        class="absolute top-3 right-3 z-10"
+        @toggle="() => toggleRead(row)"
+      />
+
       <!-- Header: identity (links to stock) + date / badges -->
       <div class="space-y-2">
         <NuxtLink
@@ -54,37 +60,46 @@
         </div>
       </div>
 
-      <!-- Body: EPS/Revenue beat (always — actual vs estimate + surprise for
-           reported, estimate for upcoming) as raised tiles with extra padding so
-           they read apart from the 10 report metrics for matched reports. -->
-      <div class="grid grid-cols-2 gap-3">
-        <div class="rounded-xl border border-default bg-accented p-4">
-          <DashboardEarningsMetric
-            :label="$t('dashboard.earnings.eps')"
-            :reported="row.reported"
-            :actual="row.epsActual"
-            :estimated="row.epsEstimated"
-            :surprise-pct="row.epsSurprisePct"
-            :format="formatRatio"
-          />
-        </div>
-        <div class="rounded-xl border border-default bg-accented p-4">
-          <DashboardEarningsMetric
-            :label="$t('dashboard.earnings.revenue')"
-            :reported="row.reported"
-            :actual="row.revenueActual"
-            :estimated="row.revenueEstimated"
-            :surprise-pct="row.revenueSurprisePct"
-            :format="(value) => formatCompact(value)"
-          />
+      <!-- Body: EPS/Revenue beat (actual vs estimate + surprise) in darker,
+           titled tiles, then the 10 report metrics under their own title — the
+           two titles + bg contrast keep the beat row apart from the grid. -->
+      <div>
+        <p class="text-[11px] font-medium uppercase tracking-wider text-dimmed mb-2">
+          {{ $t('dashboard.earnings.beatTitle') }}
+        </p>
+        <div class="grid grid-cols-2 gap-3">
+          <div class="rounded-xl border border-default bg-default p-4">
+            <DashboardEarningsMetric
+              :label="$t('dashboard.earnings.eps')"
+              :reported="row.reported"
+              :actual="row.epsActual"
+              :estimated="row.epsEstimated"
+              :surprise-pct="row.epsSurprisePct"
+              :format="formatRatio"
+            />
+          </div>
+          <div class="rounded-xl border border-default bg-default p-4">
+            <DashboardEarningsMetric
+              :label="$t('dashboard.earnings.revenue')"
+              :reported="row.reported"
+              :actual="row.revenueActual"
+              :estimated="row.revenueEstimated"
+              :surprise-pct="row.revenueSurprisePct"
+              :format="(value) => formatCompact(value)"
+            />
+          </div>
         </div>
       </div>
-      <DashboardEarningsReportMetrics
-        v-if="row.reported && row.fiscalYear && row.period"
-        :ticker="row.ticker"
-        :fiscal-year="row.fiscalYear"
-        :period="row.period"
-      />
+      <div v-if="row.reported && row.fiscalYear && row.period">
+        <p class="text-[11px] font-medium uppercase tracking-wider text-dimmed mb-2">
+          {{ $t('dashboard.earnings.metricsTitle') }}
+        </p>
+        <DashboardEarningsReportMetrics
+          :ticker="row.ticker"
+          :fiscal-year="row.fiscalYear"
+          :period="row.period"
+        />
+      </div>
 
       <!-- Footer: inline AI analysis, then full-report link below it.
            Only for reported rows — upcoming earnings can't be generated yet. -->
@@ -127,6 +142,8 @@ const props = defineProps<{
   // Optimistic local flip after an unlock/generate succeeds (the page owns the
   // items ref, so mutating the row here is safe).
   markUnlocked: (row: DashboardEarnings) => void
+  // Toggle the row's read/unread state (optimistic flip + API call live on the page).
+  toggleRead: (row: DashboardEarnings) => void
   // Row id deep-linked from the overview strip → scroll to + briefly highlight.
   expandId?: string | null
 }>()

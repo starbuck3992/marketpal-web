@@ -9,6 +9,7 @@
       <DashboardEarningsList
         :items="items"
         :mark-unlocked="markUnlocked"
+        :toggle-read="toggleRead"
         :expand-id="expandId"
       />
       <div
@@ -54,6 +55,9 @@ const isInitialLoading = computed(
 function markUnlocked(row: DashboardEarnings) {
   row.aiSummaryUnlocked = true
 }
+
+// Per-row read toggle (optimistic flip + persist; shared via useDashboardRead).
+const { toggleRead } = useDashboardRead('earnings')
 
 // UPagination is 1-based; the API is 0-based.
 function onPageChange(uiPage: number) {

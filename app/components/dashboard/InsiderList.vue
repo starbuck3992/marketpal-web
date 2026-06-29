@@ -4,9 +4,15 @@
       v-for="row in items"
       :id="`insider-${row.id}`"
       :key="row.id"
-      class="rounded-xl bg-elevated p-4 space-y-3 transition-shadow"
+      class="relative rounded-xl bg-elevated p-4 space-y-3 transition-shadow"
       :class="{ 'ring-2 ring-primary-500': highlightedId === row.id }"
     >
+      <DashboardReadToggle
+        :read="row.isRead"
+        class="absolute top-3 right-3 z-10"
+        @toggle="() => toggleRead(row)"
+      />
+
       <!-- Header: identity (links to stock) + role + category/form/date + stats -->
       <div class="space-y-2">
         <NuxtLink
@@ -150,6 +156,8 @@ const props = defineProps<{
   // Optimistic flip after unlock/generate. For insider this flips every
   // same-day row of the stock (shared summary), handled by the page.
   markUnlocked: (row: DashboardInsider) => void
+  // Toggle the row's read/unread state (optimistic flip + API call live on the page).
+  toggleRead: (row: DashboardInsider) => void
   // Row id deep-linked from the overview strip → scroll to + briefly highlight.
   expandId?: string | null
 }>()

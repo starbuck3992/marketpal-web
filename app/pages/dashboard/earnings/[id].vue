@@ -132,17 +132,22 @@ function cell(): ReportPeriodRequest {
   return { ticker: ticker.value, fiscalYear: fiscalYear.value as number, period: period.value }
 }
 
-// The five full-report sections, rendered generically off the keys present.
-// Titles mirror the stock-detail tabs (the source of truth for section naming);
-// the ratios report maps to that page's "Margins" tab.
+// The full-report sections, rendered generically off the keys present. Titles
+// mirror the stock-detail tabs. Ratios live under Key Metrics (as on the stock
+// detail, whose Key Metrics tab combines key-metrics + ratios) — merge the two
+// report objects into one section, so there's no separate "Margins" accordion.
 const fullSections = computed(() => {
   const data = report.full.value
+  const keyMetrics = data?.keyMetrics
+  const ratios = data?.ratios
+  const keyMetricsData = (keyMetrics || ratios)
+    ? ({ ...(keyMetrics ?? {}), ...(ratios ?? {}) } as Record<string, unknown>)
+    : null
   return [
     { key: 'income', titleKey: 'stockDetail.tabs.financials', data: (data?.income ?? null) as Record<string, unknown> | null },
     { key: 'balance', titleKey: 'stockDetail.tabs.balanceSheet', data: (data?.balance ?? null) as Record<string, unknown> | null },
     { key: 'cashFlow', titleKey: 'stockDetail.tabs.cashFlow', data: (data?.cashFlow ?? null) as Record<string, unknown> | null },
-    { key: 'keyMetrics', titleKey: 'stockDetail.tabs.keyMetrics', data: (data?.keyMetrics ?? null) as Record<string, unknown> | null },
-    { key: 'ratios', titleKey: 'stockDetail.tabs.margins', data: (data?.ratios ?? null) as Record<string, unknown> | null },
+    { key: 'keyMetrics', titleKey: 'stockDetail.tabs.keyMetrics', data: keyMetricsData },
   ]
 })
 
