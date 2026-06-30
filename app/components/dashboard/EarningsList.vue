@@ -144,6 +144,8 @@ const props = defineProps<{
   markUnlocked: (row: DashboardEarnings) => void
   // Toggle the row's read/unread state (optimistic flip + API call live on the page).
   toggleRead: (row: DashboardEarnings) => void
+  // Mark the row read when the user opens its detail (page-owned, idempotent).
+  markReadOnOpen: (row: DashboardEarnings) => void
   // Row id deep-linked from the overview strip → scroll to + briefly highlight.
   expandId?: string | null
 }>()
@@ -152,7 +154,12 @@ const { t } = useI18n()
 const { formatDate, formatRatio, formatCompact } = useFormatters()
 const { ensureLogos, logoFor } = useStockLogos()
 
-const highlightedId = ref<string | null>(null)
+// Deep-link scroll-to + highlight (shared with the insider list).
+const { highlightedId } = useDashboardExpand(
+  'earnings',
+  toRef(props, 'expandId'),
+  toRef(props, 'items'),
+)
 
 function announcementLabel(announcementTime: string | null) {
   if (announcementTime === 'bmo') return t('dashboard.earnings.announcement.bmo')
@@ -161,6 +168,7 @@ function announcementLabel(announcementTime: string | null) {
 }
 
 function openDetail(row: DashboardEarnings) {
+  props.markReadOnOpen(row)
   navigateTo({
     path: `/dashboard/earnings/${row.id}`,
     query: {
@@ -179,25 +187,6 @@ watch(
   () => props.items,
   items => {
     if (items?.length) ensureLogos(items.map(item => item.ticker))
-  },
-  { immediate: true },
-)
-
-// Deep-link from the overview strip: scroll to the card + briefly highlight it
-// (metrics are already visible, so there is nothing to expand).
-watch(
-  () => [props.expandId, props.items] as const,
-  ([id]) => {
-    if (!id || !props.items.some(item => item.id === id)) return
-    nextTick(() => {
-      const element = document.getElementById(`earnings-${id}`)
-      if (!element) return
-      element.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      highlightedId.value = id
-      setTimeout(() => {
-        if (highlightedId.value === id) highlightedId.value = null
-      }, 2000)
-    })
   },
   { immediate: true },
 )

@@ -494,7 +494,7 @@
       "pressReleases": "Tiskové zprávy"
     },
     "ttm": {
-      "title": "Klíčové metriky (TTM)",
+      "title": "TTM přehled",
       "groups": {
         "valuation": "Valuace",
         "margins": "Marže",
@@ -771,7 +771,6 @@
       "detail": {
         "title": "Detail earnings",
         "back": "Zpět",
-        "keyMetrics": "Klíčové metriky",
         "fullReport": "Celý report",
         "showFull": "Zobrazit celý report",
         "reportUnavailable": "Report zatím není k dispozici",
