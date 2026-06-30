@@ -166,7 +166,12 @@ const { t } = useI18n()
 const { formatDate, formatInteger, formatCompact, formatPercent } = useFormatters()
 const { ensureLogos, logoFor } = useStockLogos()
 
-const highlightedId = ref<string | null>(null)
+// Deep-link scroll-to + highlight (shared with the earnings list).
+const { highlightedId } = useDashboardExpand(
+  'insider',
+  toRef(props, 'expandId'),
+  toRef(props, 'items'),
+)
 
 function categoryColor(category: string) {
   return CATEGORY_COLORS[category as InsiderCategory] ?? CATEGORY_COLORS.Other
@@ -190,24 +195,6 @@ watch(
   () => props.items,
   items => {
     if (items?.length) ensureLogos(items.map(item => item.ticker))
-  },
-  { immediate: true },
-)
-
-// Deep-link from the overview strip: scroll to the card + briefly highlight it.
-watch(
-  () => [props.expandId, props.items] as const,
-  ([id]) => {
-    if (!id || !props.items.some(item => item.id === id)) return
-    nextTick(() => {
-      const element = document.getElementById(`insider-${id}`)
-      if (!element) return
-      element.scrollIntoView({ behavior: 'smooth', block: 'center' })
-      highlightedId.value = id
-      setTimeout(() => {
-        if (highlightedId.value === id) highlightedId.value = null
-      }, 2000)
-    })
   },
   { immediate: true },
 )

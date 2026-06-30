@@ -44,10 +44,11 @@
     />
 
     <template v-else>
-      <!-- Key metrics -->
+      <!-- Reported fundamentals (the curated 10-metric snapshot) — named to match
+           the earnings card and avoid clashing with the "Key Metrics" accordion. -->
       <section>
         <h2 class="text-sm font-semibold text-highlighted mb-3">
-          {{ $t('dashboard.earnings.detail.keyMetrics') }}
+          {{ $t('dashboard.earnings.metricsTitle') }}
         </h2>
         <DashboardReportMetricsGrid
           :data="report.keyMetrics.value"

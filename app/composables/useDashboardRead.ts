@@ -43,5 +43,17 @@ export function useDashboardRead(kind: DashboardReadKind) {
     }
   }
 
-  return { markRead, markUnread, toggleRead }
+  // Mark an item read when it's opened (idempotent — no-op if already read).
+  // Optimistic; revert on failure.
+  async function markReadOnOpen(item: ReadableDashboardItem) {
+    if (item.isRead) return
+    item.isRead = true
+    try {
+      await markRead([item.id])
+    } catch {
+      item.isRead = false
+    }
+  }
+
+  return { markRead, markUnread, toggleRead, markReadOnOpen }
 }

@@ -512,7 +512,7 @@
       "pressReleases": "Press releases"
     },
     "ttm": {
-      "title": "Key metrics (TTM)",
+      "title": "TTM snapshot",
       "groups": {
         "valuation": "Valuation",
         "margins": "Margins",
@@ -789,7 +789,6 @@
       "detail": {
         "title": "Earnings detail",
         "back": "Back",
-        "keyMetrics": "Key metrics",
         "fullReport": "Full report",
         "showFull": "Show full report",
         "reportUnavailable": "Report not available yet",

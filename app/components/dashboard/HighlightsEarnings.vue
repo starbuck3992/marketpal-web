@@ -44,6 +44,7 @@
         <NuxtLink
           :to="{ path: '/dashboard/earnings', query: { expandId: item.id } }"
           class="block rounded-xl bg-elevated p-3 cursor-pointer hover:bg-accented transition-colors"
+          @click="markReadOnOpen(item)"
         >
           <div class="flex items-center gap-2 mb-2">
             <StockLogo
@@ -110,7 +111,7 @@ const { items, status, refresh } = useDashboardHighlights<DashboardEarningsItem>
 )
 const { formatDate, formatPct } = useFormatters()
 const { ensureLogos, logoFor } = useStockLogos()
-const { toggleRead } = useDashboardRead('earnings')
+const { toggleRead, markReadOnOpen } = useDashboardRead('earnings')
 
 // Resolve real logos by ticker (highlights DTOs carry no logoUrl), batched via
 // /stocks?tickers= and shared with the watchlist/portfolio logo cache.

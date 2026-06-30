@@ -10,6 +10,7 @@
         :items="items"
         :mark-unlocked="markUnlocked"
         :toggle-read="toggleRead"
+        :mark-read-on-open="markReadOnOpen"
         :expand-id="expandId"
       />
       <div
@@ -56,8 +57,8 @@ function markUnlocked(row: DashboardEarnings) {
   row.aiSummaryUnlocked = true
 }
 
-// Per-row read toggle (optimistic flip + persist; shared via useDashboardRead).
-const { toggleRead } = useDashboardRead('earnings')
+// Per-row read toggle + mark-read-on-open (shared via useDashboardRead).
+const { toggleRead, markReadOnOpen } = useDashboardRead('earnings')
 
 // UPagination is 1-based; the API is 0-based.
 function onPageChange(uiPage: number) {
