@@ -38,10 +38,10 @@ app/
 │   ├── portfolio.vue             # User holdings (tickers only) — read-only Price/Change 1D + CSV-import notice (English UI)
 │   ├── usage.vue                 # Token balance + monthly consumption (linked from settings)
 │   ├── settings.vue              # Settings hub — report-language toggle + change password; links to /usage, /pricing
-│   ├── notable-investors/        # index.vue (list, free) + [slug].vue (detail, premium-gated)
-│   └── stocks/[symbol].vue       # Stock detail + financial tabs + Notable Investors tab
+│   ├── investors/                # index.vue (13F super-investor list) + [slug].vue (detail)
+│   └── stocks/[symbol].vue       # Stock detail; views grouped under 4 top-level tabs (Financials / Analysts / Ownership / News) + a chip sub-row, lazy-mounted via activatedTabs
 ├── layouts/
-│   ├── default.vue               # UDashboard shell + navbar + search
+│   ├── default.vue               # UDashboard shell + navbar + search (sidebar resizable; narrow by default — defaultSize 12, min 10, max 22)
 │   └── landing.vue               # Minimal fullscreen wrapper
 ├── components/
 │   ├── Search.vue                # Debounced stock search (UDashboardSearch)
@@ -75,19 +75,7 @@ app/
 │   ├── stock/                    # Stock detail page widgets (Heading, tabs, picker)
 │   │   ├── NewsTab.vue           # News tab — LatestNews + PressReleases side by side
 │   │   ├── TtmSidebar.vue        # Sidebar with 11 TTM metrics (valuation/margins/returns)
-│   │   ├── NotableInvestorsTab.vue # Tab — curated investors holding this stock
 │   │   └── ...                   # Financial tabs, LatestNews, PressReleases, …
-│   ├── notable/                  # Notable Investors (13F) — list, detail, panels
-│   │   ├── InvestorTable.vue     # Desktop list table (sorted by capital)
-│   │   ├── InvestorMobileCard.vue # Mobile list card
-│   │   ├── InvestorAvatar.vue    # Initials circle tinted with BE avatarColor
-│   │   ├── Detail.vue            # Detail orchestrator (fetch + layout)
-│   │   ├── Hero.vue              # Avatar, stats, Top 5 positions
-│   │   ├── Bio.vue               # bioCs/bio with read-more clamp
-│   │   ├── PerformanceSummary.vue # 1Y/3Y/5Y/since + vs S&P cards
-│   │   ├── SectorAllocation.vue  # CSS bars + ECharts donut toggle
-│   │   ├── PositionsTable.vue    # Paginated positions + quarter switcher
-│   │   └── LockedState.vue       # Premium gate for the detail page
 │   ├── watchlist/
 │   │   ├── Card.vue              # Grid card (logo, change, price) — view temporarily disabled
 │   │   ├── TableView.vue         # Stocks view: search + column multiselect; table (lg+) / cards (mobile)
@@ -127,10 +115,6 @@ app/
 │   ├── useDashboardRead.ts       # POST/DELETE /dashboard/{kind}/read — toggleRead + markReadOnOpen
 │   ├── useDashboardExpand.ts     # ?expandId deep-link: scroll target card to centre + ring-highlight (shared by earnings/insider lists)
 │   ├── useAiSummaryApi.ts        # Raw /ai/{earnings,insider}/{id}/summary calls
-│   ├── useNotableInvestors.ts    # List of curated 13F investors (/notable-investors)
-│   ├── useNotableInvestor.ts     # Investor detail + available quarters
-│   ├── useInvestorPortfolio.ts   # Paginated quarter portfolio snapshot
-│   ├── useStockNotableInvestors.ts # Investors holding a given stock (stock panel)
 │   ├── useTtmFormat.ts           # formatTtmValue — ×100 rule for ratio percentages
 │   ├── useWatchlistReport.ts     # State + orchestration for weekly report
 │   ├── useWatchlistReportApi.ts  # Raw report endpoint calls
@@ -360,11 +344,6 @@ Configured in `nuxt.config.ts` via `runtimeConfig.public.apiBase`.
 | POST | `/reports/watchlist/{watchlistId}/weekly` | `GenerateWatchlistReportResponse` | generate weekly report |
 | GET | `/reports/watchlist/{watchlistId}` | `ReportSummary[]` | list reports for watchlist |
 | GET | `/reports/{id}` | `GetReportResponse` | fetch report detail |
-| GET | `/notable-investors` | `NotableInvestorListItem[]` | useNotableInvestors (list page) |
-| GET | `/notable-investors/{slug}` | `NotableInvestorDetail` | useNotableInvestor (detail hero + preview) |
-| GET | `/notable-investors/{slug}/quarters` | `Quarter[]` | useNotableInvestor (quarter switcher) |
-| GET | `/notable-investors/{slug}/portfolio?year=&quarter=&page=&limit=` | `PortfolioSnapshot` | useInvestorPortfolio (positions) |
-| GET | `/stocks/{ticker}/notable-investors` | `StockNotableInvestors` | useStockNotableInvestors (stock panel) |
 | GET | `/portfolio` | `PortfolioHolding[]` | usePortfolio (holdings) |
 | POST | `/portfolio/stocks` | `AddStocksToPortfolioResponse` | add tickers to portfolio |
 | DELETE | `/portfolio/stocks` | `RemoveStocksFromPortfolioResponse` | remove tickers from portfolio |
@@ -382,6 +361,20 @@ Configured in `nuxt.config.ts` via `runtimeConfig.public.apiBase`.
 | POST | `/financials/cash-flow-statements?properties=` | `ReportItem<CashFlowStatement>[]` | useReportApi (earnings detail) |
 | POST | `/financials/key-metrics?properties=` | `ReportItem<KeyMetrics>[]` | useReportApi (earnings detail) |
 | POST | `/financials/ratios?properties=` | `ReportItem<Ratios>[]` | useReportApi (earnings detail) |
+| GET | `/investors?featured=&page=&pageSize=&orderBy=&filter=` | `PagedList<InvestorListItem>` | investors list (Gridify) |
+| GET | `/investors/{slug}` | `InvestorDetail` | investor detail header |
+| GET | `/investors/{slug}/quarters` | `InvestorQuarter[]` | quarter picker |
+| GET | `/investors/{slug}/holdings?year=&quarter=&orderBy=` | `HoldingsSnapshot` | holdings table + allocation donut |
+| GET | `/investors/{slug}/holdings/{ticker}` | `InvestorHoldingDetail` | holding-detail drawer + transactions |
+| GET | `/investors/{slug}/transactions?page=&pageSize=&orderBy=` | `PagedList<InvestorTransaction>` | investor-detail Activity feed (all quarters) |
+| GET | `/investors/{slug}/performance` | `InvestorPerformance` | performance / vs-S&P500 bars |
+| GET | `/stocks/{ticker}/investors` | `StockInvestors` | stock-detail institutional holders tab |
+
+> Investors module is the canonical 13F super-investor API (route `/investors`),
+> (the legacy `notable-investors` module was deleted on FE and BE). All
+> endpoints are JWT-only and serialize camelCase. List items still lack top-N
+> positions / portfolio value / QoQ-YoY deltas (FE degrades gracefully — see
+> Investors Module note below).
 
 ### Type Models (`types/api-models.ts`)
 
@@ -419,15 +412,6 @@ Configured in `nuxt.config.ts` via `runtimeConfig.public.apiBase`.
 | `GenerateWatchlistReportResponse` | 2 | POST response (id + body) |
 | `GetReportResponse` | 2 | GET report response (type + content) |
 | `ReportType` | const | `'WatchlistWeekly'` discriminator |
-| `NotableInvestorListItem` | 11 | 13F investor list row (capital, positions, 1Y) |
-| `NotableInvestorDetail` | 11 | Investor detail (bio EN/CS + performance + latest snapshot) |
-| `InvestorPerformance` | 14 | Returns 1Y/3Y/5Y/since + excess vs SPY (all nullable) |
-| `Quarter` | 2 | `{ year, quarter }` available-quarters tuple |
-| `PortfolioSnapshot` | 5 | One quarter: paginated positions + full sectors |
-| `Position` | 10 | 13F holding (derived QoQ/isNew/… always null) |
-| `Sector` | 6 | Industry allocation (EN/CS title + 0–100 weight) |
-| `StockNotableInvestors` | 3 | Investors holding a stock (year, quarter, investors) |
-| `StockNotableInvestorPosition` | 13 | One holder of a stock (shares, valueUsd, weightPct) |
 | `PortfolioHolding` | 3 | Portfolio row (ticker, companyName, logoUrl) |
 | `AddStocksToPortfolioResponse` | 2 | `{ addedCount, notFoundTickers }` |
 | `RemoveStocksFromPortfolioResponse` | 1 | `{ removedCount }` |
@@ -442,6 +426,15 @@ Configured in `nuxt.config.ts` via `runtimeConfig.public.apiBase`.
 | `InsiderSummaryContent` | 5 | AI insider summary (last field `sentiment`) |
 | `InsufficientTokensError` | 2 | 402 body `{ balance, required }` |
 | `TokenBalance` | 3 | `{ balance, monthlyAllocation, resetsAt: string \| null }` |
+| `PagedList<T>` | 5 | Generic Gridify paged envelope (items + paging) |
+| `InvestorListItem` | 11+ | Investor list card (incl. optional BE-enrich fields) |
+| `InvestorDetail` | 12 | Investor profile header |
+| `InvestorQuarter` | 3 | `{ year, quarter, label }` reported quarter |
+| `InvestorPerformance` | 14 | Scalar returns incl. `perfVsSpy*` |
+| `HoldingsSnapshot` / `FilerHolding` / `FilerSector` | — | Quarterly holdings + sector allocation |
+| `InvestorHoldingDetail` / `FilerHoldingTransaction` | — | Single holding + per-quarter activity |
+| `InvestorTransaction` | 17 | One changed holding in one quarter, flattened across the whole portfolio (Activity feed) |
+| `StockInvestors` / `StockInvestorPosition` | — | Institutional holders of a stock |
 | `FinancialTableRow` | dynamic | Table row with `_chartData` for inline charts (in `types/index.ts`) |
 | `FinancialTableColumn` | 2 | `accessorKey` + `header` (in `types/index.ts`) |
 | `FinancialPeriod` | — | `'FY' \| 'quarter' \| 'Q1' \| 'Q2' \| 'Q3' \| 'Q4'` (in `types/index.ts`) |
@@ -505,10 +498,11 @@ Charts: `BarChart`, `AreaChart` (from nuxt-charts / vue-chrts)
 
 ## SSR & Performance
 
-- **SSR enabled** globally (`ssr: true`)
+- **SSR enabled** globally (`ssr: true`) — but effectively only for the public marketing/auth chrome. **Every API endpoint is JWT-only (by decision — nothing is public)**, so no page SSRs real data.
 - **Prerendered**: `/` (redirect page)
-- **SSR routes**: `/stocks/**`
-- **Financial data**: always `server: false` (client-side only)
+- **Client-only routes** (`ssr: false` routeRules): `/stocks/**`, `/dashboard(/**)`, `/portfolio`, `/investors(/**)` — all authed data pages. SSR could only render a logged-in user's content (via the cookie-forwarding `$api` interceptor) and an error shell for anyone else, so they render client-side.
+- **All data fetching is client-side**: every `useLazyAPI` call passes `server: false`; imperative `$api` composables guard with `import.meta.server`/`import.meta.client` returns or empty-input no-ops. The only SSR fetch left is `auth.ts initAuth` (`/auth/me`, cookie-forwarded) from the route middleware.
+- **State ladders treat `idle` like `pending`** (skeleton/spinner) so a client-only page's first frame never flashes an error/empty state.
 - **Image optimization**: WebP format, quality 85, responsive via `@nuxt/image`
 - **Nitro**: `compressPublicAssets: true`, `minify: true`
 - **Chart transitions**: 300-600ms duration
@@ -554,10 +548,11 @@ Every data-dependent view follows this template order:
 - **No Pinia stores exist** — only the persistence plugin is registered. State lives in composables and component refs.
 - **`usePopularStocks` is hardcoded** — returns static array of 6 tickers (AAPL, MSFT, GOOGL, AMZN, NVDA, TSLA). Not fetched from API.
 - **`UserMenu.vue` is real auth** — shows the authed user (name/avatar/plan from `authStore`); the menu is just **Settings** (→`/settings`) + **Log out**. All other account actions live on `/settings`.
-- **App is English-only** — i18n `defaultLocale: 'en'` + `detectBrowserLanguage: false` (ignores browser/`i18n_redirected` cookie); `useFormatters`/`useTimeAgo` hardcode `'en-US'` and `calendar.vue` uses `'en'`, so numbers (`$111.2B`, dot decimal — never `mld.`/`mil.`) and dates (`Apr 30, 2026`, worded) are always English regardless of any preference. `<UApp :locale="en">`; `htmlAttrs.lang: 'en'`; `notable/Detail.vue` always shows the English bio.
+- **App is English-only** — i18n `defaultLocale: 'en'` + `detectBrowserLanguage: false` (ignores browser/`i18n_redirected` cookie); `useFormatters`/`useTimeAgo` hardcode `'en-US'` and `calendar.vue` uses `'en'`, so numbers (`$111.2B`, dot decimal — never `mld.`/`mil.`) and dates (`Apr 30, 2026`, worded) are always English regardless of any preference. `<UApp :locale="en">`; `htmlAttrs.lang: 'en'`.
 - **Report language ≠ UI language** — the Settings toggle calls `auth.setLanguage('en'|'cs')` → `PUT /auth/language`, a **server-side** preference the BE uses to localize AI reports/summaries (FE sends no language param when generating). It does **not** call `setLocale` — the UI stays English. Read via `auth.language` (from `CurrentUser.language`, BE default `'cs'`).
 - **Discord users can't change password** — `auth.isDiscordUser` (`= !!user.discordId`); `/settings` hides the change-password button and shows a note (the BE rejects passwordless accounts regardless). `login`/`register` call `refreshUser()` so `user` is always the full `CurrentUser` (incl. `language`).
-- **Czech still remains in `app/data/glossary.ts` + `components/landing/*` + SEO `<head>` meta** — these are content/marketing (glossary definitions, the pre-auth landing, brand "Chytrá Opice") and were left as-is; translate separately if the whole surface must be English.
+- **Glossary is bilingual in-data** — `app/data/glossary.ts` carries `definition` (cs) + `definitionEn` (and `formula`/`formulaEn`, `example`/`exampleEn`); `glossary.vue` picks by locale (cs → Czech, anything else → English) and `useGlossarySearch` searches both languages. 51 terms incl. the `investing` category (13F, AUM, institutional investor, turnover, holding period, portfolio weight, insider trading, benchmark). Czech still remains in `components/landing/*` + SEO `<head>` meta (marketing content, left as-is).
+- **Page-header convention** — content pages use wrapper `p-4 sm:p-6`, header block `mb-4 sm:mb-6` with `h1.text-2xl sm:text-3xl font-bold text-highlighted tracking-tight` + subtitle `p.text-sm text-muted mt-1` (see calendar/compare/investors/glossary). The narrow "focused" pages (usage, pricing) keep their `mx-auto max-w-* px-4 py-8 sm:py-12` wrappers but share the same h1 typography.
 - **`index.vue` redirects to `/coming-soon`** — change to `/dashboard` when launching the main app.
 - **`/home` is gone → `/dashboard`** — the old popular-stocks `home.vue` was removed; `routeRules` redirects `/home` → `/dashboard` and the post-login redirect (middleware + `AuthCard`) targets `/dashboard`. The dashboard is the personalized home.
 - **`/dashboard/**` + `/portfolio` are `ssr: false`** — they are personalized and source/localStorage-driven, so they render client-side only (set in `nitro.routeRules`). This avoids hydration mismatch from the persisted source selection.
@@ -571,10 +566,9 @@ Every data-dependent view follows this template order:
 - **BE binds `string[]` query params from comma-separated values** — a global `CommaSeparatedArrayModelBinder` on the BE accepts `?tickers=AAPL,MSFT` and `?properties=a,b`.
 - **Watchlist tiles view is commented out** — grid view + ViewToggle in `watchlist.vue` are temporarily disabled; the table is the only view. The code is kept commented for re-enabling.
 - **Charts are ECharts, not vue-chrts** — the app uses `nuxt-echarts` via `DeferredChart.vue` (`<DeferredChart :option height />`, lazy via IntersectionObserver). Build the `ECOption` object directly. A chart **type must be registered** in `nuxt.config.ts` `echarts.charts` or it fails typecheck and won't render (e.g. `PieChart` was added for the sector donut). CLAUDE.md previously mislabeled this as nuxt-charts.
-- **Notable Investors money is whole USD** — `valueUsd`, `portfolioSize`, `shares` are whole units; format with `formatCompact(v, 'USD')`. `weightPct` and sector `weight` are already 0–100 percentages — use `formatPercent` directly, **no ×100** (unlike the TTM ratio rule).
-- **Notable Investors derived fields are always null** — `changeQoQPct`, `isNew`, `isSoldOut`, `firstAddedQuarter` on positions are not computed by the sync; render a dash / hide the column, never `0`/`false`.
-- **Notable Investor detail is premium-gated client-side** — `notable-investors/[slug].vue` renders `NotableDetail` only when `usePremiumGate().isPremium()`, else `NotableLockedState`; the content component (and its fetch) never mounts for free users. The list page is free for any logged-in user. The stock panel tab guards on `auth.isAuthenticated` (stock pages are public) so a logged-out visitor never triggers the 401 interceptor.
-- **All `/notable-investors*` + `/stocks/{t}/notable-investors` require auth** — the global `auth.global.ts` middleware already forces login for every non-public route, so these never render logged-out; the cookie is attached automatically by `$api`.
+- **Investors money is whole USD** — `valueUsd`, `assetsUnderManagement`, `shares` are whole units; format with `formatCompact(v, 'USD')`. `weightPct` and sector `weight` are already 0–100 percentages — use `formatPercent` directly, **no ×100** (unlike the TTM ratio rule).
+- **Stock pages are not public** — the whole `StocksController` is `[Authorize]`-gated, and it was **decided the API stays private**; `/stocks/**` is therefore `ssr: false` like every other authed page.
+- **The legacy `notable-investors` module was fully deleted** (FE pages/components/composables/types + BE) — the `/investors` module is the only 13F feature. Don't resurrect `NotableInvestor*` types or `/notable-investors` endpoints.
 - **`useStockQuotes` / `useStockTtm` are source-agnostic** — keyed purely by a `Ref<string[]>` of tickers (local `ref`, not shared `useState`), so the watchlist and portfolio tables each get their own instance safely. (Renamed from `useWatchlist*`.) **The portfolio no longer uses `useStockTtm`** — it shows Price + Change 1D only; the watchlist still does.
 - **Portfolio is intentionally minimal & English** — Price + Change 1D columns only (no TTM, no column toggle, no editable cells) + an info notice that CSV import is planned and holdings currently power the dashboard. All copy is English via `portfolio.*` i18n keys whose values are **identical in `cs.json` and `en.json`**, so the page reads English regardless of the active locale while the watchlist stays Czech. Don't reach for shared `watchlist.*` keys here.
 - **Dashboard source 404 ≠ empty** — a deleted/unowned `watchlistId` returns 404 for the whole section endpoint; `useDashboardList` catches it and calls `useDashboardSource().resetToPortfolio()` (+ refetch). A valid-but-empty source returns 200 with `items: []` → empty state. Never conflate the two.
@@ -592,18 +586,37 @@ Every data-dependent view follows this template order:
 - **Dashboard components auto-import with the `Dashboard` prefix** — `components/dashboard/ReportMetricsGrid.vue` → `<DashboardReportMetricsGrid>`. An unprefixed tag silently fails to render at runtime (typecheck/build don't flag it).
 - **Insider `price`/`transactionValue` of `0` is correct data** — RSU/option/award/gift lines carry no cash price. Render the category badge + share count, **never "$0"** (`InsiderList` shows value only when `price > 0`). Earnings surprise `null` → "—", never "0%".
 - **No Prettier config → `format`/`format:check` conflict with ESLint stylistic** — the repo enforces style via ESLint (`semi: false`, single quotes) and has no `.prettierrc`, so `prettier` defaults disagree and flag nearly every file (incl. untouched ones). **Don't run `npm run format`** on `.ts`/`.vue` (it would add semicolons); rely on `npm run lint:fix`. Prettier is fine for `.json` only.
+- **ECharts chart/component registration** — only chart types listed in `nuxt.config.ts ▸ echarts.charts` render AND get included in the global `ECOption` type (`PieChart` added for the allocation donut). Adding a new chart type (e.g. candlestick) requires updating that array. **Use the global `ECOption` type unqualified — do NOT `import { ECOption } from 'echarts'`** (that import is broken; it's a global from nuxt-echarts).
+- **Investors module data gaps (pending BE)** — `InvestorListItem` does not yet return `topPositions`, `portfolioValueUsd`, `changeQoQPct/changeYoYPct`, or `perfVsSpySinceInception`/`trackRecordYears`; cards and the track-record scatter consume these as optional and degrade gracefully (the scatter shows an empty state until both scatter fields land — `perfVsSpySinceInception` already exists in `FilerPerformance`, just expose it + a track-record length on the list item). No performance time-series exists (per-investor vs-S&P500 is scalar 1Y/3Y/5Y/inception bars) — this blocks an aggregate investors-vs-S&P500 chart. The stock-tab **institutional-ownership trend** chart (`OwnershipTrendChart`, value/holders toggle) is **FE-built and wired** to a BE-pending `GET /stocks/{ticker}/investors/history` (per-quarter `{ holdersCount, totalShares, totalValueUsd, pctHeldByInstitutions? }`); the composable swallows a 404 and synthesizes an ~8-quarter **demo series from the current snapshot** (real holder count + total value for that stock, flagged with a "Demo data" badge) so the chart is demoable until the endpoint ships (the per-quarter FilerHolding rows already exist, so it's a pure aggregate query — no shares-outstanding needed unless you also want the `%`). `StockInvestorPosition.ownershipPct` and `StockInvestors.pctHeldByInstitutions` are **FE-wired as optional** (the stock tab shows a "Held by institutions" header stat + a "% owned" column **only when present**); still pending BE (needs a shares-outstanding join). Reported-price-at-filing and 52-week range are also not on the holdings payload.
+
+---
+
+## Investors Module
+
+Canonical 13F super-investor feature (`/investors` API). Mirrors alocano.cz cards + stablebread track-record concept.
+
+> **BE work guide:** everything the backend still owes this module (new endpoints, DTO enrichments, priorities, exact contracts + why) is specified in `marketpal-api/docs/frontend/investors-module.md`. FE consumes every listed field as optional and lights up automatically when BE ships it.
+
+- **Pages**: `app/pages/investors/index.vue` (a collapsible `TrackRecordChart` scatter [excess-return vs track-record, StableBread-style, lazy-mounted]; cards ↔ table, search, sort, pagination) and `app/pages/investors/[slug].vue` — heading (stock-detail-style: big AUM main value + colored 1Y line, then a flex-wrap row of icon **pills** — style / positions / options / turnover / avg-hold / quarter / related managers); an always-visible two-column **overview band** (`Overview.vue` = allocation donut | performance-vs-S&P, `md:grid-cols-2`); then **full-width** `Holdings | Activity` tabs. A slim `UBreadcrumb` (`Investoři › {name}`) sits above the heading and doubles as the way back to the list (no standalone back-link). The **`QuarterPicker` lives in the Holdings tab's control bar** (with the sort select, `sticky top-0` so it stays reachable while scrolling), not at the page top. `HoldingsList` is a **rich, full-width `UTable`** (columns, importance-ordered: identity · %-of-portfolio · recent-activity · value (`currentValueUsd ?? snapshotValueUsd`) · vs-buy · shares · avg-buy · **reported price** (FE-derived `snapshotValueUsd/shares`, ≈) · current price · **vs. reported** (colored `(current−rep)/rep`); responsive hiding via each column's `meta.class` `hidden md:table-cell`; `column-pinning: { left: ['stock'] }`); **no search/filter chips on holdings** — deliberately not cloning alocano's filter bar; a row click **expands an inline accordion** via `v-model:expanded` + the `#expanded` slot (single-open, keyed by row id, reset on snapshot reload) rendering `HoldingExpanded` (price chart + trades side-by-side: chart & key stats left, scrollable latest-trades list right) — no side panel/slideover. Activity-feed rows **navigate to the stock page** (`/stocks/{ticker}`).
+- **Composables**: `useInvestors` (list + `INVESTOR_SORTS` + `toggleOrderBy`), `useInvestorProfile` (detail+quarters+performance, owns selected-quarter cursor), `useInvestorHoldings(slug, year, quarter, { filter?, defaultOrderBy? })` (snapshot + sectors + `HOLDINGS_SORTS`), `useInvestorTransactions(slug)` (paged cross-stock transaction feed + `TRANSACTION_SORTS` + `TRANSACTIONS_PAGE_SIZE`, powers the **Activity** tab), `useInvestorHolding` (single-holding detail + transactions, used by the panel), `useStockInvestors` (stock tab).
+- **Components**: `app/components/investor/*` (`Card` [centered avatar + AUM/positions + top-position ticker chips + QoQ/1Y footer, alocano-style], `TableView`, `SortHeader`, `Heading`, `Avatar` [initials — no photo URL in API], `StyleBadge`, `ChangePill`, `ActivityLabel` [StableBread-style "Recent Activity" — Add/Reduce share-count % computed FE-side from `shares`/`sharesDelta`; renders nothing for an unchanged hold], `QuarterPicker`, `AllocationDonut`, `PerformanceChart`, `Overview` [allocation + performance, the always-visible two-column overview band], content-aligned skeletons (`GridSkeleton` [cards], `ListSkeleton` [table rows], `DetailSkeleton` [heading + overview + list]), `HoldingsList` [rich full-width `UTable`; row click → `#expanded` accordion] + `TransactionList` [quarter-grouped feed, `@select` → stock page], `HoldingExpanded` [accordion body: chart + stats + latest trades, lazy] → `HoldingPriceChart`) + `app/components/stock/InvestorsTab.vue`.
+- **Holding price markers**: `HoldingPriceChart` plots the price line (`/stocks/{ticker}/historical-price`) with green ▲ buy / red ▼ sell scatter markers snapped to quarter-end dates from the holding's `transactions[]`. `HoldingExpanded` fetches only when a holding is selected (lazy). The accordion header shows **no stock identity** (the table row directly above already carries logo + ticker + name — repeating it looked duplicated): just the current price (left) and an "Open stock detail →" text link (right). The latest-trades list is capped (`max-h-64 lg:max-h-80`, scrollable) and each trade row carries **estimated trade economics** (FE-derived, no BE field): `priceThen ≈ valueUsd/shares` (quarter-end), `tradeValue ≈ |Δshares|×priceThen`, and a colored `pnl = (currentPrice − priceThen) × Δshares` — the trade's gain/loss **vs. doing nothing** (true realized P&L is impossible without the sold shares' cost basis, which 13F data lacks). Rows without a computable price (sold-out/zero-share quarters) hide the line.
+- **Activity tab** is a portfolio-wide **transaction feed** across **all quarters** (not the selected snapshot quarter), backed by `GET /investors/{slug}/transactions` (Gridify, newest first, `TRANSACTIONS_PAGE_SIZE=50`). `TransactionList` groups rows by quarter label; picking a row opens the holding panel. BE flattens every `FilerHolding` row where `sharesDelta != 0 || isNew || isSoldOut`; sortable via `year`/`quarter`/`valueUsd`/`changeInWeightPct` (added `year`/`quarter` to `FilerHoldingGridifyMapper`).
+- **List sorting is server-side** (Gridify `orderBy`): `SortHeader` emits a field, pages call `toggleOrderBy()` then the composable setter.
+- **Rendering**: `/investors` + `/investors/**` are **`ssr: false`** (nuxt.config routeRules, same convention as `/dashboard/**`) — the data is JWT-gated so SSR could only ever render the idle/error shell, which caused an error-flash + hydration mismatch on refresh. State ladders treat **`idle` like `pending`** (skeleton, never ErrorState/EmptyState) so the first client frame is always a skeleton.
+- **Fetch conventions (all investor composables)**: every fetch starts with `if (import.meta.server) return` (JWT-only endpoints — never fetch during SSR) and a monotonic `requestId` guard that drops out-of-order responses (rapid quarter/sort/search switching). `useInvestorProfile` resets the quarter cursor on slug change (so holdings never fetch investor B with investor A's quarter) and preserves a still-valid user selection on `refresh()`. Loading skeletons render only on first load (`pending && empty`) — refetches keep current rows visible.
+- View mode persisted via `uiSession.investorsViewMode`. Tables use `UTable` with `@select="(event, row) => …"` (two args).
 
 ---
 
 ## What Is Not Yet Built
 
 - Sentiment feed (news now live in the News tab on stock detail)
-- Notable Investors advanced widgets that the BE doesn't supply yet: portfolio "profile" radar, portfolio score gauge, buy/sell-behavior gauge, buy/sell activity over time, cross-investor aggregates (most owned / most bought / most sold), follower counts, and per-quarter multi-period performance columns (3Y/5Y/10Y) on the list. All need new BE data/endpoints (QoQ deltas are currently always null).
+- Investors advanced widgets that the BE doesn't supply yet: cross-investor aggregates (most owned / most bought / most sold), follower counts, per-investor performance time-series. All need new BE data/endpoints (see marketpal-api/docs/frontend/investors-module.md).
 - Re-enabled watchlist tiles view (commented out in `watchlist.vue`)
-- Re-enabled Notable / Institutional Investors nav entry (commented out in `layouts/default.vue`; the `/notable-investors*` pages still exist, just unlinked)
 - Sidebar navigation (prepared in layout, currently hidden)
 - Real search suggestions/autocomplete from API
-- Pagination on watchlist / notable-investors lists (dashboard earnings & insider sections are paged via `UPagination`)
+- Pagination on the watchlist list (dashboard earnings & insider sections and the investors list are paged via `UPagination`)
 - Dashboard `tickers` filter UI (BE supports `?tickers=` intersection; source selector is the only narrowing for now)
 - Watchlist report ON/OFF toggle + token billing (BE flag + cron auto-generate)
 - Country pie chart / composition breakdown of watchlist (needs `country` in `StockSummary` from BE)

@@ -1094,138 +1094,6 @@ export interface TokenBalance {
 }
 
 // ─────────────────────────────────────────────────────────────
-// Notable Investors (13F filings)
-// ─────────────────────────────────────────────────────────────
-//
-// Curated catalogue of well-known 13F filers (Buffett, Burry, Ackman, …) and
-// their quarterly portfolios from SEC Form 13F. All five endpoints require a
-// valid auth cookie (the $api interceptor forwards it). Mirrors the BE DTOs in
-// marketpal-api/src/MarketPal.Application/Notable/Dtos 1:1.
-//
-// Money fields (portfolioSize, valueUsd) are WHOLE USD. weightPct and the
-// sector weights are already 0–100 percentages. The derived position fields
-// (changeQoQPct, isNew, isSoldOut, firstAddedQuarter) are currently always
-// null — render them as "not available", never as 0/false.
-
-// GET /notable-investors → NotableInvestorListItem[]
-// Full curated list (IsActive && IsPublic), ~64 entries, no pagination.
-// Nullable performance fields are null when the investor has no synced data.
-export interface NotableInvestorListItem {
-  id: string
-  slug: string
-  name: string
-  fundName: string
-  style: string
-  styleLabel: string | null
-  avatarColor: string | null
-  portfolioSize: number | null
-  positionsCount: number | null
-  performance1Year: number | null
-  lastQuarter: string | null
-}
-
-// GET /notable-investors/{slug} → NotableInvestorDetail (404 if slug unknown)
-// `latestSnapshot` is a preview (top 20 positions + full sectors). Use the
-// portfolio endpoint for the full positions table / a different quarter.
-export interface NotableInvestorDetail {
-  id: string
-  slug: string
-  name: string
-  fundName: string
-  style: string
-  styleLabel: string | null
-  bio: string | null
-  bioCs: string | null
-  avatarColor: string | null
-  performance: InvestorPerformance | null
-  latestSnapshot: PortfolioSnapshot | null
-}
-
-export interface InvestorPerformance {
-  portfolioSize: number
-  positionsCount: number
-  averageHoldingPeriodQuarters: number | null
-  turnover: number | null
-  performance1Year: number | null
-  performance3Year: number | null
-  performance5Year: number | null
-  performanceSinceInception: number | null
-  perfVsSpy1Year: number | null
-  perfVsSpy3Year: number | null
-  perfVsSpy5Year: number | null
-  perfVsSpySinceInception: number | null
-  lastFilingDate: string | null
-  lastQuarter: string | null
-}
-
-// GET /notable-investors/{slug}/quarters → Quarter[] (newest first, may be [])
-export interface Quarter {
-  year: number
-  quarter: number
-}
-
-// GET /notable-investors/{slug}/portfolio?year=&quarter=&page=&limit=
-// → PortfolioSnapshot. `positions` is paginated (<= limit, sorted by valueUsd
-// desc); `sectors` is always the full ~40-entry taxonomy.
-// 400 for invalid params, 404 if slug unknown or no data for that quarter.
-export interface PortfolioSnapshot {
-  year: number
-  quarter: number
-  totalPositions: number
-  positions: Position[]
-  sectors: Sector[]
-}
-
-export interface Position {
-  // null for foreign equities / exotics not in our Stock table — render from
-  // symbol/nameOfIssuer instead of linking.
-  stockId: string | null
-  symbol: string | null
-  nameOfIssuer: string
-  shares: number
-  valueUsd: number
-  weightPct: number
-  changeQoQPct: number | null
-  isNew: boolean | null
-  isSoldOut: boolean | null
-  firstAddedQuarter: string | null
-}
-
-export interface Sector {
-  industryTitle: string
-  industryTitleCs: string | null
-  weight: number
-  lastWeight: number | null
-  changeInWeight: number | null
-  performance: number | null
-}
-
-// GET /stocks/{ticker}/notable-investors → StockNotableInvestors
-// Always 200; `investors: []` means no curated investor holds the stock as of
-// the most recent synced quarter (render an empty state, not an error).
-export interface StockNotableInvestors {
-  year: number
-  quarter: number
-  investors: StockNotableInvestorPosition[]
-}
-
-export interface StockNotableInvestorPosition {
-  slug: string
-  name: string
-  fundName: string
-  style: string
-  styleLabel: string | null
-  avatarColor: string | null
-  shares: number
-  valueUsd: number
-  weightPct: number
-  changeQoQPct: number | null
-  isNew: boolean | null
-  isSoldOut: boolean | null
-  firstAddedQuarter: string | null
-}
-
-// ─────────────────────────────────────────────────────────────
 // Portfolio
 // ─────────────────────────────────────────────────────────────
 //
@@ -1488,3 +1356,285 @@ export type ReportStatementType
     | 'cash-flow-statements'
     | 'key-metrics'
     | 'ratios'
+
+// ─────────────────────────────────────────────────────────────
+// Investors (13F super-investor / Filer module)
+// All endpoints require auth (JWT). Field names are camelCase.
+// Canonical 13F module.
+// ─────────────────────────────────────────────────────────────
+
+// Generic paged envelope used by Gridify-backed list endpoints.
+export interface PagedList<T> {
+  items: T[]
+  page: number
+  pageSize: number
+  totalItems: number
+  totalPages: number
+}
+
+// A single fiscal quarter a filer reported in.
+export interface InvestorQuarter {
+  year: number
+  quarter: number
+  label: string // e.g. "Q1 2025"
+}
+
+// One of an investor's largest positions — surfaced on the list card.
+// Part of the BE list-enrichment contract (see InvestorListItem below).
+export interface InvestorTopPosition {
+  ticker: string
+  nameOfIssuer: string | null
+  logoUrl: string | null
+  weightPct: number
+}
+
+// GET /investors → PagedList<InvestorListItem>
+// `featured` defaults true; default sort `aum desc`.
+// Fields marked (enrich) are part of the pending BE enrichment so cards avoid
+// N+1 calls — they are optional and the UI degrades gracefully when absent.
+export interface InvestorListItem {
+  slug: string
+  kind: string // "person" | "filer"
+  displayName: string
+  filerName: string
+  style: string | null
+  styleLabel: string | null
+  assetsUnderManagement: number | null
+  positionsCount: number | null
+  performance1Year: number | null
+  lastQuarter: string | null
+  // (enrich) — top 5 positions by weight in the latest quarter
+  topPositions?: InvestorTopPosition[] | null
+  // (enrich) — total portfolio market value (= performance.marketValue)
+  portfolioValueUsd?: number | null
+  // (enrich) — portfolio value % change quarter-over-quarter / year-over-year
+  changeQoQPct?: number | null
+  changeYoYPct?: number | null
+  // (enrich) — for the "Excess returns vs track record" scatter:
+  // annualized outperformance vs S&P 500 since inception (= FilerPerformance
+  // perfVsSpySinceInception) and the length of the track record in years.
+  perfVsSpySinceInception?: number | null
+  trackRecordYears?: number | null
+}
+
+// A related person attached to a filer (e.g. fund managers).
+export interface RelatedPerson {
+  slug: string
+  name: string
+  role: string | null
+}
+
+// GET /investors/{slug} → InvestorDetail
+export interface InvestorDetail {
+  slug: string
+  kind: string
+  displayName: string
+  filerName: string
+  style: string | null
+  styleLabel: string | null
+  bio: string | null
+  bioCs: string | null
+  assetsUnderManagement: number | null
+  latestQuarter: InvestorQuarter | null
+  holdingsCount: number | null
+  optionsCount: number | null
+  otherPersons: RelatedPerson[]
+}
+
+// GET /investors/{slug}/performance → InvestorPerformance (scalar aggregates;
+// no time-series — vs-S&P500 rendered as a track-record bar chart for now).
+export interface InvestorPerformance {
+  marketValue: number | null
+  positionsCount: number | null
+  averageHoldingPeriodQuarters: number | null
+  turnover: number | null
+  performance1Year: number | null
+  performance3Year: number | null
+  performance5Year: number | null
+  performanceSinceInception: number | null
+  perfVsSpy1Year: number | null
+  perfVsSpy3Year: number | null
+  perfVsSpy5Year: number | null
+  perfVsSpySinceInception: number | null
+  lastFilingDate: string | null
+  lastQuarter: string | null
+}
+
+// Sector/industry allocation row for the allocation donut.
+export interface FilerSector {
+  industryTitle: string
+  weight: number
+  lastWeight: number
+  changeInWeight: number
+  performance: number | null
+}
+
+// A single position in an investor's quarterly snapshot.
+export interface FilerHolding {
+  stockId: string | null
+  ticker: string | null
+  symbol: string | null
+  nameOfIssuer: string
+  logoUrl: string | null
+  industry: string | null
+  sector: string | null
+  currentPrice: number | null
+  shares: number
+  snapshotValueUsd: number
+  currentValueUsd: number | null
+  weightPct: number
+  lastWeightPct: number | null
+  changeInWeightPct: number | null
+  avgPricePaid: number | null
+  performanceVsAvgBuy: number | null
+  ownershipPct: number | null
+  changeInOwnershipPct: number | null
+  sharesDelta: number | null
+  action: string | null // Buy | Sell | Add | Reduce
+  isNew: boolean | null
+  isSoldOut: boolean | null
+  firstAddedQuarter: string | null
+  holdingPeriodQuarters: number | null
+  putCallShare: string // PUT | CALL | SHARE
+}
+
+// GET /investors/{slug}/holdings?year=&quarter= → HoldingsSnapshot
+// `total*` values are summed over the returned (paged) positions.
+export interface HoldingsSnapshot {
+  year: number
+  quarter: number
+  totalPositions: number
+  totalSnapshotValueUsd: number
+  totalCurrentValueUsd: number | null
+  positions: FilerHolding[]
+  sectors: FilerSector[]
+  page: number
+  pageSize: number
+  totalPages: number
+}
+
+// `current` position shape on the holding-detail endpoint (no stock identity).
+export interface FilerHoldingPosition {
+  shares: number
+  snapshotValueUsd: number
+  currentValueUsd: number | null
+  weightPct: number
+  lastWeightPct: number | null
+  changeInWeightPct: number | null
+  avgPricePaid: number | null
+  performanceVsAvgBuy: number | null
+  ownershipPct: number | null
+  changeInOwnershipPct: number | null
+  sharesDelta: number | null
+  action: string | null
+  isNew: boolean | null
+  isSoldOut: boolean | null
+  firstAddedQuarter: string | null
+  holdingPeriodQuarters: number | null
+  putCallShare: string
+}
+
+// One quarter in a position's history — the "when bought/sold" activity timeline.
+export interface FilerHoldingTransaction {
+  year: number
+  quarter: number
+  shares: number
+  sharesDelta: number | null
+  action: string | null
+  valueUsd: number
+  weightPct: number
+}
+
+// GET /investors/{slug}/transactions → PagedList<InvestorTransaction>
+// One changed holding in one quarter, flattened across the whole portfolio —
+// the cross-stock activity feed (newest first). Distinct from
+// FilerHoldingTransaction, which is scoped to a single holding.
+export interface InvestorTransaction {
+  stockId: string | null
+  ticker: string | null
+  symbol: string | null
+  nameOfIssuer: string
+  logoUrl: string | null
+  year: number
+  quarter: number
+  label: string // "Q3 2024"
+  action: string | null
+  sharesDelta: number | null
+  shares: number
+  weightPct: number
+  changeInWeightPct: number | null
+  valueUsd: number
+  isNew: boolean | null
+  isSoldOut: boolean | null
+  putCallShare: string // PUT | CALL | SHARE
+}
+
+// Lightweight investor reference embedded in the holding-detail response.
+export interface InvestorRef {
+  slug: string
+  kind: string
+  displayName: string
+  filerName: string
+}
+
+// GET /investors/{slug}/holdings/{ticker} → InvestorHoldingDetail
+export interface InvestorHoldingDetail {
+  investor: InvestorRef
+  stock: StockSummary
+  current: FilerHoldingPosition
+  totalReturnPct: number | null
+  unrealizedGainUsd: number | null
+  transactions: FilerHoldingTransaction[]
+}
+
+// One institutional holder of a stock — for the stock-detail Investors tab.
+export interface StockInvestorPosition {
+  slug: string
+  kind: string
+  displayName: string
+  filerName: string
+  style: string | null
+  styleLabel: string | null
+  shares: number
+  valueUsd: number
+  weightPct: number
+  sharesDelta: number | null
+  action: string | null
+  isNew: boolean | null
+  isSoldOut: boolean | null
+  firstAddedQuarter: string | null
+  // (enrich) — this holder's stake as a % of the company's shares outstanding.
+  // Pending BE (needs shares-outstanding join); rendered only when present.
+  ownershipPct?: number | null
+}
+
+// GET /stocks/{ticker}/investors → StockInvestors
+export interface StockInvestors {
+  year: number
+  quarter: number
+  investors: StockInvestorPosition[]
+  // (enrich) — % of the company's shares outstanding held by all reporting
+  // institutions combined. Pending BE; the header stat hides until present.
+  pctHeldByInstitutions?: number | null
+}
+
+// One quarter in the institutional-ownership trend — aggregated across all
+// tracked 13F filers holding the stock that quarter.
+export interface StockInvestorHistoryPoint {
+  year: number
+  quarter: number
+  label: string // "Q3 2024"
+  holdersCount: number
+  totalShares: number
+  totalValueUsd: number
+  // (enrich) — % of shares outstanding; needs a shares-outstanding join. Optional.
+  pctHeldByInstitutions?: number | null
+}
+
+// GET /stocks/{ticker}/investors/history → per-quarter institutional-ownership
+// trend (chronological). Pending BE — the trend chart shows an empty state
+// until this endpoint exists.
+export interface StockInvestorsHistory {
+  ticker: string
+  points: StockInvestorHistoryPoint[]
+}

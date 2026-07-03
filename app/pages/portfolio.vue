@@ -2,7 +2,7 @@
   <div class="p-4 sm:p-6">
     <div class="flex items-center justify-between gap-4">
       <div class="min-w-0 flex-1">
-        <h1 class="text-xl font-bold text-highlighted truncate">
+        <h1 class="text-2xl sm:text-3xl font-bold text-highlighted tracking-tight truncate">
           {{ $t('portfolio.title') }}
         </h1>
       </div>

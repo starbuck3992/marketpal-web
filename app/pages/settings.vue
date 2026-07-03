@@ -1,6 +1,6 @@
 <template>
   <div class="p-4 sm:p-6 max-w-2xl">
-    <h1 class="text-xl font-bold text-highlighted">
+    <h1 class="text-2xl sm:text-3xl font-bold text-highlighted tracking-tight">
       {{ $t('settings.title') }}
     </h1>
     <p class="text-sm text-muted mt-1 mb-6">

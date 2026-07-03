@@ -4,11 +4,16 @@ export const useUiSessionStore = defineStore(
   'ui-session',
   () => {
     const watchlistViewMode = ref<WatchlistViewMode>('grid')
+    const investorsViewMode = ref<WatchlistViewMode>('grid')
     const calendarWatchlistFilterIds = ref<string[]>([])
     const calendarFilterInitialized = ref(false)
 
     function setWatchlistViewMode(mode: WatchlistViewMode) {
       watchlistViewMode.value = mode
+    }
+
+    function setInvestorsViewMode(mode: WatchlistViewMode) {
+      investorsViewMode.value = mode
     }
 
     function setCalendarWatchlistFilter(ids: Iterable<string>) {
@@ -18,9 +23,11 @@ export const useUiSessionStore = defineStore(
 
     return {
       watchlistViewMode,
+      investorsViewMode,
       calendarWatchlistFilterIds,
       calendarFilterInitialized,
       setWatchlistViewMode,
+      setInvestorsViewMode,
       setCalendarWatchlistFilter,
     }
   },
