@@ -1,7 +1,4 @@
-export default defineNuxtRouteMiddleware(async (to) => {
-  // TEMP: auth disabled for local testing (no .env). Restore the block below before committing.
-  return
-
+export default defineNuxtRouteMiddleware(async to => {
   const authStore = useAuthStore()
 
   if (!authStore.isInitialized) {
