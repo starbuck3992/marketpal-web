@@ -98,6 +98,8 @@
         <InvestorHoldingExpanded
           :slug="slug"
           :ticker="keyOf(row.original)"
+          :year-low="row.original.yearLow"
+          :year-high="row.original.yearHigh"
         />
       </div>
     </template>
@@ -121,10 +123,11 @@ const keyOf = (p: FilerHolding) => p.ticker ?? p.symbol ?? p.nameOfIssuer
 const isOption = (p: FilerHolding) =>
   !!p.putCallShare && p.putCallShare.toUpperCase() !== 'SHARE'
 
-// Reported (quarter-end) price ≈ filing value / share count — the same
-// derivation alocano uses for "Reportovaná cena". Null for sold-out rows.
+// Reported (quarter-end) price: the BE's split-exact FMP price when the filer
+// has been resynced, else the ≈ filing value / share count derivation.
 const reportedPrice = (p: FilerHolding) =>
-  p.shares > 0 && p.snapshotValueUsd > 0 ? p.snapshotValueUsd / p.shares : null
+  p.reportedPrice
+  ?? (p.shares > 0 && p.snapshotValueUsd > 0 ? p.snapshotValueUsd / p.shares : null)
 
 // Current price vs. the reported price — "how has it moved since the filing".
 const vsReported = (p: FilerHolding) => {

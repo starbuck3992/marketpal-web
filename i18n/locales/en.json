@@ -28,6 +28,25 @@
       "holdings": "Holdings",
       "activity": "Activity"
     },
+    "performanceSection": "Investor performance",
+    "aggregate": {
+      "subtitle": "Cumulative return of our tracked investors vs. the S&P 500 (quarterly, equal-weighted)."
+    },
+    "series": {
+      "investor": "Investor",
+      "spy": "S&P 500",
+      "aggregate": "Our investors"
+    },
+    "allHolders": {
+      "modeTracked": "Tracked",
+      "modeAll": "All institutions",
+      "ownershipPercent": "Held by institutions",
+      "holders": "Institutions holding",
+      "totalInvested": "Total invested",
+      "activity": "Activity (quarter)",
+      "tracked": "Tracked investor",
+      "loadingHint": "Loading all institutional holders — the first load can take a while."
+    },
     "trackRecord": {
       "title": "Excess returns vs. track record",
       "subtitle": "Annual outperformance vs. the S&P 500 plotted against how long each investor has been investing. Higher and further right is better.",
@@ -144,7 +163,8 @@
       "txQuarter": "Quarter",
       "shareChange": "Share change",
       "txDetail": "≈ {price} · trade {value}",
-      "vsTodayHint": "Estimated gain/loss from this trade vs. today's price"
+      "vsTodayHint": "Estimated gain/loss from this trade vs. today's price",
+      "yearRange": "52W: {low} – {high}"
     },
     "stockTab": {
       "title": "Institutional holders",
@@ -908,6 +928,13 @@
       "security": "Security",
       "detail": {
         "chartUnavailable": "Price chart not available"
+      }
+    },
+    "filings": {
+      "amendment": "Amendment",
+      "highlights": {
+        "title": "New 13F filings",
+        "empty": "No new 13F filings. They show up during 13F season, after each quarter ends."
       }
     },
     "read": {

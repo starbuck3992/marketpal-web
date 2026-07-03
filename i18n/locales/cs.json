@@ -28,6 +28,25 @@
       "holdings": "Pozice",
       "activity": "Aktivita"
     },
+    "performanceSection": "Výkonnost investorů",
+    "aggregate": {
+      "subtitle": "Kumulativní výnos našich sledovaných investorů vs. S&P 500 (kvartálně, vážený rovnoměrně)."
+    },
+    "series": {
+      "investor": "Investor",
+      "spy": "S&P 500",
+      "aggregate": "Naši investoři"
+    },
+    "allHolders": {
+      "modeTracked": "Sledovaní",
+      "modeAll": "Všechny instituce",
+      "ownershipPercent": "Drženo institucemi",
+      "holders": "Počet institucí",
+      "totalInvested": "Investováno celkem",
+      "activity": "Aktivita (kvartál)",
+      "tracked": "Sledovaný investor",
+      "loadingHint": "Načítáme všechny institucionální držitele — první načtení může chvíli trvat."
+    },
     "trackRecord": {
       "title": "Výkonnost vs. délka track recordu",
       "subtitle": "Roční nadvýkonnost vs. S&P 500 v poměru k délce historie investora. Výše a vpravo = lepší.",
@@ -144,7 +163,8 @@
       "txQuarter": "Kvartál",
       "shareChange": "Změna kusů",
       "txDetail": "≈ {price} · obchod {value}",
-      "vsTodayHint": "Odhadovaný zisk/ztráta z tohoto obchodu vůči dnešní ceně"
+      "vsTodayHint": "Odhadovaný zisk/ztráta z tohoto obchodu vůči dnešní ceně",
+      "yearRange": "52T: {low} – {high}"
     },
     "stockTab": {
       "title": "Institucionální držitelé",
@@ -890,6 +910,13 @@
       "security": "Cenný papír",
       "detail": {
         "chartUnavailable": "Graf ceny není k dispozici"
+      }
+    },
+    "filings": {
+      "amendment": "Dodatek",
+      "highlights": {
+        "title": "Nová 13F podání",
+        "empty": "Žádná nová 13F podání. Objevují se během 13F sezóny, po konci každého čtvrtletí."
       }
     },
     "read": {

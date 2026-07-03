@@ -1268,6 +1268,26 @@ export interface DashboardInsiderItem {
   isRead: boolean
 }
 
+// GET /dashboard/filings/highlights?limit= → InvestorFilingHighlight[]
+// GLOBAL strip (no portfolio/watchlist source — never pass watchlistId) of the
+// most recent 13F filings, newest filed first. [] off-season is normal — render
+// an empty state, not an error. Read markers: POST/DELETE
+// /dashboard/filings/read { ids } → { count } (idempotent, ≤500 ids).
+export interface InvestorFilingHighlight {
+  id: string
+  slug: string
+  kind: string
+  displayName: string
+  filerName: string
+  year: number
+  quarter: number
+  label: string // reported quarter, e.g. 'Q1 2026'
+  filingDate: string // ISO-8601
+  formType: string // '13F-HR' | '13F-HR/A'
+  isAmendment: boolean
+  isRead: boolean
+}
+
 // ─────────────────────────────────────────────────────────────
 // AI Summaries (token-gated; earnings = 20 tokens, insider = 20 tokens —
 // mirrors BE TokenCosts, surfaced via config/tokenCosts.ts)
@@ -1380,10 +1400,9 @@ export interface InvestorQuarter {
 }
 
 // One of an investor's largest positions — surfaced on the list card.
-// Part of the BE list-enrichment contract (see InvestorListItem below).
 export interface InvestorTopPosition {
-  ticker: string
-  nameOfIssuer: string | null
+  ticker: string | null // null for exotics not in our Stock table
+  nameOfIssuer: string
   logoUrl: string | null
   weightPct: number
 }
@@ -1487,6 +1506,12 @@ export interface FilerHolding {
   changeInWeightPct: number | null
   avgPricePaid: number | null
   performanceVsAvgBuy: number | null
+  // FMP quarter-end price at the filing (split-exact); null until the filer is
+  // resynced — the FE falls back to ≈ snapshotValueUsd/shares.
+  reportedPrice: number | null
+  // 52-week range from the stock quote; null until the quote import runs.
+  yearLow: number | null
+  yearHigh: number | null
   ownershipPct: number | null
   changeInOwnershipPct: number | null
   sharesDelta: number | null
@@ -1543,6 +1568,8 @@ export interface FilerHoldingTransaction {
   action: string | null
   valueUsd: number
   weightPct: number
+  // Split-exact quarter-end price; null until resynced (FE keeps the ≈ fallback).
+  reportedPrice: number | null
 }
 
 // GET /investors/{slug}/transactions → PagedList<InvestorTransaction>
@@ -1637,4 +1664,73 @@ export interface StockInvestorHistoryPoint {
 export interface StockInvestorsHistory {
   ticker: string
   points: StockInvestorHistoryPoint[]
+}
+
+// GET /investors/{slug}/performance/series (per investor, 404 unknown slug) and
+// GET /investors/performance/series (aggregate, equal-weighted curated set) —
+// identical shape. Quarterly cumulative returns, chronological, both lines
+// share every point. Empty until the filer is resynced post-deploy.
+export interface PerformanceSeriesPoint {
+  year: number
+  quarter: number
+  label: string // "Q1 2023"
+  cumulativeReturnPct: number
+  spyCumulativeReturnPct: number
+}
+
+export interface PerformanceSeries {
+  points: PerformanceSeriesPoint[]
+}
+
+// FMP all-institutions aggregate for a stock — the TRUE "held by institutions"
+// figures (~12k filers, vs. our curated set). Nullable as a whole.
+export interface StockPositionsSummary {
+  investorsHolding: number | null
+  investorsHoldingChange: number | null
+  numberOf13FShares: number | null
+  totalInvested: number | null
+  ownershipPercent: number | null
+  newPositions: number | null
+  increasedPositions: number | null
+  closedPositions: number | null
+  reducedPositions: number | null
+  totalCalls: number | null
+  totalPuts: number | null
+  putCallRatio: number | null
+}
+
+// One row of the all-holders (reverse 13F) view. Curated investors carry
+// isTracked + the linking fields.
+export interface StockAllInvestorPosition {
+  cik: string
+  investorName: string
+  isTracked: boolean
+  slug: string | null
+  kind: string | null
+  displayName: string | null
+  shares: number
+  sharesDelta: number | null
+  valueUsd: number
+  weightPct: number | null // weight in the HOLDER's portfolio
+  changeInWeightPct: number | null
+  isNew: boolean | null
+  isSoldOut: boolean | null
+  ownershipPct: number | null // % of the company this holder owns
+  avgPricePaid: number | null
+  quarterEndPrice: number | null
+  putCallShare: string
+}
+
+// GET /stocks/{ticker}/investors/all?page=&pageSize= → paged all-holders view.
+// ⚠️ First request per (stock, quarter) lazily imports from FMP and can take
+// tens of seconds for mega-caps — show a patient loading state.
+export interface StockAllInvestors {
+  year: number
+  quarter: number
+  summary: StockPositionsSummary | null
+  items: StockAllInvestorPosition[]
+  page: number
+  pageSize: number
+  totalItems: number
+  totalPages: number
 }

@@ -23,6 +23,8 @@
       <InvestorOverview
         :sectors="sectors"
         :performance="performance"
+        :series-points="seriesPoints"
+        :series-label="detail.displayName"
       />
 
       <!-- Holdings / Activity (full width; holding detail expands inline) -->
@@ -160,6 +162,10 @@ const {
   selectQuarter,
   refresh: refreshProfile,
 } = useInvestorProfile(slug)
+
+// Cumulative vs-S&P line series; the Overview falls back to scalar bars while
+// this is empty (filer not yet resynced).
+const { points: seriesPoints } = useInvestorPerformanceSeries(slug)
 
 // Full portfolio (Holdings tab + allocation/panel source).
 const {

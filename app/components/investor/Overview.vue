@@ -21,7 +21,8 @@
       </p>
     </div>
 
-    <!-- Performance vs S&P 500 -->
+    <!-- Performance vs S&P 500: cumulative line series when available,
+         scalar 1Y/3Y/5Y bars as the fallback (series is empty until resync). -->
     <div class="rounded-xl border border-default bg-elevated p-4">
       <h2 class="text-sm font-semibold text-highlighted flex items-center gap-2 mb-2">
         <UIcon
@@ -30,16 +31,26 @@
         />
         {{ $t('investors.detail.performance') }}
       </h2>
-      <InvestorPerformanceChart :performance="performance" />
+      <InvestorPerformanceSeriesChart
+        v-if="seriesPoints && seriesPoints.length > 1"
+        :points="seriesPoints"
+        :series-label="seriesLabel"
+      />
+      <InvestorPerformanceChart
+        v-else
+        :performance="performance"
+      />
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { FilerSector, InvestorPerformance } from '~/types/api-models'
+import type { FilerSector, InvestorPerformance, PerformanceSeriesPoint } from '~/types/api-models'
 
 defineProps<{
   sectors: FilerSector[]
   performance?: InvestorPerformance | null
+  seriesPoints?: PerformanceSeriesPoint[]
+  seriesLabel?: string
 }>()
 </script>

@@ -62,15 +62,17 @@
         <div class="flex flex-wrap gap-x-3 gap-y-2.5">
           <div
             v-for="position in topPositions"
-            :key="position.ticker"
+            :key="position.ticker ?? position.nameOfIssuer"
             class="flex items-center gap-1.5"
           >
             <StockLogo
-              :symbol="position.ticker"
+              :symbol="position.ticker ?? position.nameOfIssuer"
               :url="position.logoUrl"
               class="size-6! rounded-full overflow-hidden bg-elevated"
             />
-            <span class="text-xs font-semibold text-highlighted">{{ position.ticker }}</span>
+            <span class="text-xs font-semibold text-highlighted max-w-24 truncate">
+              {{ position.ticker ?? position.nameOfIssuer }}
+            </span>
           </div>
         </div>
       </div>

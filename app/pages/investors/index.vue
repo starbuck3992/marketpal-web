@@ -10,7 +10,7 @@
       </p>
     </div>
 
-    <!-- Track-record scatter (collapsible, lazy) -->
+    <!-- Performance section: aggregate vs-S&P line + track-record scatter -->
     <div class="rounded-xl bg-elevated mb-4 sm:mb-6 overflow-hidden">
       <button
         class="w-full flex items-center justify-between gap-2 px-4 py-3 cursor-pointer"
@@ -18,10 +18,10 @@
       >
         <span class="flex items-center gap-2 text-sm font-semibold text-highlighted">
           <UIcon
-            name="i-lucide-scatter-chart"
+            name="i-lucide-trophy"
             class="size-4 text-muted"
           />
-          {{ $t('investors.trackRecord.title') }}
+          {{ $t('investors.performanceSection') }}
         </span>
         <UIcon
           name="i-lucide-chevron-down"
@@ -31,12 +31,25 @@
       </button>
       <div
         v-if="trackRecordOpen"
-        class="px-4 pb-4"
+        class="px-4 pb-4 space-y-5"
       >
-        <p class="text-xs text-muted mb-3">
-          {{ $t('investors.trackRecord.subtitle') }}
-        </p>
-        <InvestorTrackRecordChart />
+        <!-- Aggregate cumulative return vs S&P 500 (hidden until BE data lands) -->
+        <div v-if="aggregatePoints.length > 1">
+          <p class="text-xs text-muted mb-3">
+            {{ $t('investors.aggregate.subtitle') }}
+          </p>
+          <InvestorPerformanceSeriesChart
+            :points="aggregatePoints"
+            :series-label="$t('investors.series.aggregate')"
+          />
+        </div>
+
+        <div>
+          <p class="text-xs text-muted mb-3">
+            {{ $t('investors.trackRecord.subtitle') }}
+          </p>
+          <InvestorTrackRecordChart />
+        </div>
       </div>
     </div>
 
@@ -146,9 +159,13 @@ definePageMeta({ layout: 'default' })
 
 const { t } = useI18n()
 
-// Track-record scatter — open by default (it's the headline visual); still
+// Performance section — open by default (it's the headline visual); still
 // collapsible so users can dismiss it. Lazy-mounts while collapsed.
 const trackRecordOpen = ref(true)
+
+// Aggregate "our investors vs S&P 500" series; the chart hides until BE data
+// exists (filers resynced post-deploy).
+const { points: aggregatePoints } = useInvestorPerformanceSeries()
 const uiSession = useUiSessionStore()
 
 const {

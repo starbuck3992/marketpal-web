@@ -21,11 +21,23 @@
       <!-- Left: price chart + key stats -->
       <div class="min-w-0 flex-1 space-y-3">
         <!-- The row above the accordion already shows the stock identity —
-             here just the current price + the way through to the stock page. -->
+             here just the current price (+ 52-week range) and the way through
+             to the stock page. -->
         <div class="flex items-center justify-between gap-2">
-          <span class="text-sm font-semibold text-highlighted tabular-nums">
-            {{ formatPrice(detail.stock.price, detail.stock.currency) }}
-          </span>
+          <div class="leading-tight">
+            <span class="text-sm font-semibold text-highlighted tabular-nums">
+              {{ formatPrice(detail.stock.price, detail.stock.currency) }}
+            </span>
+            <p
+              v-if="yearLow != null && yearHigh != null"
+              class="text-[11px] text-dimmed tabular-nums"
+            >
+              {{ $t('investors.holding.yearRange', {
+                low: formatPrice(yearLow, detail.stock.currency),
+                high: formatPrice(yearHigh, detail.stock.currency),
+              }) }}
+            </p>
+          </div>
           <NuxtLink
             :to="`/stocks/${detail.stock.ticker}`"
             class="group inline-flex items-center gap-1 text-xs font-medium text-primary-500 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-300 cursor-pointer shrink-0"
@@ -150,6 +162,9 @@
 const props = defineProps<{
   slug: string
   ticker: string
+  // 52-week range from the holdings row (quote-sourced; null until imported).
+  yearLow?: number | null
+  yearHigh?: number | null
 }>()
 
 const { t } = useI18n()
@@ -173,18 +188,26 @@ const heldLabel = computed(() => {
   return current?.firstAddedQuarter ? `${base} · ${current.firstAddedQuarter}` : base
 })
 
-// Estimated per-trade economics. True realized P&L needs the cost basis of the
-// exact shares sold (not in 13F data), so we approximate: the quarter's
-// reported valueUsd/shares ≈ price at the time, tradeValue ≈ |Δshares|×price,
-// and pnl = (currentPrice − priceThen) × Δshares — i.e. the money this trade
-// gained/lost vs. doing nothing (buys: gain on the added shares; sells:
-// positive when the sale dodged a drop, negative when it missed gains).
-function txStats(tx: { shares: number, sharesDelta: number | null, valueUsd: number }) {
-  if (tx.shares <= 0 || tx.valueUsd <= 0) return null
+// Per-trade economics. True realized P&L needs the cost basis of the exact
+// shares sold (not in 13F data), so: priceThen = the BE's split-exact
+// quarter-end price (reportedPrice) when available, else ≈ valueUsd/shares;
+// tradeValue ≈ |Δshares|×price; pnl = (currentPrice − priceThen) × Δshares —
+// i.e. the money this trade gained/lost vs. doing nothing (buys: gain on the
+// added shares; sells: positive when the sale dodged a drop, negative when it
+// missed gains).
+function txStats(tx: {
+  shares: number
+  sharesDelta: number | null
+  valueUsd: number
+  reportedPrice: number | null
+}) {
   const delta = tx.sharesDelta
   if (delta == null || delta === 0) return null
 
-  const priceThen = tx.valueUsd / tx.shares
+  const priceThen = tx.reportedPrice
+    ?? (tx.shares > 0 && tx.valueUsd > 0 ? tx.valueUsd / tx.shares : null)
+  if (priceThen == null) return null
+
   const tradeValue = Math.abs(delta) * priceThen
   const current = detail.value?.stock.price ?? null
   const pnl = current != null ? (current - priceThen) * delta : null
