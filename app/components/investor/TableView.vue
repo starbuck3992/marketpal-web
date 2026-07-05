@@ -41,6 +41,7 @@
       >
         <InvestorAvatar
           :name="row.original.displayName"
+          :url="row.original.photoUrl"
           class="size-9 text-xs"
         />
         <div class="min-w-0">
