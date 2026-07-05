@@ -17,7 +17,10 @@ logs
 .DS_Store
 .fleet
 .idea
-.claude
+
+# Claude Code — personal/local files only (skills, agents and launch.json are versioned)
+.claude/settings.local.json
+.claude/scheduled_tasks.lock
 
 # Local env files
 .env
