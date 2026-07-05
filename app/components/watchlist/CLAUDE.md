@@ -34,5 +34,6 @@ watchlist.vue
 ```
 
 - **Stub state**: `stocks.length === 0 && quietStocks.length > 0` → render `StubState.vue` ("quiet week") instead of card grid + quiet list. Never render 0 cards.
+- **`positioningNote` ("For you" block)**: `StockReportItem.positioningNote` is a nullable, BE-localized 1-2 sentence note on the week's price vs the user's own targets/reason. `StockCard.vue` renders it as the last section (highlighted `bg-accented/50` box, `i-lucide-target`, `watchlist.report.forYou` label) **only when non-null** — hide the block entirely otherwise (null = user set no metadata; old reports deserialize it as null). It is factual context, never advice — the BE guarantees no buy/sell wording. Report prose (`summary`, `headline`, `drivers`, `watchPoints`, `positioningNote`) arrives in the user's report language, baked in at generation time (a later language switch does NOT re-translate cached weeks); `outlook` stays the English code.
 - The section follows the standard ladder (TabSkeleton → ErrorState → content → EmptyState); report section is default-collapsed each session.
 - Outlook badges (Bullish/Bearish/Neutral) use `bg-success-100 / bg-error-100 / bg-elevated` tokens — never hardcode hex (shared `SentimentBadge`).

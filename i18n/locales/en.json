@@ -342,7 +342,8 @@
             "headline": "Strong results and bullish guidance drove the move.",
             "driver1": "Higher margins on stronger sales volume",
             "driver2": "Raised revenue guidance for next quarter",
-            "watch": "Watch analyst reactions and upgrades"
+            "watch": "Watch analyst reactions and upgrades",
+            "positioning": "After this week's gain, the price sits about 6% above your buy target of $100."
           },
           "stockBearish": {
             "name": "Acme Holdings",
@@ -361,6 +362,7 @@
       "stocks": "Significant moves",
       "drivers": "What drove the move",
       "watchPoints": "What to watch",
+      "forYou": "For you",
       "quietStocks": "Quiet this week",
       "stub": {
         "title": "Quiet week",

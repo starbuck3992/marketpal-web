@@ -300,7 +300,7 @@ Rules and error-code semantics: [principles/api-integration.md](docs/principles/
 | `WatchlistStock` | 5 | Watchlist stock row (ticker + sell/buy target, note, reason) |
 | `UpdateWatchlistStockRequest` | 4 | PUT body — full replace of stock metadata |
 | `WatchlistReason` | const | `'Buy' \| 'Sell' \| 'Hold' \| 'Watch'` |
-| `StockReportItem` | 6 | Per-stock entry in a weekly report |
+| `StockReportItem` | 7 | Per-stock entry in a weekly report (+ nullable localized `positioningNote` vs user targets) |
 | `WatchlistWeeklyReport` | 5 | Weekly watchlist report payload |
 | `ReportSummary` | 6 | Lightweight report listing entry |
 | `GenerateWatchlistReportResponse` | 2 | POST response (id + body) |
