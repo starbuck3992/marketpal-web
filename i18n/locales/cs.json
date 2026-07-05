@@ -106,6 +106,7 @@
       "quartersShort": "{count} Q",
       "performance": "Výkonnost vs. S&P 500",
       "allocation": "Alokace",
+      "photoSource": "Foto: Wikipedia",
       "noAllocation": "Pro tento kvartál nejsou data o alokaci.",
       "noHoldings": {
         "title": "Žádné pozice",

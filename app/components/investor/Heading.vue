@@ -4,6 +4,7 @@
     <div class="flex items-center gap-3">
       <InvestorAvatar
         :name="detail.displayName"
+        :url="detail.photoUrl"
         class="size-12 sm:size-14 text-lg"
       />
       <div class="min-w-0 flex-1">
@@ -62,13 +63,22 @@
       </NuxtLink>
     </div>
 
-    <!-- Bio -->
+    <!-- Bio + photo attribution (license hygiene for the Wikipedia portrait) -->
     <p
       v-if="bio"
       class="text-sm text-muted leading-relaxed max-w-3xl"
     >
       {{ bio }}
     </p>
+    <a
+      v-if="detail.photoUrl && photoSourceUrl"
+      :href="photoSourceUrl"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="text-[11px] text-dimmed hover:text-muted underline-offset-2 hover:underline cursor-pointer -mt-2 w-fit"
+    >
+      {{ $t('investors.detail.photoSource') }}
+    </a>
   </div>
 </template>
 
@@ -89,6 +99,12 @@ const bio = computed(() =>
     ? props.detail.bioCs || props.detail.bio
     : props.detail.bio,
 )
+
+// Attribution comes as "Wikipedia: {article url}" — extract the link target.
+const photoSourceUrl = computed(() => {
+  const url = props.detail.photoAttribution?.replace(/^Wikipedia:\s*/, '').trim()
+  return url?.startsWith('http') ? url : null
+})
 
 const perf1y = computed(() => props.performance?.performance1Year ?? null)
 const perfColor = computed(() =>

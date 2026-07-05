@@ -1418,6 +1418,8 @@ export interface InvestorListItem {
   filerName: string
   style: string | null
   styleLabel: string | null
+  // Wikipedia lead image (hotlinked); null → initials fallback in Avatar.vue.
+  photoUrl: string | null
   assetsUnderManagement: number | null
   positionsCount: number | null
   performance1Year: number | null
@@ -1453,6 +1455,10 @@ export interface InvestorDetail {
   styleLabel: string | null
   bio: string | null
   bioCs: string | null
+  // Wikipedia lead image + "Wikipedia: {article url}" attribution string —
+  // render a small source link for license hygiene.
+  photoUrl: string | null
+  photoAttribution: string | null
   assetsUnderManagement: number | null
   latestQuarter: InvestorQuarter | null
   holdingsCount: number | null

@@ -106,6 +106,7 @@
       "quartersShort": "{count}Q",
       "performance": "Performance vs. S&P 500",
       "allocation": "Allocation",
+      "photoSource": "Photo: Wikipedia",
       "noAllocation": "No allocation data for this quarter.",
       "noHoldings": {
         "title": "No holdings",
