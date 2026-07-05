@@ -1745,3 +1745,102 @@ export interface StockAllInvestors {
   totalItems: number
   totalPages: number
 }
+
+// ── Alerts (card 1 of 3: definition + management only) ────────────────────
+// Nothing fires or delivers yet — `deliveryChannels` is a stored preference.
+// All code fields below are stable English enum names (never localized); the
+// FE maps them to display labels. See
+// marketpal-api/docs/frontend/alerts-management.md.
+
+export const ALERT_TYPE = {
+  MetricThreshold: 'MetricThreshold',
+  ReportEvent: 'ReportEvent',
+} as const
+export type AlertType = (typeof ALERT_TYPE)[keyof typeof ALERT_TYPE]
+
+export const ALERT_OPERATOR = {
+  GreaterThan: 'GreaterThan',
+  LessThan: 'LessThan',
+  GreaterThanOrEqual: 'GreaterThanOrEqual',
+  LessThanOrEqual: 'LessThanOrEqual',
+  EqualTo: 'EqualTo',
+} as const
+export type AlertOperator = (typeof ALERT_OPERATOR)[keyof typeof ALERT_OPERATOR]
+
+export const ALERT_FREQUENCY = {
+  Annual: 'Annual',
+  Quarterly: 'Quarterly',
+} as const
+export type AlertFrequency = (typeof ALERT_FREQUENCY)[keyof typeof ALERT_FREQUENCY]
+
+export const ALERT_EVENT_TYPE = {
+  Earnings: 'Earnings',
+  Insider: 'Insider',
+} as const
+export type AlertEventType = (typeof ALERT_EVENT_TYPE)[keyof typeof ALERT_EVENT_TYPE]
+
+export const ALERT_DELIVERY_CHANNEL = {
+  Email: 'Email',
+  Discord: 'Discord',
+} as const
+export type AlertDeliveryChannel
+  = (typeof ALERT_DELIVERY_CHANNEL)[keyof typeof ALERT_DELIVERY_CHANNEL]
+
+// GET /alerts, GET /alerts/{id}, PATCH /alerts/{id} — discriminated by `type`.
+// When type === 'MetricThreshold' the four metric fields are set and
+// `eventType` is null; when type === 'ReportEvent' `eventType` is set and the
+// four metric fields are null.
+export interface AlertDto {
+  id: string
+  type: AlertType
+  ticker: string
+  name: string
+  isEnabled: boolean
+  deliveryChannels: AlertDeliveryChannel[]
+  metricName: string | null
+  operator: AlertOperator | null
+  thresholdValue: number | null
+  frequency: AlertFrequency | null
+  eventType: AlertEventType | null
+  createdAt: string
+}
+
+// GET /alerts/metrics → server-owned allow-list, grouped by financial source.
+// A metric token can appear under more than one source (e.g. CurrentRatio);
+// it is still one valid token. Static per deploy → safe to cache client-side.
+export interface AlertMetricGroup {
+  source: string
+  metrics: string[]
+}
+
+// POST /alerts/metric
+export interface CreateMetricAlertRequest {
+  ticker: string
+  metricName: string
+  operator: AlertOperator
+  thresholdValue: number
+  frequency: AlertFrequency
+  deliveryChannels: AlertDeliveryChannel[]
+  name: string
+}
+
+// POST /alerts/report
+export interface CreateReportAlertRequest {
+  ticker: string
+  eventType: AlertEventType
+  deliveryChannels: AlertDeliveryChannel[]
+  name: string
+}
+
+// PATCH /alerts/{id} — partial; the rule itself (stock/metric/operator/
+// threshold/frequency/event) is immutable — change it by delete + recreate.
+export interface UpdateAlertRequest {
+  name?: string
+  isEnabled?: boolean
+  deliveryChannels?: AlertDeliveryChannel[]
+}
+
+// POST /alerts/{metric,report} → { id }
+export interface CreateAlertResponse {
+  id: string
+}

@@ -104,6 +104,7 @@ const isInvestorsActive = computed(() => route.path.startsWith('/investors'))
 const isCompareActive = computed(() => route.path.startsWith('/compare'))
 const isCalendarActive = computed(() => route.path.startsWith('/calendar'))
 const isGlossaryActive = computed(() => route.path.startsWith('/glossary'))
+const isAlertsActive = computed(() => route.path.startsWith('/alerts'))
 
 const navItems = computed(() => [
   [
@@ -142,6 +143,12 @@ const navItems = computed(() => [
       icon: 'i-lucide-calendar-days',
       to: '/calendar',
       active: isCalendarActive.value,
+    },
+    {
+      label: t('nav.alerts'),
+      icon: 'i-lucide-bell',
+      to: '/alerts',
+      active: isAlertsActive.value,
     },
     {
       label: t('nav.glossary'),

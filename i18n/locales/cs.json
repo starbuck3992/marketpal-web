@@ -9,7 +9,75 @@
     "glossary": "Slovník",
     "pricing": "Ceník",
     "dashboard": "Dashboard",
-    "portfolio": "Portfolio"
+    "portfolio": "Portfolio",
+    "alerts": "Upozornění"
+  },
+  "alerts": {
+    "title": "Upozornění",
+    "subtitle": "Hlídej metriky a nové reporty u svých akcií",
+    "new": "Nové upozornění",
+    "notice": "Upozornění se zatím jen ukládají — jakmile hlídání spustíme, začneme ti je posílat na vybrané kanály. Zatím se nic neodesílá ani nespouští.",
+    "type": {
+      "MetricThreshold": "Metrika",
+      "ReportEvent": "Událost"
+    },
+    "frequency": {
+      "Annual": "Ročně",
+      "Quarterly": "Kvartálně"
+    },
+    "eventType": {
+      "Earnings": "Výsledky (earnings)",
+      "Insider": "Insider obchod"
+    },
+    "channel": {
+      "Email": "E-mail",
+      "Discord": "Discord"
+    },
+    "card": {
+      "toggle": "Zapnout / vypnout",
+      "edit": "Upravit",
+      "delete": "Smazat"
+    },
+    "empty": {
+      "title": "Zatím žádná upozornění",
+      "description": "Vytvoř si první upozornění na metriku nebo událost u svých akcií."
+    },
+    "toggleError": "Nepodařilo se změnit stav upozornění.",
+    "deleteError": "Upozornění se nepodařilo smazat.",
+    "create": {
+      "title": "Nové upozornění",
+      "stock": "Akcie",
+      "stockPlaceholder": "Hledat ticker nebo společnost…",
+      "noResults": "Žádné výsledky",
+      "metric": "Metrika",
+      "metricPlaceholder": "Vyber metriku",
+      "operator": "Operátor",
+      "threshold": "Hodnota",
+      "thresholdPlaceholder": "např. 400000000000",
+      "frequency": "Období",
+      "eventType": "Typ události",
+      "channels": "Doručení",
+      "name": "Název",
+      "namePlaceholder": "např. AAPL tržby > 400B",
+      "cancel": "Zrušit",
+      "submit": "Vytvořit",
+      "metricLoadError": "Seznam metrik se nepodařilo načíst.",
+      "retry": "Zkusit znovu",
+      "genericError": "Upozornění se nepodařilo vytvořit.",
+      "success": "Upozornění vytvořeno"
+    },
+    "edit": {
+      "title": "Upravit upozornění",
+      "enabled": "Aktivní",
+      "ruleImmutable": "Samotné pravidlo (akcie, metrika, operátor, hodnota, období, událost) nelze upravit — smaž upozornění a vytvoř nové.",
+      "submit": "Uložit",
+      "genericError": "Změny se nepodařilo uložit."
+    },
+    "delete": {
+      "title": "Smazat upozornění",
+      "description": "Opravdu chceš smazat upozornění „{name}“?",
+      "submit": "Smazat"
+    }
   },
   "investors": {
     "title": "Investoři",

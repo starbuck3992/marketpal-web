@@ -9,7 +9,75 @@
     "glossary": "Glossary",
     "pricing": "Pricing",
     "dashboard": "Dashboard",
-    "portfolio": "Portfolio"
+    "portfolio": "Portfolio",
+    "alerts": "Alerts"
+  },
+  "alerts": {
+    "title": "Alerts",
+    "subtitle": "Watch metrics and new reports on your stocks",
+    "new": "New alert",
+    "notice": "Alerts are only saved for now — once alerting goes live we'll notify you on the channels you pick. Nothing is sent or triggered yet.",
+    "type": {
+      "MetricThreshold": "Metric",
+      "ReportEvent": "Event"
+    },
+    "frequency": {
+      "Annual": "Annual",
+      "Quarterly": "Quarterly"
+    },
+    "eventType": {
+      "Earnings": "Earnings",
+      "Insider": "Insider trade"
+    },
+    "channel": {
+      "Email": "Email",
+      "Discord": "Discord"
+    },
+    "card": {
+      "toggle": "Enable / disable",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "empty": {
+      "title": "No alerts yet",
+      "description": "Create your first alert on a metric or an event for your stocks."
+    },
+    "toggleError": "Could not change the alert state.",
+    "deleteError": "Could not delete the alert.",
+    "create": {
+      "title": "New alert",
+      "stock": "Stock",
+      "stockPlaceholder": "Search ticker or company…",
+      "noResults": "No results",
+      "metric": "Metric",
+      "metricPlaceholder": "Select a metric",
+      "operator": "Operator",
+      "threshold": "Value",
+      "thresholdPlaceholder": "e.g. 400000000000",
+      "frequency": "Period",
+      "eventType": "Event type",
+      "channels": "Delivery",
+      "name": "Name",
+      "namePlaceholder": "e.g. AAPL revenue > 400B",
+      "cancel": "Cancel",
+      "submit": "Create",
+      "metricLoadError": "Could not load the metric list.",
+      "retry": "Retry",
+      "genericError": "Could not create the alert.",
+      "success": "Alert created"
+    },
+    "edit": {
+      "title": "Edit alert",
+      "enabled": "Enabled",
+      "ruleImmutable": "The rule itself (stock, metric, operator, value, period, event) can't be edited — delete the alert and create a new one.",
+      "submit": "Save",
+      "genericError": "Could not save the changes."
+    },
+    "delete": {
+      "title": "Delete alert",
+      "description": "Delete the alert \"{name}\"?",
+      "submit": "Delete"
+    }
   },
   "investors": {
     "title": "Investors",

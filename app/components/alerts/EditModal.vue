@@ -1,0 +1,159 @@
+<template>
+  <UModal
+    v-model:open="openModel"
+    :title="t('alerts.edit.title')"
+    :ui="{ content: 'max-w-md' }"
+  >
+    <template #body>
+      <form
+        class="flex flex-col gap-4"
+        @submit.prevent="handleSubmit"
+      >
+        <div class="flex flex-col gap-1.5">
+          <label class="text-xs font-medium text-muted uppercase tracking-wider">
+            {{ t('alerts.create.name') }}
+          </label>
+          <UInput
+            v-model="name"
+            :maxlength="100"
+            autofocus
+          />
+        </div>
+
+        <div class="flex flex-col gap-2">
+          <label class="text-xs font-medium text-muted uppercase tracking-wider">
+            {{ t('alerts.create.channels') }}
+          </label>
+          <div class="flex gap-4">
+            <UCheckbox
+              v-for="channel in channelOrder"
+              :key="channel"
+              :model-value="deliveryChannels.includes(channel)"
+              :label="t(`alerts.channel.${channel}`)"
+              :ui="{ root: 'cursor-pointer' }"
+              @update:model-value="toggleChannel(channel)"
+            />
+          </div>
+        </div>
+
+        <USwitch
+          :model-value="isEnabled"
+          :label="t('alerts.edit.enabled')"
+          :ui="{ root: 'cursor-pointer' }"
+          @update:model-value="value => (isEnabled = value)"
+        />
+
+        <!-- The rule itself is immutable — delete + recreate to change it. -->
+        <p class="text-xs text-dimmed">
+          {{ t('alerts.edit.ruleImmutable') }}
+        </p>
+
+        <p
+          v-if="errorMessage"
+          class="text-sm text-error-600 dark:text-error-400"
+        >
+          {{ errorMessage }}
+        </p>
+
+        <div class="flex justify-end gap-2 pt-2 border-t border-muted">
+          <UButton
+            color="neutral"
+            variant="ghost"
+            class="cursor-pointer"
+            :disabled="submitting"
+            @click="openModel = false"
+          >
+            {{ t('alerts.create.cancel') }}
+          </UButton>
+          <UButton
+            type="submit"
+            color="primary"
+            class="cursor-pointer"
+            :loading="submitting"
+            :disabled="!isValid || submitting"
+          >
+            {{ t('alerts.edit.submit') }}
+          </UButton>
+        </div>
+      </form>
+    </template>
+  </UModal>
+</template>
+
+<script setup lang="ts">
+import type { AlertDto, AlertDeliveryChannel } from '~/types/api-models'
+import { ALERT_DELIVERY_CHANNEL_ORDER } from '~/config/alerts'
+
+const props = defineProps<{
+  open: boolean
+  alert: AlertDto
+}>()
+
+const emit = defineEmits<{
+  'update:open': [value: boolean]
+  'updated': [alert: AlertDto]
+}>()
+
+const { t } = useI18n()
+const alertsApi = useAlertsApi()
+
+const openModel = computed({
+  get: () => props.open,
+  set: next => emit('update:open', next),
+})
+
+const channelOrder = ALERT_DELIVERY_CHANNEL_ORDER
+
+const name = ref('')
+const isEnabled = ref(true)
+const deliveryChannels = ref<AlertDeliveryChannel[]>([])
+const submitting = ref(false)
+const errorMessage = ref<string | null>(null)
+
+function toggleChannel(channel: AlertDeliveryChannel) {
+  if (deliveryChannels.value.includes(channel)) {
+    deliveryChannels.value = deliveryChannels.value.filter(existing => existing !== channel)
+  } else {
+    deliveryChannels.value = [...deliveryChannels.value, channel]
+  }
+}
+
+const isValid = computed(
+  () =>
+    name.value.trim().length > 0
+    && name.value.length <= 100
+    && deliveryChannels.value.length > 0,
+)
+
+async function handleSubmit() {
+  if (!isValid.value) return
+  submitting.value = true
+  errorMessage.value = null
+  try {
+    const updated = await alertsApi.updateAlert(props.alert.id, {
+      name: name.value.trim(),
+      isEnabled: isEnabled.value,
+      deliveryChannels: deliveryChannels.value,
+    })
+    emit('updated', updated)
+    openModel.value = false
+  } catch (updateError) {
+    errorMessage.value = extractAlertErrorMessage(updateError, t('alerts.edit.genericError'))
+  } finally {
+    submitting.value = false
+  }
+}
+
+// Seed the form from the alert each time the modal opens.
+watch(
+  () => props.open,
+  isNowOpen => {
+    if (isNowOpen) {
+      name.value = props.alert.name
+      isEnabled.value = props.alert.isEnabled
+      deliveryChannels.value = [...props.alert.deliveryChannels]
+      errorMessage.value = null
+    }
+  },
+)
+</script>
