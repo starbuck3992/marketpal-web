@@ -105,7 +105,9 @@ const usingMock = computed(() => realPoints.value.length === 0)
 const points = computed(() => (usingMock.value ? MOCK_TRACK_RECORD : realPoints.value))
 
 const option = computed<ECOption>(() => ({
-  grid: { left: 8, right: 16, top: 16, bottom: 40, containLabel: true },
+  // Extra top for the y-axis title, extra right so edge points + their
+  // right-positioned name labels don't clip at the canvas boundary.
+  grid: { left: 8, right: 72, top: 36, bottom: 40, containLabel: true },
   tooltip: {
     trigger: 'item',
     confine: true,
@@ -122,6 +124,9 @@ const option = computed<ECOption>(() => ({
     nameGap: 28,
     nameTextStyle: { fontSize: 11, color: axisLabel.value },
     min: 0,
+    // Headroom past the right-most point so it (and its label) sits inside
+    // the plot instead of on the edge.
+    max: (value: { max: number }) => Math.ceil(value.max * 1.15),
     axisLabel: { fontSize: 10, color: axisLabel.value },
     splitLine: { lineStyle: { color: splitLine.value } },
   },
@@ -130,6 +135,8 @@ const option = computed<ECOption>(() => ({
     name: t('investors.trackRecord.yAxis'),
     nameLocation: 'end',
     nameTextStyle: { fontSize: 10, color: axisLabel.value, align: 'left' },
+    // Vertical headroom so extreme points don't touch the grid edges.
+    boundaryGap: ['15%', '15%'],
     axisLabel: { fontSize: 10, color: axisLabel.value, formatter: (v: number) => `${v}%` },
     splitLine: { lineStyle: { color: splitLine.value } },
   },
