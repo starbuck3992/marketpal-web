@@ -27,19 +27,30 @@
         </div>
       </div>
 
-      <!-- top positions chips -->
-      <div class="flex flex-wrap gap-2 border-t border-default pt-3">
-        <USkeleton
-          v-for="c in 5"
-          :key="c"
-          class="h-5 w-14 rounded-full"
-        />
+      <!-- top positions: logo + ticker chips under a section label -->
+      <div class="space-y-2 border-t border-default pt-3">
+        <USkeleton class="h-2.5 w-20" />
+        <div class="flex flex-wrap gap-x-3 gap-y-2.5">
+          <div
+            v-for="c in 5"
+            :key="c"
+            class="flex items-center gap-1.5"
+          >
+            <USkeleton class="size-6 rounded-full shrink-0" />
+            <USkeleton class="h-3 w-10" />
+          </div>
+        </div>
       </div>
 
-      <!-- footer boxes -->
+      <div class="flex-1" />
+
+      <!-- latest filing line -->
+      <USkeleton class="h-3.5 w-36" />
+
+      <!-- QoQ / 1Y footer boxes -->
       <div class="grid grid-cols-2 gap-2">
-        <USkeleton class="h-12 rounded-lg" />
-        <USkeleton class="h-12 rounded-lg" />
+        <USkeleton class="h-14 rounded-lg" />
+        <USkeleton class="h-14 rounded-lg" />
       </div>
     </div>
   </div>

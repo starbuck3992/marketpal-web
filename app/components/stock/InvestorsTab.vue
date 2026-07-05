@@ -1,6 +1,6 @@
 <template>
   <div class="pt-2">
-    <TabSkeleton v-if="status === 'pending' || status === 'idle'" />
+    <InvestorStockTabSkeleton v-if="status === 'pending' || status === 'idle'" />
     <ErrorState
       v-else-if="status === 'error'"
       :retry="refresh"
@@ -16,7 +16,7 @@
       v-else
       class="space-y-5"
     >
-      <!-- Quarter + holder count + tracked/all toggle -->
+      <!-- ── Shared header: title + quarter + mode toggle ── -->
       <div class="flex items-center justify-between gap-2 flex-wrap">
         <h3 class="text-sm font-semibold text-highlighted">
           {{ $t('investors.stockTab.title') }}
@@ -24,24 +24,45 @@
             Q{{ data?.quarter }} {{ data?.year }}
           </span>
         </h3>
-        <div class="flex items-center gap-3">
-          <span
-            v-if="truePctHeld != null"
-            class="text-xs text-muted"
-          >
-            {{ $t('investors.stockTab.pctHeldByInstitutions') }}:
-            <strong class="text-highlighted tabular-nums">{{ formatPercent(truePctHeld, 1) }}</strong>
-          </span>
-          <span
-            v-if="holderMode === 'tracked'"
-            class="text-xs text-muted"
-          >
-            {{ $t('investors.stockTab.holderCount', { count: buyersVsSellers.total }) }}
-          </span>
-          <ViewToggle
-            v-model="holderMode"
-            :items="holderModeItems"
+        <ViewToggle
+          v-model="holderMode"
+          :items="holderModeItems"
+        />
+      </div>
+
+      <!-- ── Shared summary strip (both modes): the TRUE all-institutions summary
+           once loaded, curated-set aggregates until then (see summaryStats) ── -->
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+        <div class="rounded-lg bg-elevated px-3 py-2">
+          <StockStatItem
+            :label="$t(summaryStats.curated ? 'investors.allHolders.ownershipPercentFeatured' : 'investors.allHolders.ownershipPercent')"
+            :value="formatPercent(summaryStats.ownershipPct, 1)"
           />
+        </div>
+        <div class="rounded-lg bg-elevated px-3 py-2">
+          <StockStatItem
+            :label="$t(summaryStats.curated ? 'investors.allHolders.holdersFeatured' : 'investors.allHolders.holders')"
+            :value="formatInteger(summaryStats.holders)"
+          />
+        </div>
+        <div class="rounded-lg bg-elevated px-3 py-2">
+          <StockStatItem
+            :label="$t(summaryStats.curated ? 'investors.allHolders.totalInvestedFeatured' : 'investors.allHolders.totalInvested')"
+            :value="formatCompact(summaryStats.totalInvested, 'USD')"
+          />
+        </div>
+        <div class="rounded-lg bg-elevated px-3 py-2">
+          <StockStatItem :label="$t('investors.allHolders.activity')">
+            <span class="tabular-nums text-xs">
+              <span class="text-success-600 dark:text-success-400">
+                +{{ formatInteger(summaryStats.positive) }}
+              </span>
+              <span class="text-dimmed"> / </span>
+              <span class="text-error-600 dark:text-error-400">
+                −{{ formatInteger(summaryStats.negative) }}
+              </span>
+            </span>
+          </StockStatItem>
         </div>
       </div>
 
@@ -76,10 +97,7 @@
           icon="i-lucide-building-2"
         />
         <template v-else>
-          <InvestorAllHoldersTable
-            :items="allItems"
-            :summary="allSummary"
-          />
+          <InvestorHoldersTable :rows="allRows" />
           <div
             v-if="allTotalPages > 1"
             class="flex justify-center pt-1"
@@ -94,7 +112,7 @@
         </template>
       </template>
 
-      <!-- ── Tracked (curated) mode ── -->
+      <!-- ── Featured (curated) mode ── -->
       <template v-else>
         <!-- Institutional-ownership trend (BE-pending; demo data until history lands) -->
         <InvestorOwnershipTrendChart
@@ -131,71 +149,15 @@
           </div>
         </div>
 
-        <!-- Biggest holders -->
-        <UTable
-          :data="biggestHolders"
-          :columns="columns"
-        >
-          <template #investor-cell="{ row }">
-            <NuxtLink
-              :to="`/investors/${row.original.slug}`"
-              class="flex items-center gap-3 min-w-0 cursor-pointer"
-            >
-              <InvestorAvatar
-                :name="row.original.displayName"
-                class="size-8 text-xs"
-              />
-              <div class="min-w-0">
-                <p class="text-sm font-semibold text-highlighted leading-tight whitespace-nowrap">
-                  {{ row.original.displayName }}
-                </p>
-                <p class="text-xs text-muted truncate leading-tight max-w-40 sm:max-w-56">
-                  {{ row.original.filerName }}
-                </p>
-                <p
-                  v-if="row.original.firstAddedQuarter"
-                  class="text-[11px] text-dimmed leading-tight"
-                >
-                  {{ $t('investors.stockTab.heldSince', { quarter: row.original.firstAddedQuarter }) }}
-                </p>
-              </div>
-            </NuxtLink>
-          </template>
-
-          <template #owned-cell="{ row }">
-            <span class="text-sm tabular-nums text-muted">{{ formatPercent(row.original.ownershipPct ?? null, 2) }}</span>
-          </template>
-
-          <template #activity-cell="{ row }">
-            <InvestorActivityLabel
-              :action="row.original.action"
-              :is-new="row.original.isNew"
-              :is-sold-out="row.original.isSoldOut"
-              :shares="row.original.shares"
-              :shares-delta="row.original.sharesDelta"
-            />
-          </template>
-
-          <template #shares-cell="{ row }">
-            <span class="text-sm tabular-nums text-highlighted">{{ formatInteger(row.original.shares) }}</span>
-          </template>
-
-          <template #value-cell="{ row }">
-            <span class="text-sm font-medium tabular-nums text-highlighted">{{ formatCompact(row.original.valueUsd, 'USD') }}</span>
-          </template>
-
-          <template #weight-cell="{ row }">
-            <span class="text-sm tabular-nums text-muted">{{ formatPercent(row.original.weightPct, 1) }}</span>
-          </template>
-        </UTable>
+        <!-- Biggest curated holders -->
+        <InvestorHoldersTable :rows="featuredRows" />
       </template>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import type { TableColumn } from '@nuxt/ui'
-import type { StockInvestorPosition } from '~/types/api-models'
+import type { HolderRow } from '~/components/investor/HoldersTable.vue'
 import { ALL_INVESTORS_PAGE_SIZE } from '~/composables/useStockAllInvestors'
 
 const props = defineProps<{
@@ -212,14 +174,13 @@ const {
   biggestHolders,
   buyersVsSellers,
   pctHeldByInstitutions,
-  hasOwnership,
   historyPoints,
   usingMockHistory,
   status,
   refresh,
 } = useStockInvestors(symbolRef)
 
-// ── Tracked (curated) vs ALL institutional holders (reverse 13F) ──
+// ── Featured (curated) vs ALL institutional holders (reverse 13F) ──
 const holderMode = ref<'tracked' | 'all'>('tracked')
 const holderModeItems = computed(() => [
   { label: t('investors.allHolders.modeTracked'), value: 'tracked', icon: 'i-lucide-star' },
@@ -237,10 +198,66 @@ const {
   refresh: refreshAll,
 } = useStockAllInvestors(symbolRef, allEnabled)
 
-// Header stat: prefer FMP's true all-institutions % (once the all view loaded);
-// fall back to the curated aggregate when the BE provides it.
-const truePctHeld = computed(
-  () => allSummary.value?.ownershipPercent ?? pctHeldByInstitutions.value,
+// ── Shared summary strip ──
+// Prefer FMP's true all-institutions summary once loaded (it persists after a
+// visit to the "all" mode — no extra fetch in Featured mode, the first /all
+// request is a slow lazy import we don't want to trigger from here). Until
+// then, fall back to the same four stats aggregated over the curated set.
+const summaryStats = computed(() => {
+  const s = allSummary.value
+  if (s) {
+    return {
+      // curated=false → tiles carry the all-institutions labels
+      curated: false,
+      ownershipPct: s.ownershipPercent,
+      holders: s.investorsHolding,
+      totalInvested: s.totalInvested,
+      positive: (s.newPositions ?? 0) + (s.increasedPositions ?? 0),
+      negative: (s.reducedPositions ?? 0) + (s.closedPositions ?? 0),
+    }
+  }
+  // Curated-set aggregates are a DIFFERENT statistic (e.g. ~2 % held by our
+  // featured investors vs ~58 % by all institutions) — the tiles must say so,
+  // otherwise the number silently jumps when the true summary loads.
+  const { buyers, sellers, opened, exited, total } = buyersVsSellers.value
+  return {
+    curated: true,
+    ownershipPct: pctHeldByInstitutions.value,
+    holders: total,
+    totalInvested: investors.value.reduce((sum, i) => sum + (i.valueUsd ?? 0), 0),
+    positive: opened + buyers,
+    negative: sellers + exited,
+  }
+})
+
+// ── Normalized rows for the shared holders table ──
+const featuredRows = computed<HolderRow[]>(() =>
+  biggestHolders.value.map(p => ({
+    slug: p.slug,
+    name: p.displayName,
+    subName: p.filerName,
+    heldSinceQuarter: p.firstAddedQuarter,
+    ownershipPct: p.ownershipPct ?? null,
+    shares: p.shares,
+    valueUsd: p.valueUsd,
+    sharesDelta: p.sharesDelta,
+    isNew: p.isNew,
+    isSoldOut: p.isSoldOut,
+    action: p.action,
+  })),
+)
+
+const allRows = computed<HolderRow[]>(() =>
+  allItems.value.map(p => ({
+    slug: p.slug,
+    name: p.displayName ?? p.investorName,
+    ownershipPct: p.ownershipPct,
+    shares: p.shares,
+    valueUsd: p.valueUsd,
+    sharesDelta: p.sharesDelta,
+    isNew: p.isNew,
+    isSoldOut: p.isSoldOut,
+  })),
 )
 
 const activitySegments = computed(() => {
@@ -253,22 +270,4 @@ const activitySegments = computed(() => {
     { key: 'exited', label: t('investors.action.soldOut'), count: exited, pct: pct(exited), class: 'bg-dimmed' },
   ]
 })
-
-const rightAlign = { th: 'text-right whitespace-nowrap', td: 'text-right whitespace-nowrap' }
-
-const columns = computed<TableColumn<StockInvestorPosition>[]>(() => [
-  { id: 'investor', header: t('investors.stockTab.columns.investor') },
-  {
-    id: 'activity',
-    header: t('investors.columns.activity'),
-    meta: { class: { th: 'text-center', td: 'text-center' } },
-  },
-  // Per-holder ownership % — only when the BE enrichment is present.
-  ...(hasOwnership.value
-    ? [{ id: 'owned', header: t('investors.stockTab.columns.owned'), meta: { class: rightAlign } }]
-    : []),
-  { id: 'shares', header: t('investors.columns.shares'), meta: { class: rightAlign } },
-  { id: 'value', header: t('investors.columns.value'), meta: { class: rightAlign } },
-  { id: 'weight', header: t('investors.stockTab.columns.portfolioWeight'), meta: { class: rightAlign } },
-])
 </script>

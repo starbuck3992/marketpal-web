@@ -6,11 +6,11 @@
 </template>
 
 <script setup lang="ts">
-import type { PerformanceSeriesPoint } from '~/types/api-models'
+import type { QuarterlyPerformancePoint } from '~/types/api-models'
 
 const props = withDefaults(defineProps<{
-  points: PerformanceSeriesPoint[]
-  // Legend label for the non-SPY line ("Warren Buffett" / "Our investors").
+  points: QuarterlyPerformancePoint[]
+  // Legend label for the investor bars.
   seriesLabel?: string
 }>(), { seriesLabel: '' })
 
@@ -18,6 +18,11 @@ const { t } = useI18n()
 const { colors, axisLabel, splitLine } = useChartTheme()
 
 const seriesName = computed(() => props.seriesLabel || t('investors.series.investor'))
+
+// Green when the investor beat the S&P that quarter, red when he lagged it —
+// the beat/miss story at a glance.
+const barColor = (p: QuarterlyPerformancePoint) =>
+  p.returnPct >= p.spyReturnPct ? colors.secondary : colors.negative
 
 const option = computed<ECOption>(() => ({
   grid: { left: 8, right: 12, top: 36, bottom: 8, containLabel: true },
@@ -31,13 +36,13 @@ const option = computed<ECOption>(() => ({
   tooltip: {
     trigger: 'axis',
     confine: true,
+    axisPointer: { type: 'shadow' },
     valueFormatter: (v: unknown) =>
       v == null ? '--' : `${Number(v) >= 0 ? '+' : ''}${Number(v).toFixed(1)}%`,
   },
   xAxis: {
     type: 'category',
     data: props.points.map(p => p.label),
-    boundaryGap: false,
     axisLine: { show: false },
     axisTick: { show: false },
     axisLabel: { fontSize: 10, color: axisLabel.value },
@@ -50,29 +55,22 @@ const option = computed<ECOption>(() => ({
   series: [
     {
       name: seriesName.value,
-      type: 'line',
-      data: props.points.map(p => p.cumulativeReturnPct),
-      smooth: true,
-      symbol: 'none',
-      lineStyle: { color: colors.primary, width: 2 },
-      areaStyle: {
-        color: {
-          type: 'linear',
-          x: 0, y: 0, x2: 0, y2: 1,
-          colorStops: [
-            { offset: 0, color: colors.primary + '4D' },
-            { offset: 1, color: colors.primary + '0D' },
-          ],
-        },
-      },
+      type: 'bar',
+      barMaxWidth: 18,
+      data: props.points.map(p => ({
+        value: p.returnPct,
+        itemStyle: { color: barColor(p), borderRadius: [3, 3, 0, 0] },
+      })),
     },
     {
       name: t('investors.series.spy'),
       type: 'line',
-      data: props.points.map(p => p.spyCumulativeReturnPct),
-      smooth: true,
-      symbol: 'none',
+      data: props.points.map(p => p.spyReturnPct),
+      smooth: false,
+      symbol: 'circle',
+      symbolSize: 5,
       lineStyle: { color: colors.neutral, width: 2, type: 'dashed' },
+      itemStyle: { color: colors.neutral },
     },
   ],
   animation: true,

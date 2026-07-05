@@ -1,13 +1,45 @@
 <template>
-  <div class="p-3 sm:p-4">
+  <!-- whitespace-normal: the accordion renders inside a UTable <td> whose theme sets
+       whitespace-nowrap — without the reset, long text overflows the panel. -->
+  <div class="p-3 sm:p-4 whitespace-normal">
+    <!-- Skeleton (idle ≡ pending) mirrors the final layout so nothing reflows when data lands. -->
     <div
-      v-if="status === 'pending'"
-      class="py-8 flex justify-center"
+      v-if="status === 'pending' || status === 'idle'"
+      class="flex flex-col lg:flex-row gap-4"
     >
-      <UIcon
-        name="i-lucide-loader-2"
-        class="size-5 animate-spin text-dimmed"
-      />
+      <!-- Left: price line + chart + stat boxes -->
+      <div class="min-w-0 flex-1 space-y-3">
+        <div class="flex items-center justify-between gap-2">
+          <div class="space-y-1.5">
+            <USkeleton class="h-4 w-20" />
+            <USkeleton class="h-3 w-32" />
+          </div>
+          <USkeleton class="h-4 w-24 shrink-0" />
+        </div>
+        <USkeleton class="h-[280px] w-full rounded" />
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
+          <USkeleton
+            v-for="s in 4"
+            :key="s"
+            class="h-14 rounded-lg"
+          />
+        </div>
+      </div>
+      <!-- Right: latest-trades list -->
+      <div class="lg:w-80 xl:w-96 shrink-0 space-y-1.5">
+        <USkeleton class="h-3 w-16" />
+        <div class="rounded-lg border border-default divide-y divide-default overflow-hidden">
+          <div
+            v-for="r in 6"
+            :key="r"
+            class="flex items-center gap-2 px-3 py-2.5"
+          >
+            <USkeleton class="h-3.5 w-16 shrink-0" />
+            <USkeleton class="h-3.5 flex-1" />
+            <USkeleton class="h-3.5 w-14 shrink-0" />
+          </div>
+        </div>
+      </div>
     </div>
     <ErrorState
       v-else-if="status === 'error'"
@@ -50,18 +82,26 @@
           </NuxtLink>
         </div>
 
-        <InvestorHoldingPriceChart
-          v-if="prices.length"
-          :prices="prices"
-          :transactions="detail.transactions"
-          :currency="detail.stock.currency"
-        />
-        <p
-          v-else
-          class="text-xs text-dimmed py-6 text-center"
-        >
-          {{ $t('investors.holding.noPrice') }}
-        </p>
+        <!-- Fixed-height chart slot — 280px reserved from the first frame so the
+             stats/trades around it never reflow. -->
+        <div class="h-[280px]">
+          <USkeleton
+            v-if="pricesPending"
+            class="h-full w-full rounded"
+          />
+          <InvestorHoldingPriceChart
+            v-else-if="prices.length"
+            :prices="prices"
+            :transactions="detail.transactions"
+            :currency="detail.stock.currency"
+          />
+          <p
+            v-else
+            class="text-xs text-dimmed h-full flex items-center justify-center"
+          >
+            {{ $t('investors.holding.noPrice') }}
+          </p>
+        </div>
 
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-2">
           <div class="rounded-lg bg-default px-3 py-2">
@@ -90,12 +130,33 @@
         </div>
       </div>
 
-      <!-- Right: latest trades — vertical, scrollable list -->
+      <!-- Right: latest trades — vertical, scrollable list; zero-activity holdings
+           show a held-unchanged badge instead. -->
       <div class="lg:w-80 xl:w-96 shrink-0">
         <p class="text-[10px] font-medium text-dimmed uppercase tracking-wider mb-1.5">
           {{ $t('investors.holding.activity') }}
         </p>
-        <div class="rounded-lg border border-default overflow-hidden">
+
+        <div
+          v-if="activeTransactions.length === 0"
+          class="rounded-lg border border-default px-4 py-6 flex flex-col items-center text-center gap-2"
+        >
+          <UIcon
+            name="i-lucide-anchor"
+            class="size-6 text-dimmed"
+          />
+          <p class="text-sm font-medium text-highlighted">
+            {{ $t('investors.holding.heldUnchanged', { count: unchangedQuarters }) }}
+          </p>
+          <p class="text-xs text-muted">
+            {{ $t('investors.holding.heldUnchangedHint') }}
+          </p>
+        </div>
+
+        <div
+          v-else
+          class="rounded-lg border border-default overflow-hidden"
+        >
           <div class="flex items-center gap-2 px-3 py-1.5 border-b border-default bg-elevated text-[10px] font-medium text-dimmed uppercase tracking-wider">
             <span class="w-16 shrink-0">{{ $t('investors.holding.txQuarter') }}</span>
             <span class="flex-1">{{ $t('investors.columns.activity') }}</span>
@@ -103,7 +164,7 @@
           </div>
           <div class="divide-y divide-default max-h-64 lg:max-h-80 overflow-y-auto">
             <div
-              v-for="tx in detail.transactions"
+              v-for="tx in activeTransactions"
               :key="`${tx.year}-${tx.quarter}`"
               class="px-3 py-2 text-xs"
             >
@@ -176,6 +237,20 @@ const tickerRef = toRef(props, 'ticker')
 
 const { detail, status, refresh } = useInvestorHolding(slugRef, tickerRef)
 
+// Only quarters where the position actually moved — unchanged quarters are noise here.
+const activeTransactions = computed(() =>
+  (detail.value?.transactions ?? []).filter(
+    tx => (tx.sharesDelta != null && tx.sharesDelta !== 0)
+      || tx.action?.toLowerCase() === 'sold-out',
+  ),
+)
+
+const unchangedQuarters = computed(
+  () => detail.value?.current.holdingPeriodQuarters
+    ?? detail.value?.transactions.length
+    ?? 0,
+)
+
 // Holding period in quarters → "Nq" or "N.Ny", with the first-bought quarter
 // appended when available.
 const heldLabel = computed(() => {
@@ -227,5 +302,14 @@ const to = computed(() => {
   return new Date().toISOString().slice(0, 10)
 })
 
-const { sorted: prices } = useHistoricalPrice(tickerRef, from, to)
+const { sorted: prices, status: pricesStatus } = useHistoricalPrice(tickerRef, from, to)
+
+// Chart-slot skeleton (idle ≡ pending). Gated on `!!from` — the fetch only
+// fires once a window exists; with no window the status stays 'idle' forever.
+const pricesPending = computed(
+  () =>
+    !!from.value
+    && (pricesStatus.value === 'idle' || pricesStatus.value === 'pending')
+    && prices.value.length === 0,
+)
 </script>

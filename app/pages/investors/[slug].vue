@@ -22,8 +22,10 @@
       <!-- Portfolio overview: allocation | performance vs S&P 500 -->
       <InvestorOverview
         :sectors="sectors"
-        :performance="performance"
-        :series-points="seriesPoints"
+        :sectors-pending="sectorsPending"
+        :quarterly-points="quarterlyPoints"
+        :quarterly-pending="quarterlyPending"
+        :quarterly-demo="quarterlyDemo"
         :series-label="detail.displayName"
       />
 
@@ -163,9 +165,15 @@ const {
   refresh: refreshProfile,
 } = useInvestorProfile(slug)
 
-// Cumulative vs-S&P line series; the Overview falls back to scalar bars while
-// this is empty (filer not yet resynced).
-const { points: seriesPoints } = useInvestorPerformanceSeries(slug)
+// Per-quarter returns vs S&P (BE-pending endpoint — slug-seeded demo data,
+// flagged with a badge, until it ships).
+const { points: quarterlyPoints, usingMock: quarterlyDemo, status: quarterlyStatus }
+  = useInvestorQuarterlyPerformance(slug)
+
+// First-fetch skeleton (idle ≡ pending) — never flash the empty state before the response.
+const quarterlyPending = computed(
+  () => quarterlyStatus.value === 'pending' || quarterlyStatus.value === 'idle',
+)
 
 // Full portfolio (Holdings tab + allocation/panel source).
 const {
@@ -179,6 +187,14 @@ const {
   setSort: setHoldingsSort,
   refresh: refreshHoldings,
 } = useInvestorHoldings(slug, selectedYear, selectedQuarter)
+
+// The allocation donut is fed by the holdings snapshot, which resolves after
+// the profile — skeleton the donut card until the first snapshot lands (idle ≡ pending).
+const sectorsPending = computed(
+  () =>
+    (holdingsStatus.value === 'pending' || holdingsStatus.value === 'idle')
+    && sectors.value.length === 0,
+)
 
 // Activity tab — the full cross-stock transaction feed (every quarter), not
 // scoped to the selected snapshot quarter. Backed by /investors/{slug}/transactions.

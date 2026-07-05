@@ -29,23 +29,22 @@
       "activity": "Aktivita"
     },
     "performanceSection": "Výkonnost investorů",
-    "aggregate": {
-      "subtitle": "Kumulativní výnos našich sledovaných investorů vs. S&P 500 (kvartálně, vážený rovnoměrně)."
-    },
     "series": {
       "investor": "Investor",
       "spy": "S&P 500",
-      "aggregate": "Naši investoři"
+      "disclaimer": "Výkonnost = americké akciové portfolio dle 13F výkazů (cenový výnos, bez dividend) - ne celá firma či fond. Obě křivky proto nemusí odpovídat publikovaným výnosům."
     },
     "allHolders": {
-      "modeTracked": "Sledovaní",
+      "modeTracked": "Vybraní investoři",
       "modeAll": "Všechny instituce",
       "ownershipPercent": "Drženo institucemi",
+      "ownershipPercentFeatured": "Drženo vybranými investory",
+      "holdersFeatured": "Vybraných investorů drží",
+      "totalInvestedFeatured": "Investováno vybranými",
       "holders": "Počet institucí",
       "totalInvested": "Investováno celkem",
       "activity": "Aktivita (kvartál)",
-      "tracked": "Sledovaný investor",
-      "loadingHint": "Načítáme všechny institucionální držitele — první načtení může chvíli trvat."
+      "loadingHint": "Načítáme všechny institucionální držitele - první načtení může chvíli trvat."
     },
     "trackRecord": {
       "title": "Výkonnost vs. délka track recordu",
@@ -80,12 +79,12 @@
       "qoq": "Změna QoQ",
       "holding": "Pozice",
       "portfolioPct": "% portfolia",
-      "shares": "Počet akcií",
+      "shares": "Kusů",
       "currentPrice": "Akt. cena",
       "avgBuy": "Prům. nákup",
-      "vsBuy": "Vs nákup",
-      "repPrice": "Rep. cena",
-      "vsRep": "Vs. rep. cena",
+      "vsBuy": "Od nákupu",
+      "repPrice": "Cena (výkaz)",
+      "vsRep": "Od výkazu",
       "activity": "Aktivita"
     },
     "action": {
@@ -115,17 +114,11 @@
       "metaDescription": "Portfolio, pozice a výkonnost investora {name} z 13F výkazů."
     },
     "performance": {
-      "return": "Výkonnost",
-      "vsSpy": "Vs. S&P 500",
       "horizon": {
         "1y": "1 rok",
         "3y": "3 roky",
         "5y": "5 let",
         "inception": "Od počátku"
-      },
-      "empty": {
-        "title": "Žádná data o výkonnosti",
-        "description": "Pro tohoto investora zatím nemáme údaje o výkonnosti."
       }
     },
     "holdingsSort": {
@@ -165,7 +158,9 @@
       "shareChange": "Změna kusů",
       "txDetail": "≈ {price} · obchod {value}",
       "vsTodayHint": "Odhadovaný zisk/ztráta z tohoto obchodu vůči dnešní ceně",
-      "yearRange": "52T: {low} – {high}"
+      "yearRange": "52T: {low} – {high}",
+      "heldUnchanged": "Drženo beze změny {count} kvartálů",
+      "heldUnchangedHint": "Investor s pozicí za sledované období neobchodoval - dlouhodobé přesvědčení."
     },
     "stockTab": {
       "title": "Institucionální držitelé",
@@ -188,6 +183,12 @@
         "owned": "% firmy",
         "portfolioWeight": "Váha v portfoliu"
       }
+    },
+    "beatStats": {
+      "label": "překonali S&P 500 · {horizon}"
+    },
+    "quarterly": {
+      "empty": "Kvartální výkonnost zatím není k dispozici - připravujeme data."
     }
   },
   "compare": {
@@ -196,7 +197,7 @@
     "searchPlaceholder": "Hledat ticker nebo společnost...",
     "addTicker": "Přidat ticker...",
     "metrics": "Metriky",
-    "metricsLimit": "Max {max} metrik — odeberte jednu pro přidání další",
+    "metricsLimit": "Max {max} metrik - odeberte jednu pro přidání další",
     "mode": {
       "absolute": "Absolutní",
       "indexed": "YoY Relativní"
@@ -214,9 +215,9 @@
     "popular": "Populární",
     "noResults": "Žádné výsledky",
     "quarter": "Kvartálně",
-    "currencyWarning": "Vybrané akcie mají různé měny ({currencies}). Absolutní hodnoty nelze přímo porovnat — zvažte YoY relativní režim nebo porovnávejte procentuální metriky.",
+    "currencyWarning": "Vybrané akcie mají různé měny ({currencies}). Absolutní hodnoty nelze přímo porovnat - zvažte YoY relativní režim nebo porovnávejte procentuální metriky.",
     "currencyMixed": "Smíšené",
-    "stocksLimit": "Max {max} akcií — odeberte jednu pro přidání další",
+    "stocksLimit": "Max {max} akcií - odeberte jednu pro přidání další",
     "estimates": "Estimates",
     "estimateAvg": "Avg",
     "estimateHigh": "High",
@@ -527,6 +528,7 @@
     "retry": "Zkusit znovu",
     "tabs": {
       "financials": "Financials",
+      "income": "Income",
       "margins": "Margins",
       "marginsRatios": "Margins & Ratios",
       "balanceSheet": "Balance Sheet",
@@ -646,7 +648,7 @@
       "product": "Produkty",
       "geographic": "Regiony",
       "segment": "Segment",
-      "chartTitle": "Tržby dle segmentu — {type} ({period})",
+      "chartTitle": "Tržby dle segmentu - {type} ({period})",
       "other": "Ostatní",
       "totalRevenue": "Revenue"
     },
@@ -707,7 +709,7 @@
       "manageLabel": "Spravovat watchlisty"
     },
     "meta": {
-      "description": "{name} ({ticker}) — {price} | Market Cap: {marketCap} | {sector} | {exchange}",
+      "description": "{name} ({ticker}) - {price} | Market Cap: {marketCap} | {sector} | {exchange}",
       "fallbackDescription": "Detail akcie {symbol}"
     }
   },
@@ -734,7 +736,7 @@
     "related": "Související",
     "count": "{n} z {total} pojmů",
     "metaTitle": "Slovník fintech pojmů | MarketPal",
-    "metaDescription": "Vysvětlení klíčových finančních ukazatelů a pojmů — P/E, EBITDA, ROE, FCF, current ratio a další.",
+    "metaDescription": "Vysvětlení klíčových finančních ukazatelů a pojmů - P/E, EBITDA, ROE, FCF, current ratio a další.",
     "cat": {
       "all": "Vše",
       "valuation": "Valuace",
@@ -754,7 +756,7 @@
     "title": "Ceník",
     "subtitle": "Vyber si plán, který ti nejlépe vyhovuje",
     "metaTitle": "Ceník | MarketPal",
-    "metaDescription": "Cenové plány MarketPal — vyberte si plán pro analýzu akcií, watchlisty a týdenní reporty.",
+    "metaDescription": "Cenové plány MarketPal - vyberte si plán pro analýzu akcií, watchlisty a týdenní reporty.",
     "month": "měsíc",
     "subscribe": "Předplatit",
     "popular": "Nejoblíbenější",
@@ -763,7 +765,7 @@
     "free": "Zdarma",
     "standard": "Standardní",
     "patreonSaving": "Členové Chytrá Opice ušetří 240 Kč/měsíc na Tier 2 a Tier 3",
-    "patreonNote": "Slevy pro členy Chytrá Opice — propoj si Discord s Patreon pro aktivaci",
+    "patreonNote": "Slevy pro členy Chytrá Opice - propoj si Discord s Patreon pro aktivaci",
     "currentPlan": "Aktuální plán",
     "switchPlan": "Změnit plán",
     "upgrade": "Upgradovat",

@@ -29,23 +29,22 @@
       "activity": "Activity"
     },
     "performanceSection": "Investor performance",
-    "aggregate": {
-      "subtitle": "Cumulative return of our tracked investors vs. the S&P 500 (quarterly, equal-weighted)."
-    },
     "series": {
       "investor": "Investor",
       "spy": "S&P 500",
-      "aggregate": "Our investors"
+      "disclaimer": "Performance = US public-equity portfolio per 13F filings (price return, excl. dividends) - not the firm or fund itself. Both lines may differ from published returns."
     },
     "allHolders": {
-      "modeTracked": "Tracked",
+      "modeTracked": "Featured",
       "modeAll": "All institutions",
       "ownershipPercent": "Held by institutions",
+      "ownershipPercentFeatured": "Held by featured investors",
+      "holdersFeatured": "Featured investors holding",
+      "totalInvestedFeatured": "Invested by featured",
       "holders": "Institutions holding",
       "totalInvested": "Total invested",
       "activity": "Activity (quarter)",
-      "tracked": "Tracked investor",
-      "loadingHint": "Loading all institutional holders — the first load can take a while."
+      "loadingHint": "Loading all institutional holders - the first load can take a while."
     },
     "trackRecord": {
       "title": "Excess returns vs. track record",
@@ -83,9 +82,9 @@
       "shares": "Shares",
       "currentPrice": "Price",
       "avgBuy": "Avg buy",
-      "vsBuy": "Vs buy",
-      "repPrice": "Rep. price",
-      "vsRep": "Vs. rep. price",
+      "vsBuy": "Since buy",
+      "repPrice": "Filing price",
+      "vsRep": "Since filing",
       "activity": "Activity"
     },
     "action": {
@@ -115,17 +114,11 @@
       "metaDescription": "Portfolio, holdings and performance of {name} from 13F filings."
     },
     "performance": {
-      "return": "Performance",
-      "vsSpy": "Vs. S&P 500",
       "horizon": {
         "1y": "1 year",
         "3y": "3 years",
         "5y": "5 years",
         "inception": "Since inception"
-      },
-      "empty": {
-        "title": "No performance data",
-        "description": "We don't have performance figures for this investor yet."
       }
     },
     "holdingsSort": {
@@ -165,7 +158,9 @@
       "shareChange": "Share change",
       "txDetail": "≈ {price} · trade {value}",
       "vsTodayHint": "Estimated gain/loss from this trade vs. today's price",
-      "yearRange": "52W: {low} – {high}"
+      "yearRange": "52W: {low} – {high}",
+      "heldUnchanged": "Held unchanged for {count} quarters",
+      "heldUnchangedHint": "The investor has not traded this position over the covered period - long-term conviction."
     },
     "stockTab": {
       "title": "Institutional holders",
@@ -188,6 +183,12 @@
         "owned": "% owned",
         "portfolioWeight": "Portfolio weight"
       }
+    },
+    "beatStats": {
+      "label": "beat the S&P 500 · {horizon}"
+    },
+    "quarterly": {
+      "empty": "Quarterly performance is not available yet - data is being prepared."
     }
   },
   "compare": {
@@ -196,7 +197,7 @@
     "searchPlaceholder": "Search ticker or company...",
     "addTicker": "Add ticker...",
     "metrics": "Metrics",
-    "metricsLimit": "Max {max} metrics — deselect to add another",
+    "metricsLimit": "Max {max} metrics - deselect to add another",
     "mode": {
       "absolute": "Absolute",
       "indexed": "YoY Relative"
@@ -214,9 +215,9 @@
     "popular": "Popular",
     "noResults": "No results",
     "quarter": "Quarterly",
-    "currencyWarning": "Selected stocks report in different currencies ({currencies}). Absolute values are not directly comparable — consider indexed mode or percentage metrics.",
+    "currencyWarning": "Selected stocks report in different currencies ({currencies}). Absolute values are not directly comparable - consider indexed mode or percentage metrics.",
     "currencyMixed": "Mixed",
-    "stocksLimit": "Max {max} stocks — remove one to add another",
+    "stocksLimit": "Max {max} stocks - remove one to add another",
     "estimates": "Estimates",
     "estimateAvg": "Avg",
     "estimateHigh": "High",
@@ -527,6 +528,7 @@
     "retry": "Try again",
     "tabs": {
       "financials": "Financials",
+      "income": "Income",
       "margins": "Margins",
       "marginsRatios": "Margins & Ratios",
       "balanceSheet": "Balance Sheet",
@@ -664,7 +666,7 @@
       "product": "Products",
       "geographic": "Regions",
       "segment": "Segment",
-      "chartTitle": "Revenue by segment — {type} ({period})",
+      "chartTitle": "Revenue by segment - {type} ({period})",
       "other": "Other",
       "totalRevenue": "Revenue"
     },
@@ -725,7 +727,7 @@
       "manageLabel": "Manage watchlists"
     },
     "meta": {
-      "description": "{name} ({ticker}) — {price} | Market Cap: {marketCap} | {sector} | {exchange}",
+      "description": "{name} ({ticker}) - {price} | Market Cap: {marketCap} | {sector} | {exchange}",
       "fallbackDescription": "Stock detail {symbol}"
     }
   },
@@ -752,7 +754,7 @@
     "related": "Related",
     "count": "{n} of {total} terms",
     "metaTitle": "Fintech glossary | MarketPal",
-    "metaDescription": "Explanations of key financial metrics and concepts — P/E, EBITDA, ROE, FCF, current ratio, and more.",
+    "metaDescription": "Explanations of key financial metrics and concepts - P/E, EBITDA, ROE, FCF, current ratio, and more.",
     "cat": {
       "all": "All",
       "valuation": "Valuation",
@@ -772,7 +774,7 @@
     "title": "Pricing",
     "subtitle": "Choose the plan that fits you best",
     "metaTitle": "Pricing | MarketPal",
-    "metaDescription": "MarketPal pricing plans — choose a plan for stock analysis, watchlists, and weekly reports.",
+    "metaDescription": "MarketPal pricing plans - choose a plan for stock analysis, watchlists, and weekly reports.",
     "month": "month",
     "subscribe": "Subscribe",
     "popular": "Most popular",
@@ -781,7 +783,7 @@
     "free": "Free",
     "standard": "Standard",
     "patreonSaving": "Chytrá Opice members save 240 CZK/month on Tier 2 and Tier 3",
-    "patreonNote": "Discounts for Chytrá Opice members — connect Discord with Patreon to activate",
+    "patreonNote": "Discounts for Chytrá Opice members - connect Discord with Patreon to activate",
     "currentPlan": "Current plan",
     "switchPlan": "Switch plan",
     "upgrade": "Upgrade",

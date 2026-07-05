@@ -1677,20 +1677,32 @@ export interface StockInvestorsHistory {
   points: StockInvestorHistoryPoint[]
 }
 
-// GET /investors/{slug}/performance/series (per investor, 404 unknown slug) and
-// GET /investors/performance/series (aggregate, equal-weighted curated set) —
-// identical shape. Quarterly cumulative returns, chronological, both lines
-// share every point. Empty until the filer is resynced post-deploy.
-export interface PerformanceSeriesPoint {
+// GET /investors/{slug}/performance/quarterly → per-quarter (non-cumulative)
+// returns vs the S&P 500 — the "which quarters did he beat the index" bars.
+// ⚠️ BE-pending: the FE is wired and shows an empty state until this ships.
+export interface QuarterlyPerformancePoint {
   year: number
   quarter: number
-  label: string // "Q1 2023"
-  cumulativeReturnPct: number
-  spyCumulativeReturnPct: number
+  label: string // "Q1 2024"
+  returnPct: number
+  spyReturnPct: number
 }
 
-export interface PerformanceSeries {
-  points: PerformanceSeriesPoint[]
+export interface QuarterlyPerformance {
+  points: QuarterlyPerformancePoint[]
+}
+
+// GET /investors/performance/stats → "X of N curated investors beat the
+// S&P 500" per horizon. `total` counts only investors with data for that
+// horizon (newer filers lack 5Y/inception figures) — denominators differ.
+export interface PerformanceBeatStat {
+  period: string // "1Y" | "3Y" | "5Y" | "SinceInception"
+  beating: number
+  total: number
+}
+
+export interface PerformanceStats {
+  horizons: PerformanceBeatStat[]
 }
 
 // FMP all-institutions aggregate for a stock — the TRUE "held by institutions"
@@ -1711,11 +1723,10 @@ export interface StockPositionsSummary {
 }
 
 // One row of the all-holders (reverse 13F) view. Curated investors carry
-// isTracked + the linking fields.
+// non-null slug/kind/displayName (link them to the profile); others are plain rows.
 export interface StockAllInvestorPosition {
   cik: string
   investorName: string
-  isTracked: boolean
   slug: string | null
   kind: string | null
   displayName: string | null

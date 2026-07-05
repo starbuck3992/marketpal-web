@@ -91,10 +91,19 @@ async function fetchAll() {
 }
 
 // Real points: investors with both the track-record length (X) and the
-// annualized outperformance vs S&P 500 (Y).
+// annualized outperformance vs S&P 500 (Y). Sanity-bounded: the BE has shipped
+// broken sinceInception values (±10¹²% compounding overflows) that would
+// squash the whole axis — anything beyond ±100%/yr annualized outperformance
+// is not plausible data, so it's dropped rather than plotted.
+const MAX_PLAUSIBLE_ANNUAL_OUTPERFORMANCE = 100
 const realPoints = computed(() =>
   investors.value
-    .filter(i => i.trackRecordYears != null && i.perfVsSpySinceInception != null)
+    .filter(i =>
+      i.trackRecordYears != null
+      && i.perfVsSpySinceInception != null
+      && Math.abs(i.perfVsSpySinceInception) <= MAX_PLAUSIBLE_ANNUAL_OUTPERFORMANCE
+      && i.trackRecordYears >= 0 && i.trackRecordYears <= 80,
+    )
     .map(i => ({
       name: i.displayName,
       value: [i.trackRecordYears as number, i.perfVsSpySinceInception as number] as [number, number],

@@ -140,7 +140,7 @@ const {
 // Every sub-view, tagged with the top-level group it belongs to. Grouping the
 // views under a few top-level tabs keeps the tab bar readable (vs. one long scroll).
 const VIEWS = [
-  { value: 'financials', group: 'financials', label: () => t('stockDetail.tabs.financials'), icon: 'i-lucide-bar-chart-3' },
+  { value: 'financials', group: 'financials', label: () => t('stockDetail.tabs.income'), icon: 'i-lucide-bar-chart-3' },
   { value: 'balance', group: 'financials', label: () => t('stockDetail.tabs.balanceSheet'), icon: 'i-lucide-scale' },
   { value: 'cashflow', group: 'financials', label: () => t('stockDetail.tabs.cashFlow'), icon: 'i-lucide-banknote' },
   { value: 'metrics', group: 'financials', label: () => t('stockDetail.tabs.keyMetrics'), icon: 'i-lucide-gauge' },
