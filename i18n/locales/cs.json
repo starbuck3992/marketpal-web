@@ -342,7 +342,8 @@
             "headline": "Silnější výsledky a optimistický výhled hnaly růst.",
             "driver1": "Lepší marže díky vyšším objemům prodeje",
             "driver2": "Zvýšený výhled tržeb pro další kvartál",
-            "watch": "Sledovat reakci analytiků a další upgrady"
+            "watch": "Sledovat reakci analytiků a další upgrady",
+            "positioning": "Po týdenním růstu se cena drží asi 6 % nad tvým buy targetem 100 USD."
           },
           "stockBearish": {
             "name": "Acme Holdings",
@@ -361,6 +362,7 @@
       "stocks": "Významné pohyby",
       "drivers": "Co hnalo pohyb",
       "watchPoints": "Co sledovat",
+      "forYou": "Pro tebe",
       "quietStocks": "Klidný týden",
       "stub": {
         "title": "Klidný týden",

@@ -1038,6 +1038,11 @@ export interface StockReportItem {
   drivers: string[]
   outlook: 'Bullish' | 'Bearish' | 'Neutral'
   watchPoints: string[]
+  // 1-2 factual sentences on how the week's price sits vs the user's own
+  // buy/sell target and reason. Null when the user set no metadata on that
+  // watchlist stock; absent in reports generated before this field existed
+  // (deserializes as null). Never contains advice.
+  positioningNote: string | null
 }
 
 // Body of a generated weekly watchlist report.
