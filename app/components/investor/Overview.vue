@@ -1,7 +1,7 @@
 <template>
   <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
     <!-- Allocation -->
-    <div class="rounded-xl border border-default bg-elevated p-4">
+    <div class="rounded-xl border border-default bg-elevated p-4 flex flex-col">
       <h2 class="text-sm font-semibold text-highlighted flex items-center gap-2 mb-2">
         <UIcon
           name="i-lucide-pie-chart"
@@ -27,17 +27,19 @@
         v-else-if="sectors.length"
         :sectors="sectors"
       />
+      <!-- Grow to fill the card height and center the message, matching the
+           performance card's empty state alongside it. -->
       <p
         v-else
-        class="text-xs text-dimmed py-10 text-center"
+        class="text-xs text-dimmed text-center flex-1 flex items-center justify-center"
       >
         {{ $t('investors.detail.noAllocation') }}
       </p>
     </div>
 
-    <!-- Performance vs S&P 500: per-quarter beat/miss bars (demo-badged until
-         the BE quarterly endpoint ships). -->
-    <div class="rounded-xl border border-default bg-elevated p-4">
+    <!-- Performance vs S&P 500: per-quarter beat/miss bars. Real BE data only —
+         empty state when the filer has no synced quarterly performance. -->
+    <div class="rounded-xl border border-default bg-elevated p-4 flex flex-col">
       <div class="flex items-center justify-between gap-2 mb-2">
         <h2 class="text-sm font-semibold text-highlighted flex items-center gap-2">
           <UIcon
@@ -46,18 +48,6 @@
           />
           {{ $t('investors.detail.performance') }}
         </h2>
-        <!-- Demo badge only once resolved — while pending we don't yet know
-             whether real data replaces the demo series. -->
-        <span
-          v-if="quarterlyDemo && !quarterlyPending"
-          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning-100 text-warning-700 dark:bg-warning-900 dark:text-warning-300 text-[10px] font-medium"
-        >
-          <UIcon
-            name="i-lucide-flask-conical"
-            class="size-3"
-          />
-          {{ $t('investors.trackRecord.demo') }}
-        </span>
       </div>
 
       <!-- Skeleton (idle ≡ pending) matches the chart's 300px height — no shift on arrival. -->
@@ -70,16 +60,18 @@
         :points="quarterlyPoints"
         :series-label="seriesLabel"
       />
+      <!-- Grow to fill the card height (it stretches to the allocation card) and
+           center the message, so the disclaimer below can sit at the bottom. -->
       <p
         v-else
-        class="text-xs text-dimmed py-10 text-center"
+        class="text-xs text-dimmed text-center flex-1 flex items-center justify-center"
       >
         {{ $t('investors.quarterly.empty') }}
       </p>
 
       <!-- Caveat: the tracked portfolio is the 13F sleeve, price-return only
-           (excl. dividends) — not the whole firm/fund. -->
-      <p class="text-[11px] text-dimmed mt-2">
+           (excl. dividends) — not the whole firm/fund. Pinned to the card bottom. -->
+      <p class="text-[11px] text-dimmed mt-auto pt-2">
         {{ $t('investors.series.disclaimer') }}
       </p>
     </div>
@@ -96,7 +88,6 @@ defineProps<{
   quarterlyPoints?: QuarterlyPerformancePoint[]
   // Quarterly performance fetch still in flight (idle ≡ pending) → skeleton.
   quarterlyPending?: boolean
-  quarterlyDemo?: boolean
   seriesLabel?: string
 }>()
 </script>

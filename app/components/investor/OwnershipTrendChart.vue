@@ -5,16 +5,6 @@
         <p class="text-xs font-medium text-muted">
           {{ $t('investors.stockTab.ownershipTrend') }}
         </p>
-        <span
-          v-if="demo && hasData"
-          class="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-warning-100 text-warning-700 dark:bg-warning-900 dark:text-warning-300 text-[10px] font-medium"
-        >
-          <UIcon
-            name="i-lucide-flask-conical"
-            class="size-3"
-          />
-          {{ $t('investors.trackRecord.demo') }}
-        </span>
       </div>
       <ViewToggle
         v-if="hasData"
@@ -40,10 +30,9 @@
 <script setup lang="ts">
 import type { StockInvestorHistoryPoint } from '~/types/api-models'
 
-const props = withDefaults(defineProps<{
+const props = defineProps<{
   points: StockInvestorHistoryPoint[]
-  demo?: boolean
-}>(), { demo: false })
+}>()
 
 const { t } = useI18n()
 const { formatCompact, formatInteger } = useFormatters()

@@ -47,14 +47,26 @@ export function useInvestors() {
     const id = ++requestId
     status.value = 'pending'
     try {
-      const query: Record<string, unknown> = {
-        featured: featured.value,
-        page: page.value,
-        pageSize: pageSize.value,
+      const builder = new GridifyQueryBuilder()
+        .setPage(page.value)
+        .setPageSize(pageSize.value)
+
+      // Contains-search on the person's display name ("Larry Robbins") OR the fund
+      // name ("Glenview Capital"); the builder handles operator escaping.
+      const term = search.value.trim()
+      if (term) {
+        builder
+          .startGroup()
+          .addCondition('investorName', ConditionalOperator.Contains, term)
+          .or()
+          .addCondition('name', ConditionalOperator.Contains, term)
+          .endGroup()
       }
-      if (orderBy.value) query.orderBy = orderBy.value
-      // Gridify "contains" filter on the display name.
-      if (search.value.trim()) query.filter = `name=*${search.value.trim()}`
+
+      const query = gridifyQuery(builder, {
+        featured: featured.value,
+        ...(orderBy.value ? { orderBy: orderBy.value } : {}),
+      })
 
       const res = await $api<PagedList<InvestorListItem>>('/investors', { query })
       if (id !== requestId) return

@@ -57,21 +57,25 @@
              to the stock page. -->
         <div class="flex items-center justify-between gap-2">
           <div class="leading-tight">
-            <span class="text-sm font-semibold text-highlighted tabular-nums">
-              {{ formatPrice(detail.stock.price, detail.stock.currency) }}
+            <span
+              v-if="detail.stock"
+              class="text-sm font-semibold text-highlighted tabular-nums"
+            >
+              {{ formatPrice(detail.stock.price, holdingCurrency) }}
             </span>
             <p
               v-if="yearLow != null && yearHigh != null"
               class="text-[11px] text-dimmed tabular-nums"
             >
               {{ $t('investors.holding.yearRange', {
-                low: formatPrice(yearLow, detail.stock.currency),
-                high: formatPrice(yearHigh, detail.stock.currency),
+                low: formatPrice(yearLow, holdingCurrency),
+                high: formatPrice(yearHigh, holdingCurrency),
               }) }}
             </p>
           </div>
           <NuxtLink
-            :to="`/stocks/${detail.stock.ticker}`"
+            v-if="detail.stock"
+            :to="`/stocks/`"
             class="group inline-flex items-center gap-1 text-xs font-medium text-primary-500 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-300 cursor-pointer shrink-0"
           >
             {{ $t('investors.holding.openStock') }}
@@ -93,7 +97,7 @@
             v-else-if="prices.length"
             :prices="prices"
             :transactions="detail.transactions"
-            :currency="detail.stock.currency"
+            :currency="holdingCurrency"
           />
           <p
             v-else
@@ -195,7 +199,7 @@
               >
                 <span class="text-dimmed tabular-nums truncate">
                   {{ $t('investors.holding.txDetail', {
-                    price: formatPrice(txStats(tx)!.priceThen, detail.stock.currency),
+                    price: formatPrice(txStats(tx)!.priceThen, holdingCurrency),
                     value: formatCompact(txStats(tx)!.tradeValue, 'USD'),
                   }) }}
                 </span>
@@ -236,6 +240,8 @@ const slugRef = toRef(props, 'slug')
 const tickerRef = toRef(props, 'ticker')
 
 const { detail, status, refresh } = useInvestorHolding(slugRef, tickerRef)
+// Currency for price formatting; defaults when the security has no linked stock.
+const holdingCurrency = computed(() => detail.value?.stock?.currency ?? 'USD')
 
 // Only quarters where the position actually moved — unchanged quarters are noise here.
 const activeTransactions = computed(() =>

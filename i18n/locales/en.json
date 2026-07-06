@@ -48,12 +48,12 @@
     },
     "trackRecord": {
       "title": "Excess returns vs. track record",
-      "subtitle": "Annual outperformance vs. the S&P 500 plotted against how long each investor has been investing. Higher and further right is better.",
+      "subtitle": "Average yearly outperformance vs. the S&P 500 (cumulative gap since inception ÷ years) plotted against how long each investor has been investing. Higher and further right is better.",
       "xAxis": "Track record (years)",
-      "yAxis": "Annual outperformance vs. S&P 500",
-      "vsSpy": "annually vs. S&P 500",
+      "yAxis": "Avg. yearly outperformance vs. S&P 500",
+      "vsSpy": "on average per year vs. S&P 500",
       "years": "{count} year track record",
-      "demo": "Demo data"
+      "empty": "Track record data is not available yet - data is being prepared."
     },
     "sort": {
       "aumDesc": "Portfolio size",

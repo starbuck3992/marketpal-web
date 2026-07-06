@@ -37,45 +37,10 @@ export function useStockInvestors(ticker: Ref<string>) {
   // "% owned" column). Absent until BE enrichment lands.
   const hasOwnership = computed(() => investors.value.some(i => i.ownershipPct != null))
 
-  // ── Ownership-trend fallback ──────────────────────────────────────────────
-  // The history endpoint is BE-pending. Until it ships, synthesize a plausible
-  // ~8-quarter trend from the CURRENT snapshot (real holder count + total value
-  // for this exact stock) so the chart is demoable. Clearly flagged as demo.
-  const usingMockHistory = computed(() => history.value.length === 0 && investors.value.length > 0)
-
-  const historyPoints = computed<StockInvestorHistoryPoint[]>(() => {
-    if (history.value.length > 0) return history.value
-    if (!usingMockHistory.value || !data.value) return []
-
-    const holdersNow = investors.value.length
-    const valueNow = investors.value.reduce((sum, i) => sum + (i.valueUsd ?? 0), 0)
-    // Gentle accumulation into the latest (real) quarter; last factor is 1.
-    const factors = [0.61, 0.68, 0.66, 0.78, 0.84, 0.9, 0.95, 1]
-
-    let y = data.value.year
-    let q = data.value.quarter
-    const quarters: { year: number, quarter: number }[] = []
-    for (let i = 0; i < factors.length; i++) {
-      quarters.unshift({ year: y, quarter: q })
-      q -= 1
-      if (q < 1) {
-        q = 4
-        y -= 1
-      }
-    }
-
-    return quarters.map((qt, i) => {
-      const f = factors[i]!
-      return {
-        year: qt.year,
-        quarter: qt.quarter,
-        label: `Q${qt.quarter} ${qt.year}`,
-        holdersCount: Math.max(1, Math.round(holdersNow * f)),
-        totalShares: 0,
-        totalValueUsd: Math.round(valueNow * f),
-      }
-    })
-  })
+  // Ownership-trend series — real BE data only (GET /stocks/{ticker}/investors/history).
+  // Empty when the stock has never been held by a tracked filer; the chart shows
+  // its empty state rather than any synthesized trend.
+  const historyPoints = computed<StockInvestorHistoryPoint[]>(() => history.value)
 
   // Aggregate institutional activity this quarter (counts of filers
   // adding/opening vs trimming/exiting the position).
@@ -146,7 +111,6 @@ export function useStockInvestors(ticker: Ref<string>) {
     hasOwnership,
     history,
     historyPoints,
-    usingMockHistory,
     status,
     refresh: () => {
       fetchInvestors()

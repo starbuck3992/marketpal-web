@@ -114,11 +114,8 @@
 
       <!-- ── Featured (curated) mode ── -->
       <template v-else>
-        <!-- Institutional-ownership trend (BE-pending; demo data until history lands) -->
-        <InvestorOwnershipTrendChart
-          :points="historyPoints"
-          :demo="usingMockHistory"
-        />
+        <!-- Institutional-ownership trend — real BE history; empty state when none -->
+        <InvestorOwnershipTrendChart :points="historyPoints" />
 
         <!-- Buyers vs sellers aggregate -->
         <div class="rounded-xl bg-elevated p-4">
@@ -175,7 +172,6 @@ const {
   buyersVsSellers,
   pctHeldByInstitutions,
   historyPoints,
-  usingMockHistory,
   status,
   refresh,
 } = useStockInvestors(symbolRef)

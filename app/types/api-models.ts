@@ -1618,7 +1618,9 @@ export interface InvestorRef {
 // GET /investors/{slug}/holdings/{ticker} → InvestorHoldingDetail
 export interface InvestorHoldingDetail {
   investor: InvestorRef
-  stock: StockSummary
+  // Null when the security isn't in our stocks table (foreign/delisted); the
+  // accordion still renders holding + transactions.
+  stock: StockSummary | null
   current: FilerHoldingPosition
   totalReturnPct: number | null
   unrealizedGainUsd: number | null

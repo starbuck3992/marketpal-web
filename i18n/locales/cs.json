@@ -48,12 +48,12 @@
     },
     "trackRecord": {
       "title": "Výkonnost vs. délka track recordu",
-      "subtitle": "Roční nadvýkonnost vs. S&P 500 v poměru k délce historie investora. Výše a vpravo = lepší.",
+      "subtitle": "Průměrná roční nadvýkonnost vs. S&P 500 (kumulativní rozdíl od začátku ÷ roky) v poměru k délce historie investora. Výše a vpravo = lepší.",
       "xAxis": "Délka track recordu (roky)",
-      "yAxis": "Roční nadvýkonnost vs. S&P 500",
-      "vsSpy": "ročně vs. S&P 500",
+      "yAxis": "Prům. roční nadvýkonnost vs. S&P 500",
+      "vsSpy": "v průměru ročně vs. S&P 500",
       "years": "{count} let historie",
-      "demo": "Ukázková data"
+      "empty": "Track record zatím není k dispozici - připravujeme data."
     },
     "sort": {
       "aumDesc": "Velikost portfolia",

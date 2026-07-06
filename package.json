@@ -26,6 +26,7 @@
     "@nuxt/ui": "^4.4.0",
     "@nuxtjs/i18n": "^10.2.3",
     "@pinia/nuxt": "^0.11.3",
+    "gridify-client": "^2.2.0",
     "luxon": "^3.7.2",
     "nuxt": "^4.1.3",
     "nuxt-clarity-analytics": "^0.0.9",

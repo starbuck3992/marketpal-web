@@ -25,7 +25,6 @@
         :sectors-pending="sectorsPending"
         :quarterly-points="quarterlyPoints"
         :quarterly-pending="quarterlyPending"
-        :quarterly-demo="quarterlyDemo"
         :series-label="detail.displayName"
       />
 
@@ -165,9 +164,8 @@ const {
   refresh: refreshProfile,
 } = useInvestorProfile(slug)
 
-// Per-quarter returns vs S&P (BE-pending endpoint — slug-seeded demo data,
-// flagged with a badge, until it ships).
-const { points: quarterlyPoints, usingMock: quarterlyDemo, status: quarterlyStatus }
+// Per-quarter returns vs S&P 500 — real BE data only; empty when unsynced.
+const { points: quarterlyPoints, status: quarterlyStatus }
   = useInvestorQuarterlyPerformance(slug)
 
 // First-fetch skeleton (idle ≡ pending) — never flash the empty state before the response.
