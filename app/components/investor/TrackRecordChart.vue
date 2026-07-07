@@ -34,7 +34,9 @@ async function fetchAll() {
   try {
     // All featured investors (not just the current list page) in one shot.
     const res = await $api<PagedList<InvestorListItem>>('/investors', {
-      query: { featured: true, page: 1, pageSize: 100, orderBy: 'aum desc' },
+      // slim: the scatter only reads trackRecordYears + perfVsSpySinceInception, so tell
+      // the BE to skip the expensive top-positions / QoQ-YoY enrichment.
+      query: { featured: true, page: 1, pageSize: 100, orderBy: 'aum desc', slim: true },
     })
     investors.value = res.items ?? []
     status.value = 'success'
