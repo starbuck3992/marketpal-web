@@ -75,7 +75,7 @@
           </div>
           <NuxtLink
             v-if="detail.stock"
-            :to="`/stocks/`"
+            :to="`/stocks/${detail.stock.ticker}`"
             class="group inline-flex items-center gap-1 text-xs font-medium text-primary-500 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-300 cursor-pointer shrink-0"
           >
             {{ $t('investors.holding.openStock') }}
