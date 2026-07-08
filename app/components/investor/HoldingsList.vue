@@ -97,7 +97,7 @@
       <div class="bg-elevated/40">
         <InvestorHoldingExpanded
           :slug="slug"
-          :ticker="keyOf(row.original)"
+          :cusip="row.original.cusip"
           :year-low="row.original.yearLow"
           :year-high="row.original.yearHigh"
         />
@@ -118,7 +118,6 @@ const props = defineProps<{
 const { t } = useI18n()
 const { formatPercent, formatInteger, formatCompact, formatPrice } = useFormatters()
 
-const keyOf = (p: FilerHolding) => p.ticker ?? p.symbol ?? p.nameOfIssuer
 // Flag option positions (PUT/CALL); plain share holdings carry "SHARE".
 const isOption = (p: FilerHolding) =>
   !!p.putCallShare && p.putCallShare.toUpperCase() !== 'SHARE'

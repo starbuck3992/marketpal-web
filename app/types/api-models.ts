@@ -1504,6 +1504,7 @@ export interface FilerHolding {
   stockId: string | null
   ticker: string | null
   symbol: string | null
+  cusip: string
   nameOfIssuer: string
   logoUrl: string | null
   industry: string | null

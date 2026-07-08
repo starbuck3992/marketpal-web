@@ -226,7 +226,9 @@
 <script setup lang="ts">
 const props = defineProps<{
   slug: string
-  ticker: string
+  // CUSIP is the stable per-holding key — opens the detail even for unlinked / symbol-less
+  // holdings, whose transactions ticker/symbol lookup couldn't reach.
+  cusip: string
   // 52-week range from the holdings row (quote-sourced; null until imported).
   yearLow?: number | null
   yearHigh?: number | null
@@ -237,9 +239,9 @@ const { formatPrice, formatCompact, formatInteger, formatPercent, formatPct, for
   = useFormatters()
 
 const slugRef = toRef(props, 'slug')
-const tickerRef = toRef(props, 'ticker')
+const cusipRef = toRef(props, 'cusip')
 
-const { detail, status, refresh } = useInvestorHolding(slugRef, tickerRef)
+const { detail, status, refresh } = useInvestorHolding(slugRef, cusipRef)
 // Currency for price formatting; defaults when the security has no linked stock.
 const holdingCurrency = computed(() => detail.value?.stock?.currency ?? 'USD')
 
@@ -290,25 +292,31 @@ function txStats(tx: {
   if (priceThen == null) return null
 
   const tradeValue = Math.abs(delta) * priceThen
-  const current = detail.value?.stock.price ?? null
+  const current = detail.value?.stock?.price ?? null
   const pnl = current != null ? (current - priceThen) * delta : null
   const pnlPct = pnl != null && tradeValue > 0 ? (pnl / tradeValue) * 100 : null
 
   return { priceThen, tradeValue, pnl, pnlPct }
 }
 
-// Price window: from the earliest reported quarter to today.
+// Price chart only exists for a linked stock — its ticker drives the price fetch.
+// Unlinked / symbol-less holdings have no ticker → empty → no fetch → "noPrice" placeholder.
+const priceTicker = computed(() => detail.value?.stock?.ticker ?? '')
+
+// Price window: from the earliest reported quarter to today (empty with no linked stock,
+// so the fetch never fires for an unlinked holding).
 const from = computed(() => {
+  if (!priceTicker.value) return ''
   const years = detail.value?.transactions.map(tx => tx.year) ?? []
   if (!years.length) return ''
   return `${Math.min(...years)}-01-01`
 })
 const to = computed(() => {
-  if (!detail.value) return ''
+  if (!detail.value || !priceTicker.value) return ''
   return new Date().toISOString().slice(0, 10)
 })
 
-const { sorted: prices, status: pricesStatus } = useHistoricalPrice(tickerRef, from, to)
+const { sorted: prices, status: pricesStatus } = useHistoricalPrice(priceTicker, from, to)
 
 // Chart-slot skeleton (idle ≡ pending). Gated on `!!from` — the fetch only
 // fires once a window exists; with no window the status stays 'idle' forever.

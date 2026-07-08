@@ -3,12 +3,12 @@ import type { FetchStatus } from '~/composables/useInvestors'
 
 /**
  * Single-holding detail + per-quarter transaction history for the activity
- * drawer, backed by GET /investors/{slug}/holdings/{ticker}. Loaded on demand
- * when a holding row is opened (slug+ticker provided), not eagerly.
+ * drawer, backed by GET /investors/{slug}/holdings/{cusip}. Loaded on demand
+ * when a holding row is opened (slug+cusip provided), not eagerly.
  */
 export function useInvestorHolding(
   slug: Ref<string>,
-  ticker: Ref<string | null>,
+  cusip: Ref<string | null>,
 ) {
   const { $api } = useNuxtApp()
 
@@ -21,7 +21,7 @@ export function useInvestorHolding(
   async function fetchDetail() {
     // JWT-only endpoint; skip the wasted server-render request.
     if (import.meta.server) return
-    if (!slug.value || !ticker.value) {
+    if (!slug.value || !cusip.value) {
       detail.value = null
       status.value = 'idle'
       return
@@ -30,7 +30,7 @@ export function useInvestorHolding(
     status.value = 'pending'
     try {
       const res = await $api<InvestorHoldingDetail>(
-        `/investors/${slug.value}/holdings/${ticker.value}`,
+        `/investors/${slug.value}/holdings/${cusip.value}`,
       )
       if (id !== requestId) return
       detail.value = res
@@ -42,7 +42,7 @@ export function useInvestorHolding(
     }
   }
 
-  watch([slug, ticker], fetchDetail, { immediate: true })
+  watch([slug, cusip], fetchDetail, { immediate: true })
 
   return { detail, status, refresh: fetchDetail }
 }

@@ -33,25 +33,6 @@
         v-if="trackRecordOpen"
         class="px-4 pb-4 space-y-5"
       >
-        <!-- Headline: how many curated investors beat the S&P per horizon. -->
-        <div
-          v-if="beatStats.length"
-          class="grid grid-cols-2 sm:grid-cols-4 gap-2"
-        >
-          <div
-            v-for="stat in beatStats"
-            :key="stat.period"
-            class="rounded-lg bg-default px-3 py-2.5 text-center"
-          >
-            <p class="text-lg font-bold text-highlighted tabular-nums leading-tight">
-              {{ stat.beating }}<span class="text-sm font-medium text-muted"> / {{ stat.total }}</span>
-            </p>
-            <p class="text-[10px] font-medium text-dimmed uppercase tracking-wider mt-0.5">
-              {{ $t('investors.beatStats.label', { horizon: stat.label }) }}
-            </p>
-          </div>
-        </div>
-
         <div>
           <p class="text-xs text-muted mb-3">
             {{ $t('investors.trackRecord.subtitle') }}
@@ -176,20 +157,6 @@ const { t } = useI18n()
 // collapsible so users can dismiss it. Lazy-mounts while collapsed.
 const trackRecordOpen = ref(true)
 
-// "X of N beat the S&P" per horizon — the section's headline stat.
-const { horizons } = useInvestorPerformanceStats()
-const HORIZON_LABEL_KEYS: Record<string, string> = {
-  '1Y': 'investors.performance.horizon.1y',
-  '3Y': 'investors.performance.horizon.3y',
-  '5Y': 'investors.performance.horizon.5y',
-  'SinceInception': 'investors.performance.horizon.inception',
-}
-const beatStats = computed(() =>
-  horizons.value.map(h => ({
-    ...h,
-    label: HORIZON_LABEL_KEYS[h.period] ? t(HORIZON_LABEL_KEYS[h.period]!) : h.period,
-  })),
-)
 const uiSession = useUiSessionStore()
 
 const {
