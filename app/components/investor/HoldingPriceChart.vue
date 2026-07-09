@@ -193,8 +193,10 @@ const option = computed<ECOption>(() => {
         name: t('investors.holding.sells'),
         type: 'scatter',
         data: sells,
-        symbol: 'triangle',
-        symbolRotate: 180,
+        // Explicit down-triangle path instead of `symbol: 'triangle' + symbolRotate: 180`:
+        // the rotate transform combined with emphasis scale collapses the marker on hover
+        // in Firefox/Safari canvas (Chromium tolerates it). A path has no runtime rotation.
+        symbol: 'path://M-1,-1 L1,-1 L0,1 Z',
         symbolSize: 15,
         itemStyle: { color: SELL, borderColor: '#fff', borderWidth: 1.5 },
         cursor: 'pointer',

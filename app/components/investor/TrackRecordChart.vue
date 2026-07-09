@@ -32,11 +32,11 @@ const status = ref<FetchStatus>('idle')
 async function fetchAll() {
   status.value = 'pending'
   try {
-    // All featured investors (not just the current list page) in one shot.
+    // ALL tracked investors we've synced — the featured list PLUS previously-featured
+    // filers whose data is still in the DB — so the scatter shows every dot, not just
+    // the starred 10. slim: skip the expensive top-positions / QoQ-YoY enrichment.
     const res = await $api<PagedList<InvestorListItem>>('/investors', {
-      // slim: the scatter only reads trackRecordYears + perfVsSpySinceInception, so tell
-      // the BE to skip the expensive top-positions / QoQ-YoY enrichment.
-      query: { featured: true, page: 1, pageSize: 100, orderBy: 'aum desc', slim: true },
+      query: { tracked: true, page: 1, pageSize: 100, orderBy: 'aum desc', slim: true },
     })
     investors.value = res.items ?? []
     status.value = 'success'
