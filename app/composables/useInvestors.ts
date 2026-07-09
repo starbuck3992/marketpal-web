@@ -53,13 +53,14 @@ export function useInvestors() {
 
       // Contains-search on the person's display name ("Larry Robbins") OR the fund
       // name ("Glenview Capital"); the builder handles operator escaping.
+      // caseSensitive=false → Gridify's `/i` flag so "buffett" matches "Buffett".
       const term = search.value.trim()
       if (term) {
         builder
           .startGroup()
-          .addCondition('investorName', ConditionalOperator.Contains, term)
+          .addCondition('investorName', ConditionalOperator.Contains, term, false)
           .or()
-          .addCondition('name', ConditionalOperator.Contains, term)
+          .addCondition('name', ConditionalOperator.Contains, term, false)
           .endGroup()
       }
 

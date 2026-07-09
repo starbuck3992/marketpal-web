@@ -44,6 +44,7 @@
       "holders": "Institutions holding",
       "totalInvested": "Total invested",
       "activity": "Activity (quarter)",
+      "unknownHolder": "Undisclosed institution",
       "loadingHint": "Loading all institutional holders - the first load can take a while."
     },
     "trackRecord": {
@@ -99,6 +100,7 @@
     },
     "detail": {
       "turnoverShort": "turnover",
+      "asOf": "As of {label}",
       "optionsCount": "{count} options",
       "avgHoldingShort": "avg. hold",
       "yearsShort": "{count}y",

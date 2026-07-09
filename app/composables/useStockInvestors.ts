@@ -18,8 +18,8 @@ export function useStockInvestors(ticker: Ref<string>) {
   const data = ref<StockInvestors | null>(null)
   const status = ref<FetchStatus>('idle')
 
-  // Per-quarter institutional-ownership trend (BE-pending endpoint). Kept
-  // separate so a missing endpoint degrades to an empty chart, not a tab error.
+  // ALL-institutions per-quarter ownership trend (kept separate so a missing/slow
+  // endpoint degrades to an empty chart, not a tab error).
   const history = ref<StockInvestorHistoryPoint[]>([])
 
   const investors = computed(() => data.value?.investors ?? [])
@@ -37,9 +37,9 @@ export function useStockInvestors(ticker: Ref<string>) {
   // "% owned" column). Absent until BE enrichment lands.
   const hasOwnership = computed(() => investors.value.some(i => i.ownershipPct != null))
 
-  // Ownership-trend series — real BE data only (GET /stocks/{ticker}/investors/history).
-  // Empty when the stock has never been held by a tracked filer; the chart shows
-  // its empty state rather than any synthesized trend.
+  // ALL-institutions ownership trend (GET /stocks/{ticker}/investors/history/all) — FMP's
+  // per-quarter positions-summary aggregate. Empty → the chart shows its empty state.
+  // First view lazily backfills on the BE (throttled per stock).
   const historyPoints = computed<StockInvestorHistoryPoint[]>(() => history.value)
 
   // Aggregate institutional activity this quarter (counts of filers
@@ -79,8 +79,8 @@ export function useStockInvestors(ticker: Ref<string>) {
     }
   }
 
-  // Best-effort: the history endpoint is BE-pending; on any failure (e.g. 404)
-  // we leave `history` empty so the trend chart shows its empty state.
+  // Best-effort: on any failure (e.g. 404) we leave `history` empty so the trend
+  // chart shows its empty state rather than erroring the tab.
   let historyRequestId = 0
 
   async function fetchHistory() {
@@ -88,7 +88,7 @@ export function useStockInvestors(ticker: Ref<string>) {
     if (!ticker.value) return
     const id = ++historyRequestId
     try {
-      const res = await $api<StockInvestorsHistory>(`/stocks/${ticker.value}/investors/history`)
+      const res = await $api<StockInvestorsHistory>(`/stocks/${ticker.value}/investors/history/all`)
       if (id !== historyRequestId) return
       history.value = res.points ?? []
     } catch {

@@ -44,6 +44,7 @@
       "holders": "Počet institucí",
       "totalInvested": "Investováno celkem",
       "activity": "Aktivita (kvartál)",
+      "unknownHolder": "Nezveřejněná instituce",
       "loadingHint": "Načítáme všechny institucionální držitele - první načtení může chvíli trvat."
     },
     "trackRecord": {
@@ -99,6 +100,7 @@
     },
     "detail": {
       "turnoverShort": "obrat",
+      "asOf": "K {label}",
       "optionsCount": "{count} opcí",
       "avgHoldingShort": "prům. držení",
       "yearsShort": "{count} r.",

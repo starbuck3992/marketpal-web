@@ -39,9 +39,11 @@
     <UDashboardPanel>
       <template #header>
         <UDashboardNavbar :ui="{ center: 'flex flex-1 justify-center' }">
+          <!-- Full search input: sm+ only. On mobile it's replaced by the icon
+               button in #right (below), so there's no double icon / overflow. -->
           <UDashboardSearchButton
             :label="$t('search.placeholder')"
-            class="w-full max-w-xl cursor-pointer mx-0 md:mx-6"
+            class="hidden sm:flex w-full max-w-xl cursor-pointer mx-0 md:mx-6"
           />
 
           <template #right>

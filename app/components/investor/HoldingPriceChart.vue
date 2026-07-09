@@ -41,6 +41,15 @@ interface Marker {
   tx: FilerHoldingTransaction
 }
 
+// Median of a numeric list (used to size the marker hover zone from the actual
+// spacing, so it scales with the chart's date range instead of a fixed pixel gap).
+function median(nums: number[]): number {
+  if (!nums.length) return 0
+  const sorted = [...nums].sort((a, b) => a - b)
+  const mid = Math.floor(sorted.length / 2)
+  return sorted.length % 2 ? sorted[mid]! : (sorted[mid - 1]! + sorted[mid]!) / 2
+}
+
 const option = computed<ECOption>(() => {
   const prices = props.prices
   if (!prices.length) return {}
@@ -65,13 +74,26 @@ const option = computed<ECOption>(() => {
 
   const buys: Marker[] = []
   const sells: Marker[] = []
+  // Flat index → marker map so the axis tooltip can surface a marker when the
+  // pointer is merely NEAR the triangle, not exactly on its one-day category.
+  const markersByIndex: { idx: number, kind: 'buy' | 'sell', tx: FilerHoldingTransaction }[] = []
   for (const tx of props.transactions) {
     const kind = classify(tx)
     if (!kind) continue
     const idx = nearestIndex(quarterEnd(tx.year, tx.quarter))
     const marker: Marker = { value: [xData[idx]!, priceData[idx]!], tx }
     ;(kind === 'buy' ? buys : sells).push(marker)
+    markersByIndex.push({ idx, kind, tx })
   }
+
+  // Each marker owns a hover zone of ±(half the median gap to its neighbours), so
+  // pointing anywhere between two triangles resolves to the nearer one. Scales with
+  // the date range; falls back to a comfortable window when there are 0–1 markers.
+  const sortedIdx = markersByIndex.map(m => m.idx).sort((a, b) => a - b)
+  const gaps = sortedIdx.slice(1).map((v, i) => v - sortedIdx[i]!)
+  const hoverTolerance = gaps.length
+    ? Math.max(10, Math.floor(median(gaps) / 2))
+    : 20
 
   const markerTooltip = (tx: FilerHoldingTransaction) => {
     const delta = tx.sharesDelta
@@ -99,13 +121,30 @@ const option = computed<ECOption>(() => {
         const arr = (Array.isArray(params) ? params : [params]) as Record<string, unknown>[]
         const date = arr[0]?.axisValue as string
         let html = `<div style="font-size:11px;font-weight:600">${date}</div>`
-        for (const p of arr) {
-          if (p.seriesType === 'line') {
-            html += `<div style="font-size:11px">${t('investors.holding.price')}: ${formatPrice(p.data as number, props.currency)}</div>`
-          } else {
-            const tx = (p.data as { tx?: FilerHoldingTransaction })?.tx
-            if (tx) html += `<div style="font-size:11px;color:${p.color}">● ${markerTooltip(tx)}</div>`
+
+        // Read the category index from the LINE series only — it has exactly one
+        // point per x-category, so its dataIndex IS the axis index. A scatter
+        // param's dataIndex is its position in buys[]/sells[], not the category.
+        const line = arr.find(p => p.seriesType === 'line')
+        const hoveredIndex = (line?.dataIndex ?? -1) as number
+        if (line) {
+          html += `<div style="font-size:11px">${t('investors.holding.price')}: ${formatPrice(line.data as number, props.currency)}</div>`
+        }
+
+        // Surface the marker nearest the pointer (within tolerance) — no need to
+        // land exactly on the triangle's one-day category.
+        let nearest: { idx: number, kind: 'buy' | 'sell', tx: FilerHoldingTransaction } | null = null
+        let nearestDist = Infinity
+        for (const m of markersByIndex) {
+          const dist = Math.abs(m.idx - hoveredIndex)
+          if (dist <= hoverTolerance && dist < nearestDist) {
+            nearestDist = dist
+            nearest = m
           }
+        }
+        if (nearest) {
+          const color = nearest.kind === 'buy' ? BUY : SELL
+          html += `<div style="font-size:11px;color:${color}">● ${markerTooltip(nearest.tx)}</div>`
         }
         return html
       },
@@ -144,8 +183,10 @@ const option = computed<ECOption>(() => {
         type: 'scatter',
         data: buys,
         symbol: 'triangle',
-        symbolSize: 11,
-        itemStyle: { color: BUY, borderColor: '#fff', borderWidth: 1 },
+        symbolSize: 15,
+        itemStyle: { color: BUY, borderColor: '#fff', borderWidth: 1.5 },
+        cursor: 'pointer',
+        emphasis: { scale: 1.5, itemStyle: { borderWidth: 2, shadowBlur: 6, shadowColor: BUY } },
         z: 3,
       },
       {
@@ -154,8 +195,10 @@ const option = computed<ECOption>(() => {
         data: sells,
         symbol: 'triangle',
         symbolRotate: 180,
-        symbolSize: 11,
-        itemStyle: { color: SELL, borderColor: '#fff', borderWidth: 1 },
+        symbolSize: 15,
+        itemStyle: { color: SELL, borderColor: '#fff', borderWidth: 1.5 },
+        cursor: 'pointer',
+        emphasis: { scale: 1.5, itemStyle: { borderWidth: 2, shadowBlur: 6, shadowColor: SELL } },
         z: 3,
       },
     ],

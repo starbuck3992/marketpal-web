@@ -66,6 +66,10 @@
         </div>
       </div>
 
+      <!-- Institutional-ownership trend — ALL institutions, all quarters.
+           Always shown; the toggle below only filters the holder LIST. -->
+      <InvestorOwnershipTrendChart :points="historyPoints" />
+
       <!-- ── All-institutions mode (reverse 13F, paged) ── -->
       <template v-if="holderMode === 'all'">
         <!-- First request per (stock, quarter) lazily imports from FMP — slow -->
@@ -112,40 +116,8 @@
         </template>
       </template>
 
-      <!-- ── Featured (curated) mode ── -->
+      <!-- ── Featured (curated) filter: the curated investors' holdings ── -->
       <template v-else>
-        <!-- Institutional-ownership trend — real BE history; empty state when none -->
-        <InvestorOwnershipTrendChart :points="historyPoints" />
-
-        <!-- Buyers vs sellers aggregate -->
-        <div class="rounded-xl bg-elevated p-4">
-          <p class="text-xs font-medium text-muted mb-3">
-            {{ $t('investors.stockTab.activityThisQuarter') }}
-          </p>
-          <div class="flex h-2.5 rounded-full overflow-hidden bg-default mb-3">
-            <div
-              v-for="seg in activitySegments"
-              :key="seg.key"
-              :class="seg.class"
-              :style="{ width: `${seg.pct}%` }"
-            />
-          </div>
-          <div class="flex flex-wrap gap-x-4 gap-y-1.5">
-            <div
-              v-for="seg in activitySegments"
-              :key="seg.key"
-              class="flex items-center gap-1.5 text-xs"
-            >
-              <span
-                class="size-2.5 rounded-full"
-                :class="seg.class"
-              />
-              <span class="text-muted">{{ seg.label }}</span>
-              <span class="font-semibold text-highlighted tabular-nums">{{ seg.count }}</span>
-            </div>
-          </div>
-        </div>
-
         <!-- Biggest curated holders -->
         <InvestorHoldersTable :rows="featuredRows" />
       </template>
@@ -194,16 +166,14 @@ const {
   refresh: refreshAll,
 } = useStockAllInvestors(symbolRef, allEnabled)
 
-// ── Shared summary strip ──
-// Prefer FMP's true all-institutions summary once loaded (it persists after a
-// visit to the "all" mode — no extra fetch in Featured mode, the first /all
-// request is a slow lazy import we don't want to trigger from here). Until
-// then, fall back to the same four stats aggregated over the curated set.
+// ── Summary tiles — always reflect the ACTIVE view ──
+// All mode → FMP's true all-institutions summary (~63 % owned). Featured mode →
+// curated-set aggregates (~2 %), a DIFFERENT statistic, so the labels switch too
+// (curated flag) and the number never silently jumps between views.
 const summaryStats = computed(() => {
   const s = allSummary.value
-  if (s) {
+  if (holderMode.value === 'all' && s) {
     return {
-      // curated=false → tiles carry the all-institutions labels
       curated: false,
       ownershipPct: s.ownershipPercent,
       holders: s.investorsHolding,
@@ -212,9 +182,6 @@ const summaryStats = computed(() => {
       negative: (s.reducedPositions ?? 0) + (s.closedPositions ?? 0),
     }
   }
-  // Curated-set aggregates are a DIFFERENT statistic (e.g. ~2 % held by our
-  // featured investors vs ~58 % by all institutions) — the tiles must say so,
-  // otherwise the number silently jumps when the true summary loads.
   const { buyers, sellers, opened, exited, total } = buyersVsSellers.value
   return {
     curated: true,
@@ -246,7 +213,9 @@ const featuredRows = computed<HolderRow[]>(() =>
 const allRows = computed<HolderRow[]>(() =>
   allItems.value.map(p => ({
     slug: p.slug,
-    name: p.displayName ?? p.investorName,
+    // BE backfills most blank names from the filer list; this covers the rare
+    // holder whose CIK isn't in it either, so we never render an empty row.
+    name: p.displayName ?? (p.investorName?.trim() || t('investors.allHolders.unknownHolder')),
     ownershipPct: p.ownershipPct,
     shares: p.shares,
     valueUsd: p.valueUsd,
@@ -256,14 +225,4 @@ const allRows = computed<HolderRow[]>(() =>
   })),
 )
 
-const activitySegments = computed(() => {
-  const { buyers, sellers, opened, exited, total } = buyersVsSellers.value
-  const pct = (n: number) => (total > 0 ? (n / total) * 100 : 0)
-  return [
-    { key: 'opened', label: t('investors.action.new'), count: opened, pct: pct(opened), class: 'bg-primary-500' },
-    { key: 'buyers', label: t('investors.stockTab.added'), count: buyers, pct: pct(buyers), class: 'bg-success-500' },
-    { key: 'sellers', label: t('investors.stockTab.reduced'), count: sellers, pct: pct(sellers), class: 'bg-error-500' },
-    { key: 'exited', label: t('investors.action.soldOut'), count: exited, pct: pct(exited), class: 'bg-dimmed' },
-  ]
-})
 </script>

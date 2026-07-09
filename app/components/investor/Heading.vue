@@ -146,7 +146,7 @@ const badges = computed<Badge[]>(() => {
   if (avgHoldingLabel.value)
     items.push({ icon: 'i-lucide-clock', label: `${avgHoldingLabel.value} ${t('investors.detail.avgHoldingShort')}` })
   if (d.latestQuarter)
-    items.push({ icon: 'i-lucide-calendar', label: d.latestQuarter.label })
+    items.push({ icon: 'i-lucide-calendar', label: t('investors.detail.asOf', { label: d.latestQuarter.label }) })
 
   return items
 })
