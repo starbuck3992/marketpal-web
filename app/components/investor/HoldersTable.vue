@@ -17,6 +17,7 @@
       >
         <InvestorAvatar
           :name="row.original.name"
+          :slug="row.original.slug"
           :url="row.original.photoUrl"
           class="size-8 text-xs"
         />
@@ -47,6 +48,7 @@
       >
         <InvestorAvatar
           :name="row.original.name"
+          :slug="row.original.slug"
           :url="row.original.photoUrl"
           class="size-8 text-xs"
         />

@@ -39,7 +39,7 @@ The canonical 13F super-investor feature (`/investors` API): `app/pages/investor
 
 ## Components
 
-`Card` (centered avatar + AUM/positions + top-position ticker chips + QoQ/1Y footer, alocano-style) · `TableView` · `SortHeader` · `Heading` · `Avatar` (initials — no photo URL in the API) · `StyleBadge` · `ChangePill` · `ActivityLabel` (StableBread-style "Recent Activity" — Add/Reduce share-count % computed FE-side from `shares`/`sharesDelta`; renders nothing for an unchanged hold) · `QuarterPicker` · `AllocationDonut` · `PerformanceChart` · `Overview` · content-aligned skeletons (`GridSkeleton` cards, `ListSkeleton` rows, `DetailSkeleton` heading + overview + list) · `HoldingsList` · `TransactionList` · `HoldingExpanded` → `HoldingPriceChart`.
+`Card` (centered avatar + AUM/positions + top-position ticker chips + QoQ/1Y footer, alocano-style) · `TableView` · `SortHeader` · `Heading` · `Avatar` (portrait fallback chain: bundled `/public/investors/{slug}.png` → API `photoUrl` → initials) · `StyleBadge` · `ChangePill` · `ActivityLabel` (StableBread-style "Recent Activity" — Add/Reduce share-count % computed FE-side from `shares`/`sharesDelta`; renders nothing for an unchanged hold) · `QuarterPicker` · `AllocationDonut` · `PerformanceChart` · `Overview` · content-aligned skeletons (`GridSkeleton` cards, `ListSkeleton` rows, `DetailSkeleton` heading + overview + list) · `HoldingsList` · `TransactionList` · `HoldingExpanded` → `HoldingPriceChart`.
 
 ## Rendering
 

@@ -4,6 +4,7 @@
     <div class="flex items-center gap-3">
       <InvestorAvatar
         :name="detail.displayName"
+        :slug="detail.slug"
         :url="detail.photoUrl"
         class="size-12 sm:size-14 text-lg"
       />

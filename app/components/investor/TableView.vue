@@ -41,6 +41,7 @@
       >
         <InvestorAvatar
           :name="row.original.displayName"
+          :slug="row.original.slug"
           :url="row.original.photoUrl"
           class="size-9 text-xs"
         />

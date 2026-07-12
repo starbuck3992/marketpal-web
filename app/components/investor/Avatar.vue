@@ -3,26 +3,40 @@
     class="inline-flex items-center justify-center shrink-0 overflow-hidden rounded-full bg-linear-to-br from-primary-500 to-primary-600 font-bold text-white shadow-sm select-none"
   >
     <img
-      v-if="url && !imageError"
-      :src="url"
+      v-if="source"
+      :src="source"
       loading="lazy"
       class="h-full w-full object-cover"
       :alt="name"
-      @error="imageError = true"
+      @error="sourceIndex++"
     >
     <span v-else>{{ initials }}</span>
   </span>
 </template>
 
 <script setup lang="ts">
-// Investor avatar. The Investors API does not expose a photo URL yet, so this
-// renders initials by default; `url` is wired for when the BE adds one.
+// Investor avatar. Prefers the bundled portrait (`/investors/{slug}.png`),
+// falls back to the API photo URL, then to initials.
 const props = defineProps<{
   name: string
+  slug?: string | null
   url?: string | null
 }>()
 
-const imageError = ref(false)
+const candidates = computed(() => {
+  const sources: string[] = []
+  if (props.slug) sources.push(`/investors/${props.slug}.png`)
+  if (props.url) sources.push(props.url)
+  return sources
+})
+
+// Index into `candidates`; bumped past the end when every source fails to load.
+const sourceIndex = ref(0)
+watch(candidates, () => {
+  sourceIndex.value = 0
+})
+
+const source = computed(() => candidates.value[sourceIndex.value] ?? null)
 
 const initials = computed(() => {
   const parts = props.name?.trim().split(/\s+/).filter(Boolean) ?? []

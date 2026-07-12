@@ -18,6 +18,7 @@
           <div class="absolute inset-0 rounded-full bg-primary-500/25 blur-xl" />
           <InvestorAvatar
             :name="investor.displayName"
+            :slug="investor.slug"
             :url="investor.photoUrl"
             class="relative size-20 sm:size-24 text-2xl ring-2 ring-primary-400/40"
           />
