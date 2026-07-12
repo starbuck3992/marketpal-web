@@ -15,5 +15,5 @@
 </template>
 
 <script setup lang="ts">
-defineProps<{ label: string, value: string, icon?: string }>()
+defineProps<{ label: string, value?: string, icon?: string }>()
 </script>

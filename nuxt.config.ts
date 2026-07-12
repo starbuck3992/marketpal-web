@@ -108,7 +108,10 @@ export default defineNuxtConfig({
     compressPublicAssets: true,
     minify: true,
     routeRules: {
-      '/stocks/**': { ssr: true },
+      // Stock endpoints are JWT-only (decided: they stay private), so SSR could
+      // only render content for logged-in users and an error shell for
+      // crawlers — client-side like every other authed page.
+      '/stocks/**': { ssr: false },
       // Legacy entrypoint now points at the personalized dashboard.
       '/home': { redirect: '/dashboard' },
       // Dashboard + portfolio are personalized and source/localStorage-driven,
@@ -116,6 +119,11 @@ export default defineNuxtConfig({
       '/dashboard': { ssr: false },
       '/dashboard/**': { ssr: false },
       '/portfolio': { ssr: false },
+      // Investors pages are JWT-gated (data never renders server-side), so SSR
+      // could only serve the idle/error shell — render client-side like the
+      // dashboard to avoid the error-flash + hydration mismatch on refresh.
+      '/investors': { ssr: false },
+      '/investors/**': { ssr: false },
     },
   },
 

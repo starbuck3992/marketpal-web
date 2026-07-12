@@ -3,7 +3,7 @@
     "home": "Domů",
     "stocks": "Akcie",
     "watchlist": "Watchlist",
-    "notableInvestors": "Institucionální investoři",
+    "investors": "Investoři",
     "calendar": "Kalendář",
     "compare": "Porovnávač",
     "glossary": "Slovník",
@@ -11,13 +11,195 @@
     "dashboard": "Dashboard",
     "portfolio": "Portfolio"
   },
+  "investors": {
+    "title": "Investoři",
+    "subtitle": "Sledujte portfolia nejznámějších investorů a fondů z jejich 13F výkazů.",
+    "searchPlaceholder": "Hledat investora…",
+    "clearSearch": "Vymazat hledání",
+    "empty": {
+      "title": "Žádní investoři",
+      "description": "Pro zvolené filtry jsme nenašli žádné investory."
+    },
+    "view": {
+      "grid": "Karty",
+      "table": "Tabulka"
+    },
+    "tabs": {
+      "holdings": "Pozice",
+      "activity": "Aktivita"
+    },
+    "performanceSection": "Výkonnost investorů",
+    "series": {
+      "investor": "Investor",
+      "spy": "S&P 500",
+      "disclaimer": "Výkonnost = americké akciové portfolio dle 13F výkazů (cenový výnos, bez dividend) - ne celá firma či fond. Obě křivky proto nemusí odpovídat publikovaným výnosům."
+    },
+    "allHolders": {
+      "modeTracked": "Vybraní investoři",
+      "modeAll": "Všechny instituce",
+      "ownershipPercent": "Drženo institucemi",
+      "ownershipPercentFeatured": "Drženo vybranými investory",
+      "holdersFeatured": "Vybraných investorů drží",
+      "totalInvestedFeatured": "Investováno vybranými",
+      "holders": "Počet institucí",
+      "totalInvested": "Investováno celkem",
+      "activity": "Aktivita (kvartál)",
+      "unknownHolder": "Nezveřejněná instituce",
+      "loadingHint": "Načítáme všechny institucionální držitele - první načtení může chvíli trvat."
+    },
+    "trackRecord": {
+      "title": "Výkonnost vs. délka track recordu",
+      "subtitle": "Průměrná roční nadvýkonnost vs. S&P 500 (kumulativní rozdíl od začátku ÷ roky) v poměru k délce historie investora. Výše a vpravo = lepší.",
+      "xAxis": "Délka track recordu (roky)",
+      "yAxis": "Prům. roční nadvýkonnost vs. S&P 500",
+      "vsSpy": "v průměru ročně vs. S&P 500",
+      "years": "{count} let historie",
+      "empty": "Track record zatím není k dispozici - připravujeme data."
+    },
+    "sort": {
+      "aumDesc": "Velikost portfolia",
+      "positionsDesc": "Počet pozic",
+      "perf1yDesc": "Výkonnost 1R",
+      "nameAsc": "Název (A–Z)"
+    },
+    "card": {
+      "topPositions": "Top pozice",
+      "aum": "AUM",
+      "positions": "Pozic",
+      "positionsCount": "{count} pozic",
+      "lastFiling": "Poslední 13F",
+      "qoq": "QoQ",
+      "perf1y": "Výkonnost 1R",
+      "perf1yShort": "1R"
+    },
+    "columns": {
+      "investor": "Investor",
+      "value": "Hodnota",
+      "positions": "Pozice",
+      "perf1y": "Výkonnost 1R",
+      "qoq": "Změna QoQ",
+      "holding": "Pozice",
+      "portfolioPct": "% portfolia",
+      "shares": "Kusů",
+      "currentPrice": "Akt. cena",
+      "avgBuy": "Prům. nákup",
+      "vsBuy": "Od nákupu",
+      "repPrice": "Cena (výkaz)",
+      "vsRep": "Od výkazu",
+      "activity": "Aktivita"
+    },
+    "action": {
+      "new": "Nová",
+      "soldOut": "Prodáno"
+    },
+    "recentActivity": {
+      "buy": "Nákup",
+      "sellAll": "Prodej 100%",
+      "add": "Přikoupil {pct}",
+      "reduce": "Snížil {pct}"
+    },
+    "detail": {
+      "turnoverShort": "obrat",
+      "asOf": "K {label}",
+      "optionsCount": "{count} opcí",
+      "avgHoldingShort": "prům. držení",
+      "yearsShort": "{count} r.",
+      "quartersShort": "{count} Q",
+      "performance": "Výkonnost vs. S&P 500",
+      "allocation": "Alokace",
+      "photoSource": "Foto: Wikipedia",
+      "noAllocation": "Pro tento kvartál nejsou data o alokaci.",
+      "noHoldings": {
+        "title": "Žádné pozice",
+        "description": "Pro tento kvartál nejsou k dispozici žádné pozice."
+      },
+      "metaDescription": "Portfolio, pozice a výkonnost investora {name} z 13F výkazů."
+    },
+    "performance": {
+      "horizon": {
+        "1y": "1 rok",
+        "3y": "3 roky",
+        "5y": "5 let",
+        "inception": "Od počátku"
+      }
+    },
+    "holdingsSort": {
+      "value": "Hodnota",
+      "weight": "Váha",
+      "topBuys": "Největší nákupy",
+      "topSells": "Největší prodeje"
+    },
+    "activity": {
+      "weightDelta": "Δ váha",
+      "empty": {
+        "title": "Žádná aktivita",
+        "description": "Pro tohoto investora zatím nejsou k dispozici žádné transakce."
+      }
+    },
+    "txSort": {
+      "recent": "Nejnovější",
+      "value": "Hodnota",
+      "topBuys": "Největší nákupy",
+      "topSells": "Největší prodeje"
+    },
+    "transactions": {
+      "count": "{count} transakcí"
+    },
+    "holding": {
+      "totalReturn": "Celkový výnos",
+      "unrealized": "Nerealizovaný zisk",
+      "activity": "Historie transakcí",
+      "price": "Cena",
+      "buys": "Nákupy",
+      "sells": "Prodeje",
+      "noPrice": "Data o ceně nejsou k dispozici.",
+      "openStock": "Otevřít detail akcie",
+      "ownership": "% drženo ve firmě",
+      "held": "Doba držení",
+      "txQuarter": "Kvartál",
+      "shareChange": "Změna kusů",
+      "txDetail": "≈ {price} · obchod {value}",
+      "vsTodayHint": "Odhadovaný zisk/ztráta z tohoto obchodu vůči dnešní ceně",
+      "yearRange": "52T: {low} – {high}",
+      "heldUnchanged": "Drženo beze změny {count} kvartálů",
+      "heldUnchangedHint": "Investor s pozicí za sledované období neobchodoval - dlouhodobé přesvědčení."
+    },
+    "stockTab": {
+      "title": "Institucionální držitelé",
+      "holderCount": "{count} držitelů",
+      "activityThisQuarter": "Aktivita institucí tento kvartál",
+      "added": "Přikoupili",
+      "reduced": "Snížili",
+      "pctHeldByInstitutions": "Drženo institucemi",
+      "heldSince": "drží od {quarter}",
+      "ownershipTrend": "Vývoj držení institucemi",
+      "ownershipTrendEmpty": "Historie držení zatím není k dispozici.",
+      "trendValue": "Hodnota",
+      "trendHolders": "Držitelé",
+      "empty": {
+        "title": "Žádní institucionální držitelé",
+        "description": "Pro tuto akcii nemáme data o institucionálních držitelích."
+      },
+      "columns": {
+        "investor": "Investor",
+        "owned": "% firmy",
+        "portfolioWeight": "Váha v portfoliu"
+      }
+    },
+    "beatStats": {
+      "label": "překonali S&P 500 · {horizon}"
+    },
+    "quarterly": {
+      "empty": "Kvartální výkonnost zatím není k dispozici - připravujeme data."
+    }
+  },
   "compare": {
     "title": "Porovnat",
     "subtitle": "Porovnejte finanční metriky napříč akciemi",
     "searchPlaceholder": "Hledat ticker nebo společnost...",
     "addTicker": "Přidat ticker...",
     "metrics": "Metriky",
-    "metricsLimit": "Max {max} metrik — odeberte jednu pro přidání další",
+    "metricsLimit": "Max {max} metrik - odeberte jednu pro přidání další",
     "mode": {
       "absolute": "Absolutní",
       "indexed": "YoY Relativní"
@@ -35,9 +217,9 @@
     "popular": "Populární",
     "noResults": "Žádné výsledky",
     "quarter": "Kvartálně",
-    "currencyWarning": "Vybrané akcie mají různé měny ({currencies}). Absolutní hodnoty nelze přímo porovnat — zvažte YoY relativní režim nebo porovnávejte procentuální metriky.",
+    "currencyWarning": "Vybrané akcie mají různé měny ({currencies}). Absolutní hodnoty nelze přímo porovnat - zvažte YoY relativní režim nebo porovnávejte procentuální metriky.",
     "currencyMixed": "Smíšené",
-    "stocksLimit": "Max {max} akcií — odeberte jednu pro přidání další",
+    "stocksLimit": "Max {max} akcií - odeberte jednu pro přidání další",
     "estimates": "Estimates",
     "estimateAvg": "Avg",
     "estimateHigh": "High",
@@ -163,7 +345,8 @@
             "headline": "Silnější výsledky a optimistický výhled hnaly růst.",
             "driver1": "Lepší marže díky vyšším objemům prodeje",
             "driver2": "Zvýšený výhled tržeb pro další kvartál",
-            "watch": "Sledovat reakci analytiků a další upgrady"
+            "watch": "Sledovat reakci analytiků a další upgrady",
+            "positioning": "Po týdenním růstu se cena drží asi 6 % nad tvým buy targetem 100 USD."
           },
           "stockBearish": {
             "name": "Acme Holdings",
@@ -182,6 +365,7 @@
       "stocks": "Významné pohyby",
       "drivers": "Co hnalo pohyb",
       "watchPoints": "Co sledovat",
+      "forYou": "Pro tebe",
       "quietStocks": "Klidný týden",
       "stub": {
         "title": "Klidný týden",
@@ -346,6 +530,7 @@
     "retry": "Zkusit znovu",
     "tabs": {
       "financials": "Financials",
+      "income": "Income",
       "margins": "Margins",
       "marginsRatios": "Margins & Ratios",
       "balanceSheet": "Balance Sheet",
@@ -357,8 +542,13 @@
       "keyMetrics": "Key Metrics",
       "segmentation": "Segmentation",
       "analyst": "Analyst",
-      "notableInvestors": "Investoři",
-      "news": "News"
+      "news": "News",
+      "investors": "Investoři"
+    },
+    "groups": {
+      "financials": "Finance",
+      "analyst": "Analytici",
+      "ownership": "Vlastníci"
     },
     "period": {
       "annual": "Ročně",
@@ -460,7 +650,7 @@
       "product": "Produkty",
       "geographic": "Regiony",
       "segment": "Segment",
-      "chartTitle": "Tržby dle segmentu — {type} ({period})",
+      "chartTitle": "Tržby dle segmentu - {type} ({period})",
       "other": "Ostatní",
       "totalRevenue": "Revenue"
     },
@@ -520,16 +710,8 @@
       "addLabel": "Přidat do watchlistu",
       "manageLabel": "Spravovat watchlisty"
     },
-    "notableInvestors": {
-      "heading": "Institucionální investoři držící tuto akcii",
-      "ofPortfolio": "{weight} portfolia",
-      "emptyTitle": "Žádný sledovaný investor",
-      "emptyDescription": "Tuto akcii nedrží žádný z našich sledovaných investorů v posledním zpracovaném kvartálu.",
-      "loginTitle": "Přihlaste se",
-      "loginDescription": "Pro zobrazení institucionálních investorů se přihlaste."
-    },
     "meta": {
-      "description": "{name} ({ticker}) — {price} | Market Cap: {marketCap} | {sector} | {exchange}",
+      "description": "{name} ({ticker}) - {price} | Market Cap: {marketCap} | {sector} | {exchange}",
       "fallbackDescription": "Detail akcie {symbol}"
     }
   },
@@ -556,7 +738,7 @@
     "related": "Související",
     "count": "{n} z {total} pojmů",
     "metaTitle": "Slovník fintech pojmů | MarketPal",
-    "metaDescription": "Vysvětlení klíčových finančních ukazatelů a pojmů — P/E, EBITDA, ROE, FCF, current ratio a další.",
+    "metaDescription": "Vysvětlení klíčových finančních ukazatelů a pojmů - P/E, EBITDA, ROE, FCF, current ratio a další.",
     "cat": {
       "all": "Vše",
       "valuation": "Valuace",
@@ -568,6 +750,7 @@
       "perShare": "Na akcii",
       "cashFlow": "Cash Flow",
       "statements": "Účetní výkazy",
+      "investing": "Investování",
       "general": "Obecné"
     }
   },
@@ -575,7 +758,7 @@
     "title": "Ceník",
     "subtitle": "Vyber si plán, který ti nejlépe vyhovuje",
     "metaTitle": "Ceník | MarketPal",
-    "metaDescription": "Cenové plány MarketPal — vyberte si plán pro analýzu akcií, watchlisty a týdenní reporty.",
+    "metaDescription": "Cenové plány MarketPal - vyberte si plán pro analýzu akcií, watchlisty a týdenní reporty.",
     "month": "měsíc",
     "subscribe": "Předplatit",
     "popular": "Nejoblíbenější",
@@ -584,7 +767,7 @@
     "free": "Zdarma",
     "standard": "Standardní",
     "patreonSaving": "Členové Chytrá Opice ušetří 240 Kč/měsíc na Tier 2 a Tier 3",
-    "patreonNote": "Slevy pro členy Chytrá Opice — propoj si Discord s Patreon pro aktivaci",
+    "patreonNote": "Slevy pro členy Chytrá Opice - propoj si Discord s Patreon pro aktivaci",
     "currentPlan": "Aktuální plán",
     "switchPlan": "Změnit plán",
     "upgrade": "Upgradovat",
@@ -595,73 +778,6 @@
     "activeSubscription": "Máš aktivní předplatné. Pro změnu plánu nebo zrušení použij správu předplatného.",
     "tokensExplainer": "Tokeny se spotřebovávají při generování AI reportů, analýz a dalších pokročilých funkcí. Obnovují se každý měsíc.",
     "allPlansInclude": "Všechny plány zahrnují analýzu akcií, finanční data, watchlisty a týdenní reporty."
-  },
-  "notableInvestors": {
-    "title": "Institucionální investoři",
-    "subtitle": "Portfolia známých 13F investorů a institucí podle podání u SEC",
-    "searchPlaceholder": "Hledat investora nebo fond…",
-    "noResults": "Žádný investor neodpovídá hledání",
-    "loginRequired": {
-      "title": "Přihlaste se",
-      "description": "Pro zobrazení institucionálních investorů se přihlaste."
-    },
-    "columns": {
-      "name": "Investor",
-      "capital": "Kapitál",
-      "positions": "Pozic",
-      "performance1Y": "Výkonnost 1R",
-      "lastQuarter": "Poslední kvartál",
-      "style": "Styl"
-    },
-    "hero": {
-      "assetsValue": "Hodnota aktiv",
-      "positions": "Počet pozic",
-      "lastFiling": "Poslední podání",
-      "topPositions": "Top 5 pozic"
-    },
-    "bio": {
-      "title": "Profil investora",
-      "readMore": "Číst více"
-    },
-    "performance": {
-      "title": "Výkonnost",
-      "annualized": "ročně",
-      "1y": "1 rok",
-      "3y": "3 roky",
-      "5y": "5 let",
-      "sinceInception": "Od založení",
-      "vsSpy": "vs S&P 500:"
-    },
-    "sectors": {
-      "title": "Rozložení podle sektorů",
-      "bars": "Bary",
-      "pie": "Koláč",
-      "other": "Ostatní"
-    },
-    "positions": {
-      "title": "Portfolio",
-      "count": "{count} pozic",
-      "holding": "Pozice",
-      "shares": "Akcie",
-      "value": "Hodnota",
-      "weight": "Podíl",
-      "pageOf": "Strana {page} z {total}",
-      "prev": "Předchozí",
-      "next": "Další",
-      "noDataTitle": "Data zatím nedostupná",
-      "noDataDescription": "Pro tohoto investora zatím nemáme zpracovaná žádná data."
-    },
-    "locked": {
-      "title": "Detail investora je Premium",
-      "description": "Plné portfolio, výkonnost a sektorové rozložení investorů jsou dostupné s aktivním předplatným.",
-      "cta": "Přejít na Premium",
-      "back": "Zpět na seznam"
-    },
-    "detail": {
-      "back": "Zpět na investory",
-      "notFoundTitle": "Investor nenalezen",
-      "notFoundDescription": "Tento investor neexistuje nebo byl odebrán."
-    }
   },
   "tokenLimit": {
     "title": "Nedostatek tokenů",
@@ -801,6 +917,13 @@
       "security": "Cenný papír",
       "detail": {
         "chartUnavailable": "Graf ceny není k dispozici"
+      }
+    },
+    "filings": {
+      "amendment": "Dodatek",
+      "highlights": {
+        "title": "Nová 13F podání",
+        "empty": "Žádná nová 13F podání. Objevují se během 13F sezóny, po konci každého čtvrtletí."
       }
     },
     "read": {

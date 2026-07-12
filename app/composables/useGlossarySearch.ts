@@ -20,7 +20,7 @@ export function useGlossarySearch() {
     return GLOSSARY_TERMS.filter(term => {
       if (category.value !== 'all' && term.category !== category.value) return false
       if (!q) return true
-      const haystack = [term.title, term.abbreviation ?? '', ...term.aliases, term.definition]
+      const haystack = [term.title, term.abbreviation ?? '', ...term.aliases, term.definition, term.definitionEn]
         .map(normalize)
         .join(' ')
       return haystack.includes(q)

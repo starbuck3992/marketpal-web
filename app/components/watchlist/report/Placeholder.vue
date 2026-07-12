@@ -75,6 +75,7 @@ const demoReport = computed(() => {
     ],
     outlook: 'Bullish',
     watchPoints: [t('watchlist.report.placeholder.demo.stockBullish.watch')],
+    positioningNote: t('watchlist.report.placeholder.demo.stockBullish.positioning'),
   }
 
   const bearishStock: StockReportItem = {
@@ -87,6 +88,8 @@ const demoReport = computed(() => {
     ],
     outlook: 'Bearish',
     watchPoints: [t('watchlist.report.placeholder.demo.stockBearish.watch')],
+    // Deliberately null — the demo also shows a card without the "For you" block.
+    positioningNote: null,
   }
 
   return {

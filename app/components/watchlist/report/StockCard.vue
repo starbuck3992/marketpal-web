@@ -80,6 +80,27 @@
         </li>
       </ul>
     </section>
+
+    <!-- Personalized positioning vs the user's own targets. BE returns it
+         only when the user filled metadata on this watchlist stock. -->
+    <section
+      v-if="item.positioningNote"
+      class="mt-4 rounded-lg bg-accented/50 p-3"
+    >
+      <h4
+        class="flex items-center gap-1.5 text-xs font-semibold text-muted uppercase
+          tracking-wider mb-1.5"
+      >
+        <UIcon
+          name="i-lucide-target"
+          class="size-3.5 shrink-0"
+        />
+        {{ t('watchlist.report.forYou') }}
+      </h4>
+      <p class="text-sm text-default leading-relaxed">
+        {{ item.positioningNote }}
+      </p>
+    </section>
   </article>
 </template>
 

@@ -2,7 +2,7 @@
 import type { GlossaryCategory, GlossaryTerm } from '~/data/glossary'
 import { GLOSSARY_CATEGORIES, GLOSSARY_TERMS } from '~/data/glossary'
 
-const { t } = useI18n()
+const { t, locale } = useI18n()
 const route = useRoute()
 const router = useRouter()
 
@@ -48,6 +48,20 @@ function categoryLabel(cat: GlossaryCategory): string {
   return t(`glossary.cat.${cat}`)
 }
 
+const isCzech = computed(() => locale.value === 'cs')
+
+function termDefinition(term: GlossaryTerm): string {
+  return isCzech.value ? term.definition : term.definitionEn
+}
+
+function termFormula(term: GlossaryTerm): string | undefined {
+  return isCzech.value ? term.formula : term.formulaEn
+}
+
+function termExample(term: GlossaryTerm): string | undefined {
+  return isCzech.value ? term.example : term.exampleEn
+}
+
 function relatedTerms(term: GlossaryTerm): GlossaryTerm[] {
   return (term.related ?? [])
     .map(id => termById.value.get(id))
@@ -63,12 +77,12 @@ useSeoMeta({
 </script>
 
 <template>
-  <div class="w-full px-4 sm:px-6 py-6 sm:py-10">
-    <div class="mb-8">
+  <div class="p-4 sm:p-6">
+    <div class="mb-4 sm:mb-6">
       <h1 class="text-2xl sm:text-3xl font-bold text-highlighted tracking-tight">
         {{ $t('glossary.title') }}
       </h1>
-      <p class="text-muted mt-2 text-sm sm:text-base">
+      <p class="text-sm text-muted mt-1">
         {{ $t('glossary.subtitle') }}
       </p>
     </div>
@@ -158,21 +172,21 @@ useSeoMeta({
             </header>
 
             <p class="text-sm text-default leading-relaxed">
-              {{ term.definition }}
+              {{ termDefinition(term) }}
             </p>
 
             <div
-              v-if="term.formula"
+              v-if="termFormula(term)"
               class="mt-3 rounded-md bg-accented/60 px-3 py-2 font-mono text-xs sm:text-sm text-highlighted"
             >
-              {{ term.formula }}
+              {{ termFormula(term) }}
             </div>
 
             <p
-              v-if="term.example"
+              v-if="termExample(term)"
               class="mt-2 text-xs text-muted italic"
             >
-              {{ $t('glossary.example') }}: {{ term.example }}
+              {{ $t('glossary.example') }}: {{ termExample(term) }}
             </p>
 
             <div

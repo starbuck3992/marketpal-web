@@ -1,7 +1,7 @@
 <template>
   <div>
     <div
-      v-if="status === 'pending'"
+      v-if="status === 'pending' || status === 'idle'"
       class="flex items-center justify-center py-20"
     >
       <UIcon
@@ -22,89 +22,84 @@
 
       <div class="flex flex-col xl:flex-row gap-6 mt-6">
         <div class="min-w-0 flex-1">
+          <!-- Top-level groups -->
           <UTabs
-            v-model="activeTab"
-            :items="tabs"
-            :unmount-on-hide="false"
+            v-model="activeGroup"
+            :items="groups"
             variant="link"
             class="w-full"
-            :ui="{
-              trigger: 'cursor-pointer shrink-0',
-              list: 'overflow-x-auto scrollbar-hide flex-nowrap tab-list-fade',
-            }"
+            :ui="{ trigger: 'cursor-pointer shrink-0' }"
+          />
+
+          <!-- Sub-views within the active group (chip row, subordinate to tabs) -->
+          <div
+            v-if="subTabs.length > 1"
+            class="flex items-center gap-1.5 mt-3 overflow-x-auto scrollbar-hide"
           >
-            <template #financials>
-              <StockFinancialsTab :symbol="symbol" />
-            </template>
-
-            <template #metrics>
-              <StockKeyMetricsTab
-                v-if="activatedTabs.has('metrics')"
-                :symbol="symbol"
-                :stock-currency="stock.currency"
+            <button
+              v-for="sub in subTabs"
+              :key="sub.value"
+              class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium whitespace-nowrap shrink-0 cursor-pointer transition-colors"
+              :class="activeTab === sub.value
+                ? 'bg-primary-100 text-primary-700 dark:bg-primary-950 dark:text-primary-300'
+                : 'bg-elevated text-muted hover:text-highlighted'"
+              @click="activeTab = sub.value"
+            >
+              <UIcon
+                :name="sub.icon"
+                class="size-3.5"
               />
-            </template>
+              {{ sub.label }}
+            </button>
+          </div>
 
-            <template #margins>
-              <StockMarginsTab
-                v-if="activatedTabs.has('margins')"
-                :symbol="symbol"
-              />
-            </template>
-
-            <template #balance>
-              <StockBalanceSheetTab
-                v-if="activatedTabs.has('balance')"
-                :symbol="symbol"
-              />
-            </template>
-
-            <template #cashflow>
-              <StockCashFlowTab
-                v-if="activatedTabs.has('cashflow')"
-                :symbol="symbol"
-              />
-            </template>
-
-            <template #segmentation>
-              <StockSegmentationTab
-                v-if="activatedTabs.has('segmentation')"
-                :symbol="symbol"
-                :stock-currency="stock.currency"
-              />
-            </template>
-
-            <template #analyst>
-              <StockAnalystTab
-                v-if="activatedTabs.has('analyst')"
-                :symbol="symbol"
-                :stock-currency="stock.currency"
-                :stock-price="stock.price"
-              />
-            </template>
-
-            <template #insiders>
-              <StockInsidersTab
-                v-if="activatedTabs.has('insiders')"
-                :symbol="symbol"
-                :currency="stock.currency"
-              />
-            </template>
-
-            <template #investors>
-              <StockNotableInvestorsTab
-                v-if="activatedTabs.has('investors')"
-                :symbol="symbol"
-              />
-            </template>
-
-            <template #news>
-              <StockNewsTab
-                v-if="activatedTabs.has('news')"
-                :symbol="symbol"
-              />
-            </template>
-          </UTabs>
+          <div class="mt-4">
+            <StockFinancialsTab
+              v-if="activeTab === 'financials'"
+              :symbol="symbol"
+            />
+            <StockBalanceSheetTab
+              v-else-if="activeTab === 'balance' && activatedTabs.has('balance')"
+              :symbol="symbol"
+            />
+            <StockCashFlowTab
+              v-else-if="activeTab === 'cashflow' && activatedTabs.has('cashflow')"
+              :symbol="symbol"
+            />
+            <StockKeyMetricsTab
+              v-else-if="activeTab === 'metrics' && activatedTabs.has('metrics')"
+              :symbol="symbol"
+              :stock-currency="stock.currency"
+            />
+            <StockMarginsTab
+              v-else-if="activeTab === 'margins' && activatedTabs.has('margins')"
+              :symbol="symbol"
+            />
+            <StockSegmentationTab
+              v-else-if="activeTab === 'segmentation' && activatedTabs.has('segmentation')"
+              :symbol="symbol"
+              :stock-currency="stock.currency"
+            />
+            <StockAnalystTab
+              v-else-if="activeTab === 'analyst' && activatedTabs.has('analyst')"
+              :symbol="symbol"
+              :stock-currency="stock.currency"
+              :stock-price="stock.price"
+            />
+            <StockInsidersTab
+              v-else-if="activeTab === 'insiders' && activatedTabs.has('insiders')"
+              :symbol="symbol"
+              :currency="stock.currency"
+            />
+            <StockInvestorsTab
+              v-else-if="activeTab === 'investors' && activatedTabs.has('investors')"
+              :symbol="symbol"
+            />
+            <StockNewsTab
+              v-else-if="activeTab === 'news' && activatedTabs.has('news')"
+              :symbol="symbol"
+            />
+          </div>
         </div>
 
         <aside class="xl:w-80 2xl:w-88 shrink-0 xl:border-l xl:border-muted xl:pl-6">
@@ -134,79 +129,58 @@ const symbol = computed(() => (route.params.symbol as string).toUpperCase())
 const { t } = useI18n()
 const { formatPrice, formatCompact } = useFormatters()
 
-const activeTab = ref('financials')
-const activatedTabs = ref(new Set(['financials']))
-watch(activeTab, tab => activatedTabs.value.add(tab))
-
 const {
   data: stock,
   error,
   status,
   refresh,
-} = useAPI<StockDetail>(() => `/stocks/${symbol.value}`)
+  // JWT-only endpoint — never fetch during SSR (route is ssr:false anyway).
+} = useAPI<StockDetail>(() => `/stocks/${symbol.value}`, { server: false })
 
-const tabs = [
-  {
-    label: t('stockDetail.tabs.financials'),
-    icon: 'i-lucide-bar-chart-3',
-    slot: 'financials',
-    value: 'financials',
-  },
-  {
-    label: t('stockDetail.tabs.balanceSheet'),
-    icon: 'i-lucide-scale',
-    slot: 'balance',
-    value: 'balance',
-  },
-  {
-    label: t('stockDetail.tabs.cashFlow'),
-    icon: 'i-lucide-banknote',
-    slot: 'cashflow',
-    value: 'cashflow',
-  },
-  {
-    label: t('stockDetail.tabs.keyMetrics'),
-    icon: 'i-lucide-gauge',
-    slot: 'metrics',
-    value: 'metrics',
-  },
-  {
-    label: t('stockDetail.tabs.margins'),
-    icon: 'i-lucide-percent',
-    slot: 'margins',
-    value: 'margins',
-  },
-  {
-    label: t('stockDetail.tabs.segmentation'),
-    icon: 'i-lucide-pie-chart',
-    slot: 'segmentation',
-    value: 'segmentation',
-  },
-  {
-    label: t('stockDetail.tabs.analyst'),
-    icon: 'i-lucide-trending-up',
-    slot: 'analyst',
-    value: 'analyst',
-  },
-  {
-    label: t('stockDetail.tabs.insiders'),
-    icon: 'i-lucide-user-check',
-    slot: 'insiders',
-    value: 'insiders',
-  },
-  {
-    label: t('stockDetail.tabs.notableInvestors'),
-    icon: 'i-lucide-landmark',
-    slot: 'investors',
-    value: 'investors',
-  },
-  {
-    label: t('stockDetail.tabs.news'),
-    icon: 'i-lucide-newspaper',
-    slot: 'news',
-    value: 'news',
-  },
-]
+// Every sub-view, tagged with the top-level group it belongs to. Grouping the
+// views under a few top-level tabs keeps the tab bar readable (vs. one long scroll).
+const VIEWS = [
+  { value: 'financials', group: 'financials', label: () => t('stockDetail.tabs.income'), icon: 'i-lucide-bar-chart-3' },
+  { value: 'balance', group: 'financials', label: () => t('stockDetail.tabs.balanceSheet'), icon: 'i-lucide-scale' },
+  { value: 'cashflow', group: 'financials', label: () => t('stockDetail.tabs.cashFlow'), icon: 'i-lucide-banknote' },
+  { value: 'metrics', group: 'financials', label: () => t('stockDetail.tabs.keyMetrics'), icon: 'i-lucide-gauge' },
+  { value: 'margins', group: 'financials', label: () => t('stockDetail.tabs.margins'), icon: 'i-lucide-percent' },
+  { value: 'segmentation', group: 'financials', label: () => t('stockDetail.tabs.segmentation'), icon: 'i-lucide-pie-chart' },
+  { value: 'analyst', group: 'analyst', label: () => t('stockDetail.tabs.analyst'), icon: 'i-lucide-trending-up' },
+  { value: 'insiders', group: 'ownership', label: () => t('stockDetail.tabs.insiders'), icon: 'i-lucide-user-check' },
+  { value: 'investors', group: 'ownership', label: () => t('stockDetail.tabs.investors'), icon: 'i-lucide-building-2' },
+  { value: 'news', group: 'news', label: () => t('stockDetail.tabs.news'), icon: 'i-lucide-newspaper' },
+] as const
+
+const groups = computed(() => [
+  { label: t('stockDetail.groups.financials'), icon: 'i-lucide-bar-chart-3', value: 'financials' },
+  { label: t('stockDetail.groups.analyst'), icon: 'i-lucide-trending-up', value: 'analyst' },
+  { label: t('stockDetail.groups.ownership'), icon: 'i-lucide-users', value: 'ownership' },
+  { label: t('stockDetail.tabs.news'), icon: 'i-lucide-newspaper', value: 'news' },
+])
+
+const activeGroup = ref('financials')
+const activeTab = ref('financials')
+
+// Sub-views for the selected group (rendered as secondary link-tabs).
+const subTabs = computed(() =>
+  VIEWS.filter(v => v.group === activeGroup.value).map(v => ({
+    label: v.label(),
+    icon: v.icon,
+    value: v.value,
+  })),
+)
+
+// Switching group jumps to its first sub-view (unless the current view already
+// belongs to the new group, e.g. deep-linked).
+watch(activeGroup, group => {
+  const views = VIEWS.filter(v => v.group === group)
+  if (!views.some(v => v.value === activeTab.value)) activeTab.value = views[0]!.value
+})
+
+// Lazy-load: only mount a view's content once it's first activated.
+const activatedTabs = ref(new Set(['financials']))
+watch(activeTab, tab => activatedTabs.value.add(tab))
 
 useSeoMeta({
   title: () =>

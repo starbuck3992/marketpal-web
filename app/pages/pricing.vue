@@ -1,7 +1,7 @@
 <template>
   <div class="mx-auto w-full max-w-5xl px-4 py-8 sm:py-12">
     <div class="mb-8 text-center">
-      <h1 class="text-2xl sm:text-3xl font-bold text-highlighted">
+      <h1 class="text-2xl sm:text-3xl font-bold text-highlighted tracking-tight">
         {{ $t('pricing.title') }}
       </h1>
       <p class="mt-2 text-sm text-muted">

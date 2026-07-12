@@ -3,6 +3,9 @@
     <UDashboardSidebar
       collapsible
       resizable
+      :default-size="12"
+      :min-size="10"
+      :max-size="22"
     >
       <template #header>
         <NuxtLink
@@ -36,9 +39,11 @@
     <UDashboardPanel>
       <template #header>
         <UDashboardNavbar :ui="{ center: 'flex flex-1 justify-center' }">
+          <!-- Full search input: sm+ only. On mobile it's replaced by the icon
+               button in #right (below), so there's no double icon / overflow. -->
           <UDashboardSearchButton
             :label="$t('search.placeholder')"
-            class="w-full max-w-xl cursor-pointer mx-0 md:mx-6"
+            class="hidden sm:flex w-full max-w-xl cursor-pointer mx-0 md:mx-6"
           />
 
           <template #right>
@@ -97,13 +102,10 @@ const isDashboardActive = computed(
 )
 const isPortfolioActive = computed(() => route.path.startsWith('/portfolio'))
 const isWatchlistActive = computed(() => route.path.startsWith('/watchlist'))
+const isInvestorsActive = computed(() => route.path.startsWith('/investors'))
 const isCompareActive = computed(() => route.path.startsWith('/compare'))
 const isCalendarActive = computed(() => route.path.startsWith('/calendar'))
 const isGlossaryActive = computed(() => route.path.startsWith('/glossary'))
-// Institutional Investors nav is commented out below — re-enable together.
-// const isNotableInvestorsActive = computed(() =>
-//   route.path.startsWith('/notable-investors'),
-// )
 
 const navItems = computed(() => [
   [
@@ -125,13 +127,12 @@ const navItems = computed(() => [
       to: '/watchlist',
       active: isWatchlistActive.value,
     },
-    // Institutional Investors (13F) — temporarily hidden from the menu.
-    // {
-    //   label: t('nav.notableInvestors'),
-    //   icon: 'i-lucide-landmark',
-    //   to: '/notable-investors',
-    //   active: isNotableInvestorsActive.value,
-    // },
+    {
+      label: t('nav.investors'),
+      icon: 'i-lucide-users',
+      to: '/investors',
+      active: isInvestorsActive.value,
+    },
     {
       label: t('nav.compare'),
       icon: 'i-lucide-chart-line',

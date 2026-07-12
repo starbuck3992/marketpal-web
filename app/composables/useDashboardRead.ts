@@ -1,4 +1,4 @@
-export type DashboardReadKind = 'earnings' | 'insider'
+export type DashboardReadKind = 'earnings' | 'insider' | 'filings'
 
 interface DashboardReadResponse {
   count: number
@@ -10,7 +10,8 @@ interface ReadableDashboardItem {
   isRead: boolean
 }
 
-// Per-user read-state for one dashboard section (earnings or insider). POST
+// Per-user read-state for one dashboard section (earnings, insider or 13F
+// filings). POST
 // /dashboard/{kind}/read marks the given ids read; DELETE marks them unread
 // (body `{ ids }`, max 500 server-side, → `{ count }`). Read state is per-row,
 // keyed by the item id.
