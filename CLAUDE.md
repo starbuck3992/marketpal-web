@@ -75,6 +75,7 @@ app/
 │   ├── usage.vue                 # Token balance + monthly consumption (linked from settings)
 │   ├── settings.vue              # Settings hub — report-language toggle + change password; links to /usage, /pricing
 │   ├── investors/                # index.vue (13F super-investor list) + [slug].vue (detail)
+│   ├── alerts.vue                # Alerts management — list + create/edit/delete (card 1: no firing yet)
 │   └── stocks/[symbol].vue       # Stock detail; views grouped under 4 top-level tabs (Financials / Analysts / Ownership / News) + a chip sub-row, lazy-mounted via activatedTabs
 ├── layouts/
 │   ├── default.vue               # UDashboard shell + navbar + search (sidebar resizable; narrow by default — defaultSize 12, min 10, max 22)
@@ -123,7 +124,8 @@ app/
 │   │   ├── DeleteDialog.vue      # Delete confirmation
 │   │   └── report/               # Weekly report widgets (Section, Summary, StockCard, HistoryDropdown, QuietList, Placeholder, StubState, Skeleton)
 │   ├── investor/                 # Investors module widgets → see app/components/investor/CLAUDE.md
-│   └── calendar/                 # Earnings calendar widgets
+│   ├── calendar/                 # Earnings calendar widgets
+│   └── alerts/                   # Alerts UI — Card, CreateModal (type switch + stock search), EditModal (rule immutable), DeleteDialog
 ├── composables/                  # → see app/composables/CLAUDE.md
 │   ├── useFormatters.ts          # Intl + Luxon number/date formatting
 │   ├── useFinancialFetch.ts      # Generic financial data fetcher + caching
@@ -152,6 +154,9 @@ app/
 │   ├── useTokenBalance.ts        # GET /tokens/balance + refresh
 │   ├── useTokenLimit.ts          # Pinia-less state for TokenLimitModal (triggered by 429)
 │   ├── usePremiumGate.ts         # `requirePremium()` short-circuits + opens PremiumRequiredModal
+│   ├── useAlertsApi.ts           # Raw /alerts endpoint calls + extractAlertErrorMessage (plain-string 400/409 bodies)
+│   ├── useAlerts.ts              # Alerts list orchestration — load + optimistic toggle + delete
+│   ├── useAlertMetrics.ts        # Cached /alerts/metrics catalog + humanizeMetricName
 │   └── useInvestor*.ts …         # Investors module composables → see app/components/investor/CLAUDE.md
 ├── stores/
 │   ├── auth.ts                   # Current user + Discord login flow
@@ -162,7 +167,8 @@ app/
 │   ├── keyMetricsConfig.ts       # Key-metrics tab config
 │   ├── ttmMetrics.ts             # 11 TTM metric configs + TTM_PROPERTIES (table, filter, sidebar)
 │   ├── tokenCosts.ts             # AI_SUMMARY_TOKEN_COST (mirrors BE TokenCosts)
-│   └── reportMetrics.ts          # 10 earnings-detail key metrics + per-endpoint properties
+│   ├── reportMetrics.ts          # 10 earnings-detail key metrics + per-endpoint properties
+│   └── alerts.ts                 # Alert operator symbols + delivery-channel icons/order (language-neutral)
 ├── types/
 │   ├── api-models.ts             # All API response interfaces + constants
 │   └── index.ts                  # FinancialPeriod, FinancialTableRow/Column
@@ -263,6 +269,20 @@ Rules and error-code semantics: [principles/api-integration.md](docs/principles/
 | GET | `/stocks/{ticker}/investors/all?page=&pageSize=` | `StockAllInvestors` | stock tab "all institutions" mode (⚠️ first request per stock/quarter is a slow lazy FMP import) |
 | GET | `/stocks/{ticker}/investors/history` | `StockInvestorsHistory` | stock tab ownership-trend chart |
 | GET | `/dashboard/filings/highlights?limit=` | `InvestorFilingHighlight[]` | dashboard "new 13F filings" strip (+ POST/DELETE `/dashboard/filings/read`) |
+| GET | `/alerts` | `AlertDto[]` | alerts list (useAlerts) |
+| GET | `/alerts/{id}` | `AlertDto` | alert detail (404 if not caller's) |
+| GET | `/alerts/metrics` | `AlertMetricGroup[]` | metric-picker catalog (useAlertMetrics, cached) |
+| POST | `/alerts/metric` | `{ id }` / `400`·`409` (plain-string body) | create metric-threshold alert |
+| POST | `/alerts/report` | `{ id }` / `400`·`409` (plain-string body) | create report-event alert |
+| PATCH | `/alerts/{id}` | `AlertDto` | update name / isEnabled / deliveryChannels only (rule immutable) |
+| DELETE | `/alerts/{id}` | 204 | delete alert |
+
+> Alerts (`/alerts`) are card 1 of 3 (definition + management only — **nothing
+> fires or delivers yet**; `deliveryChannels` is a stored preference). Code
+> fields (`type`, `operator`, `frequency`, `eventType`, channels) are stable
+> English enums — mapped to labels on the FE. `400`/`409` bodies are a plain
+> message string (surface verbatim, don't parse). See
+> `marketpal-api/docs/frontend/alerts-management.md`.
 
 > Investors module is the canonical 13F super-investor API (route `/investors`);
 > the legacy `notable-investors` module was deleted on FE and BE. All endpoints
@@ -332,6 +352,11 @@ Rules and error-code semantics: [principles/api-integration.md](docs/principles/
 | `StockAllInvestors` / `StockAllInvestorPosition` / `StockPositionsSummary` | — | Reverse-13F all-holders view + FMP all-institutions aggregate |
 | `PerformanceSeries` / `PerformanceSeriesPoint` | — | Quarterly cumulative vs-S&P500 return series (per investor + aggregate) |
 | `InvestorFilingHighlight` | 12 | Dashboard "new 13F filings" strip item (per-user `isRead`) |
+| `AlertDto` | 12 | Alert (discriminated by `type`; metric fields vs `eventType` mutually exclusive) |
+| `AlertMetricGroup` | 2 | `{ source, metrics }` catalog entry for the metric picker |
+| `CreateMetricAlertRequest` / `CreateReportAlertRequest` | 7 / 4 | POST create bodies |
+| `UpdateAlertRequest` | 3 | PATCH body (name / isEnabled / deliveryChannels — rule immutable) |
+| `AlertType` / `AlertOperator` / `AlertFrequency` / `AlertEventType` / `AlertDeliveryChannel` | const | Alert code-field enums (English literals) |
 | `FinancialTableRow` | dynamic | Table row with `_chartData` for inline charts (in `types/index.ts`) |
 | `FinancialTableColumn` | 2 | `accessorKey` + `header` (in `types/index.ts`) |
 | `FinancialPeriod` | — | `'FY' \| 'quarter' \| 'Q1' \| 'Q2' \| 'Q3' \| 'Q4'` (in `types/index.ts`) |
@@ -354,6 +379,7 @@ Module-specific gotchas live in the nested CLAUDE.md files (dashboard, investor,
 ## What Is Not Yet Built
 
 - Sentiment feed (news now live in the News tab on stock detail)
+- Alerting cards 2 & 3 — alert **evaluation** (nothing fires yet) and **delivery** (no email/Discord sent yet). Card 1 (`/alerts`) only stores definitions; `deliveryChannels` is a stored preference. UI copy already gates this via `alerts.notice`.
 - Investors advanced widgets that the BE doesn't supply yet: cross-investor aggregates (most owned / most bought / most sold), follower counts
 - Re-enabled watchlist tiles view (commented out in `watchlist.vue`)
 - Sidebar navigation (prepared in layout, currently hidden)

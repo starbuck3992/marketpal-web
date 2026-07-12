@@ -124,6 +124,9 @@ export default defineNuxtConfig({
       // dashboard to avoid the error-flash + hydration mismatch on refresh.
       '/investors': { ssr: false },
       '/investors/**': { ssr: false },
+      // Alerts are per-user (JWT-only) — client-side like every other authed
+      // page to avoid the idle/error-shell flash + hydration mismatch.
+      '/alerts': { ssr: false },
     },
   },
 
