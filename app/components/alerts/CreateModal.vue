@@ -187,6 +187,22 @@
           />
         </div>
 
+        <!-- AI summary in the delivered notification (report alerts only). -->
+        <div
+          v-if="alertType === ALERT_TYPE.ReportEvent"
+          class="flex flex-col gap-1.5"
+        >
+          <USwitch
+            :model-value="generateAiSummary"
+            :label="t('alerts.aiSummary.label')"
+            :ui="{ root: 'cursor-pointer' }"
+            @update:model-value="value => (generateAiSummary = value)"
+          />
+          <p class="text-xs text-dimmed">
+            {{ t('alerts.aiSummary.hint') }}
+          </p>
+        </div>
+
         <!-- Delivery channels -->
         <div class="flex flex-col gap-2">
           <label class="text-xs font-medium text-muted uppercase tracking-wider">
@@ -353,6 +369,9 @@ const frequency = ref<AlertFrequency>(ALERT_FREQUENCY.Annual)
 
 // Report fields
 const eventType = ref<AlertEventType>(ALERT_EVENT_TYPE.Earnings)
+// Opt-out model — the delivered notification carries the AI summary unless
+// the user turns it off.
+const generateAiSummary = ref(true)
 
 // Common fields
 const deliveryChannels = ref<AlertDeliveryChannel[]>(['Email'])
@@ -453,6 +472,7 @@ async function handleSubmit() {
         eventType: eventType.value,
         deliveryChannels: deliveryChannels.value,
         name: name.value.trim(),
+        generateAiSummary: generateAiSummary.value,
       })
     }
     // At the enabled-alert limit the BE saves the alert DISABLED instead of
@@ -486,6 +506,7 @@ function resetForm() {
   thresholdValue.value = ''
   frequency.value = ALERT_FREQUENCY.Annual
   eventType.value = ALERT_EVENT_TYPE.Earnings
+  generateAiSummary.value = true
   deliveryChannels.value = ['Email']
   name.value = ''
   errorMessage.value = null

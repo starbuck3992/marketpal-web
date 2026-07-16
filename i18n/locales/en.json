@@ -20,6 +20,11 @@
       "manage": "Alerts",
       "history": "History"
     },
+    "aiSummary": {
+      "label": "Generate AI summary",
+      "hint": "Include an AI-written summary in the notification (estimate-vs-actual analysis for earnings, insider-activity context for insider filings). Off = raw info only.",
+      "cardTooltip": "Notifications include an AI summary"
+    },
     "limit": {
       "usage": "{count} / {limit} active",
       "atLimitTooltip": "You're at your plan's active-alert limit — upgrade or free a slot to turn this on.",
