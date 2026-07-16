@@ -20,6 +20,14 @@
       "manage": "Alerts",
       "history": "History"
     },
+    "limit": {
+      "usage": "{count} / {limit} active",
+      "atLimitTooltip": "You're at your plan's active-alert limit — upgrade or free a slot to turn this on.",
+      "createdDisabled": "Saved — but you're at your plan's active-alert limit, so the alert is off. Upgrade or free a slot to turn it on.",
+      "noSubTitle": "Subscribe to activate alerts",
+      "noSubDescription": "You can set up alerts now, but turning them on requires a subscription.",
+      "noSubCta": "View plans"
+    },
     "fireStatus": {
       "Pending": "Pending",
       "Sent": "Sent",

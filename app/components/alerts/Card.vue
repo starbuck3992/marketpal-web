@@ -40,10 +40,13 @@
       </div>
 
       <div class="flex items-center gap-1 shrink-0">
+        <!-- Only the disabled→enabled transition is gated by the plan limit;
+          disabling an enabled alert is always allowed. -->
         <USwitch
           :model-value="alert.isEnabled"
-          :ui="{ root: 'cursor-pointer' }"
-          :title="t('alerts.card.toggle')"
+          :disabled="isEnableBlocked"
+          :ui="{ root: isEnableBlocked ? '' : 'cursor-pointer' }"
+          :title="isEnableBlocked ? t('alerts.limit.atLimitTooltip') : t('alerts.card.toggle')"
           @update:model-value="emit('toggle')"
         />
         <UButton
@@ -80,6 +83,9 @@ import {
 const props = defineProps<{
   alert: AlertDto
   logoUrl?: string | null
+  // True when the user is at their plan's enabled-alert limit — blocks
+  // turning a disabled alert on (turning off stays possible).
+  enableBlocked?: boolean
 }>()
 
 const emit = defineEmits<{
@@ -90,6 +96,10 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const { formatCompact } = useFormatters()
+
+const isEnableBlocked = computed(
+  () => !props.alert.isEnabled && props.enableBlocked === true,
+)
 
 // Compact, mostly language-neutral rule summary. Metric alerts read
 // "Revenue > 400B · Annual"; report alerts read the localized event label.

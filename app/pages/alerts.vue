@@ -2,9 +2,22 @@
   <div class="p-4 sm:p-6">
     <div class="mb-4 sm:mb-6 flex items-start justify-between gap-4">
       <div>
-        <h1 class="text-2xl sm:text-3xl font-bold text-highlighted tracking-tight">
-          {{ t('alerts.title') }}
-        </h1>
+        <div class="flex items-center gap-2.5 flex-wrap">
+          <h1 class="text-2xl sm:text-3xl font-bold text-highlighted tracking-tight">
+            {{ t('alerts.title') }}
+          </h1>
+          <!-- Active-alert usage vs the plan limit (client-side count per
+            contract). Hidden for no-sub users — the lock banner carries it. -->
+          <UBadge
+            v-if="status === 'success' && alertLimit > 0"
+            :color="atLimit ? 'warning' : 'neutral'"
+            variant="subtle"
+            size="sm"
+            class="tabular-nums"
+          >
+            {{ t('alerts.limit.usage', { count: enabledCount, limit: alertLimit }) }}
+          </UBadge>
+        </div>
         <p class="text-sm text-muted mt-1">
           {{ t('alerts.subtitle') }}
         </p>
@@ -28,6 +41,33 @@
     >
       <template #manage>
         <div class="pt-2">
+          <!-- No subscription (alertLimit 0): alerts can be created but none
+            can be enabled — point to the pricing page. -->
+          <div
+            v-if="status === 'success' && alertLimit === 0"
+            class="mb-4 flex flex-wrap items-center gap-3 rounded-lg bg-elevated px-3.5 py-3"
+          >
+            <UIcon
+              name="i-lucide-lock"
+              class="size-4 text-dimmed shrink-0"
+            />
+            <div class="min-w-0 flex-1">
+              <p class="text-sm font-medium text-highlighted">
+                {{ t('alerts.limit.noSubTitle') }}
+              </p>
+              <p class="text-xs text-muted">
+                {{ t('alerts.limit.noSubDescription') }}
+              </p>
+            </div>
+            <UButton
+              to="/pricing"
+              color="primary"
+              size="sm"
+              class="cursor-pointer shrink-0"
+            >
+              {{ t('alerts.limit.noSubCta') }}
+            </UButton>
+          </div>
           <div
             v-if="status === 'pending' || status === 'idle'"
             class="space-y-3"
@@ -53,6 +93,7 @@
               :key="alert.id"
               :alert="alert"
               :logo-url="quotes[alert.ticker]?.summary?.logoUrl ?? null"
+              :enable-blocked="atLimit"
               @toggle="handleToggle(alert)"
               @edit="openEdit(alert)"
               @delete="openDelete(alert)"
@@ -108,12 +149,23 @@
 
 <script setup lang="ts">
 import type { AlertDto } from '~/types/api-models'
+import { useAuthStore } from '~/stores/auth'
 
 const { t } = useI18n()
 const toast = useToast()
 const route = useRoute()
 const router = useRouter()
+const auth = useAuthStore()
 const { alerts, status, load, toggleEnabled, remove } = useAlerts()
+
+// Enabled-alert usage vs the plan limit. The limit comes from /auth/me
+// (config-driven, 0 = no subscription — never hardcode per-tier values);
+// usage is counted client-side per the BE contract.
+const alertLimit = computed(() => auth.user?.alertLimit ?? 0)
+const enabledCount = computed(
+  () => alerts.value.filter(alert => alert.isEnabled).length,
+)
+const atLimit = computed(() => enabledCount.value >= alertLimit.value)
 
 // Tab selection mirrors the ?tab= query (like watchlist.vue) so the history
 // view is deep-linkable and survives a reload. History content is mounted

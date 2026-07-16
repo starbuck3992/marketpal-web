@@ -839,6 +839,9 @@ export interface CurrentUser {
   // Report-language preference ("en" | "cs"). Drives the language of AI reports
   // and summaries only (the app UI is always English). Set via PUT /auth/language.
   language: string
+  // Max alerts this user may have ENABLED at once (0 = no subscription).
+  // Config-driven and plan-dependent — never hardcode the per-tier values.
+  alertLimit: number
 }
 
 // POST /auth/register → request body
@@ -1854,9 +1857,12 @@ export interface UpdateAlertRequest {
   deliveryChannels?: AlertDeliveryChannel[]
 }
 
-// POST /alerts/{metric,report} → { id }
+// POST /alerts/{metric,report} → { id, createdDisabled }. Creation never
+// fails on the enabled-limit — at the limit the alert is saved DISABLED and
+// `createdDisabled` is true so the FE can message it.
 export interface CreateAlertResponse {
   id: string
+  createdDisabled: boolean
 }
 
 // ── Alert fires (history feed) ─────────────────────────────────────────────
