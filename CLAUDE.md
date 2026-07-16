@@ -277,8 +277,8 @@ Rules and error-code semantics: [principles/api-integration.md](docs/principles/
 | GET | `/alerts` | `AlertDto[]` | alerts list (useAlerts) |
 | GET | `/alerts/{id}` | `AlertDto` | alert detail (404 if not caller's) |
 | GET | `/alerts/metrics` | `AlertMetricGroup[]` | metric-picker catalog (useAlertMetrics, cached) |
-| POST | `/alerts/metric` | `{ id }` / `400`·`409` (plain-string body) | create metric-threshold alert |
-| POST | `/alerts/report` | `{ id }` / `400`·`409` (plain-string body) | create report-event alert |
+| POST | `/alerts/metric` | `{ id, createdDisabled }` / `400`·`409` (plain-string body) | create metric-threshold alert (at the enabled-limit → saved disabled) |
+| POST | `/alerts/report` | `{ id, createdDisabled }` / `400`·`409` (plain-string body) | create report-event alert (at the enabled-limit → saved disabled) |
 | PATCH | `/alerts/{id}` | `AlertDto` | update name / isEnabled / deliveryChannels only (rule immutable) |
 | DELETE | `/alerts/{id}` | 204 | delete alert |
 | GET | `/alerts/fires?page=&limit=` | `AlertFiresPage` | fired-alert history feed, newest first (useAlertFires; page 1-based, params clamped not rejected) |
@@ -290,8 +290,16 @@ Rules and error-code semantics: [principles/api-integration.md](docs/principles/
 > `eventType`, channels, fire `status`) are stable English enums — mapped to
 > labels on the FE. `400`/`409` bodies are a plain message string (surface
 > verbatim, don't parse). Metric vs report fire fields are mutually exclusive;
-> `firedForPeriod` is overloaded (period label / earnings date / null). See
-> `marketpal-api/docs/frontend/alerts-management.md` + `alerts-history.md`.
+> `firedForPeriod` is overloaded (period label / earnings date / null).
+> **Enabled-alert tier limit**: `CurrentUser.alertLimit` (config-driven,
+> 0 = no subscription — never hardcode per-tier values) caps how many alerts
+> may be ON at once; usage is counted client-side. Create at the limit
+> succeeds but returns `createdDisabled: true`; enabling past the limit →
+> `409` (message string, no error code — indistinguishable from
+> duplicate-name); downgrades auto-disable the excess server-side (newest
+> kept) — reflect `isEnabled` from a fresh `GET /alerts`. See
+> `marketpal-api/docs/frontend/alerts-management.md` + `alerts-history.md`
+> + `alerts-tier-limits.md`.
 
 > Investors module is the canonical 13F super-investor API (route `/investors`);
 > the legacy `notable-investors` module was deleted on FE and BE. All endpoints
@@ -324,7 +332,7 @@ Rules and error-code semantics: [principles/api-integration.md](docs/principles/
 | `GradesConsensus` | 6 | Analyst grade distribution |
 | `EarningsCalendarDay` | 3 | Earnings grouped by day |
 | `EarningsCalendar` | 8 | Per-stock earnings entry |
-| `AuthResult` / `CurrentUser` | 8 / 9 | Auth payloads (`CurrentUser` from `/auth/me` adds `language`) |
+| `AuthResult` / `CurrentUser` | 8 / 10 | Auth payloads (`CurrentUser` from `/auth/me` adds `language` + `alertLimit`) |
 | `Watchlist` | 3 | Watchlist row |
 | `WatchlistStock` | 5 | Watchlist stock row (ticker + sell/buy target, note, reason) |
 | `UpdateWatchlistStockRequest` | 4 | PUT body — full replace of stock metadata |

@@ -20,6 +20,14 @@
       "manage": "Upozornění",
       "history": "Historie"
     },
+    "limit": {
+      "usage": "{count} / {limit} aktivních",
+      "atLimitTooltip": "Jsi na limitu aktivních upozornění svého plánu — upgraduj nebo uvolni slot.",
+      "createdDisabled": "Uloženo — jsi ale na limitu aktivních upozornění svého plánu, takže je vypnuté. Upgraduj nebo uvolni slot.",
+      "noSubTitle": "Aktivuj upozornění s předplatným",
+      "noSubDescription": "Upozornění si můžeš nastavit už teď, ale k jejich zapnutí je potřeba předplatné.",
+      "noSubCta": "Zobrazit plány"
+    },
     "fireStatus": {
       "Pending": "Čeká na doručení",
       "Sent": "Odesláno",

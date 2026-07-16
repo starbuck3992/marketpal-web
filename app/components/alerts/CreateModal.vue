@@ -256,6 +256,7 @@ import type {
   AlertFrequency,
   AlertEventType,
   AlertDeliveryChannel,
+  CreateAlertResponse,
   StockSearchResult,
 } from '~/types/api-models'
 import {
@@ -281,10 +282,11 @@ const props = defineProps<{
 
 const emit = defineEmits<{
   'update:open': [value: boolean]
-  'created': []
+  'created': [result: CreateAlertResponse]
 }>()
 
 const { t } = useI18n()
+const toast = useToast()
 const { $api } = useNuxtApp()
 const alertsApi = useAlertsApi()
 const { groups: metricGroups, status: metricStatus, ensureLoaded: ensureMetrics } = useAlertMetrics()
@@ -434,8 +436,9 @@ async function handleSubmit() {
   submitting.value = true
   errorMessage.value = null
   try {
+    let created: CreateAlertResponse
     if (alertType.value === ALERT_TYPE.MetricThreshold) {
-      await alertsApi.createMetricAlert({
+      created = await alertsApi.createMetricAlert({
         ticker: selectedTicker.value,
         metricName: metricName.value as string,
         operator: operator.value,
@@ -445,14 +448,24 @@ async function handleSubmit() {
         name: name.value.trim(),
       })
     } else {
-      await alertsApi.createReportAlert({
+      created = await alertsApi.createReportAlert({
         ticker: selectedTicker.value,
         eventType: eventType.value,
         deliveryChannels: deliveryChannels.value,
         name: name.value.trim(),
       })
     }
-    emit('created')
+    // At the enabled-alert limit the BE saves the alert DISABLED instead of
+    // failing — tell the user (toast lives here because the modal is also
+    // opened from the stock-detail heading).
+    if (created.createdDisabled) {
+      toast.add({
+        title: t('alerts.limit.createdDisabled'),
+        color: 'warning',
+        icon: 'i-lucide-bell-off',
+      })
+    }
+    emit('created', created)
     openModel.value = false
   } catch (createError) {
     errorMessage.value = extractAlertErrorMessage(createError, t('alerts.create.genericError'))

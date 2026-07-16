@@ -130,7 +130,7 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon'
-import type { StockDetail } from '~/types/api-models'
+import type { CreateAlertResponse, StockDetail } from '~/types/api-models'
 
 const props = defineProps<{ stock: StockDetail }>()
 const { t } = useI18n()
@@ -141,7 +141,10 @@ const isPositive = computed(() => (props.stock.change ?? 0) >= 0)
 const showFullDescription = ref(false)
 const alertModalOpen = ref(false)
 
-function onAlertCreated() {
+// The modal itself toasts the created-disabled warning (at the enabled-alert
+// limit) — only add the success toast for a normally-enabled create.
+function onAlertCreated(result: CreateAlertResponse) {
+  if (result.createdDisabled) return
   toast.add({ title: t('alerts.create.success'), color: 'success' })
 }
 
