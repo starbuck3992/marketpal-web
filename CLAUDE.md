@@ -73,7 +73,7 @@ app/
 │   ├── dashboard/                # index.vue (overview) + earnings/ (index + [id] detail page) + insider.vue
 │   ├── portfolio.vue             # User holdings (tickers only) — read-only Price/Change 1D + CSV-import notice (English UI)
 │   ├── usage.vue                 # Token balance + monthly consumption (linked from settings)
-│   ├── settings.vue              # Settings hub — report-language toggle + change password; links to /usage, /pricing
+│   ├── settings.vue              # Settings hub — login methods (link email/Discord) + report-language toggle + change password + delete account; links to /usage, /pricing
 │   ├── investors/                # index.vue (13F super-investor list) + [slug].vue (detail)
 │   ├── alerts.vue                # Alerts — tabs: manage (list + create/edit/delete) + fired-alert history (?tab=history)
 │   └── stocks/[symbol].vue       # Stock detail; views grouped under 4 top-level tabs (Financials / Analysts / Ownership / News) + a chip sub-row, lazy-mounted via activatedTabs
@@ -90,6 +90,7 @@ app/
 │   ├── PremiumRequiredModal.vue  # Upgrade gate shown when a free user triggers a premium-only action
 │   ├── TokenLimitModal.vue       # 429 catch — shown by interceptor when user runs out of tokens
 │   ├── SubscriptionBadge.vue     # Plan badge in user menu
+│   ├── settings/                 # Settings widgets — LoginMethods (add email / link Discord), AddEmailDialog, DeleteAccountDialog (typed-DELETE guard)
 │   ├── AddStockDialog.vue        # Shared add-tickers dialog (search + popular) — watchlist + portfolio
 │   ├── SentimentBadge.vue        # Shared Bullish/Bearish/Neutral pill — weekly report + AI summaries
 │   ├── dashboard/                # Dashboard widgets → see app/components/dashboard/CLAUDE.md
@@ -228,6 +229,9 @@ Rules and error-code semantics: [principles/api-integration.md](docs/principles/
 | GET | `/auth/me` | `CurrentUser` | current user (incl. `language`) |
 | PUT | `/auth/language` | 204 | set report-language preference (`{ language: 'en' \| 'cs' }`) |
 | POST | `/auth/change-password` | 204 | change password (rejects Discord-only accounts) |
+| POST | `/auth/link/email` | `AuthResult` / `400`·`409` (plain-string body) | add email+password login to the current account (no merging; refreshes cookie) |
+| POST | `/auth/link/discord` | `AuthResult` / `409` (plain-string body) | link Discord via OAuth `code` (keeps username, adopts globalName/avatar, may flip `patreonMember`/`plan`) |
+| DELETE | `/auth/me` | 204 / `409` (plain-string body) | delete (anonymize) account — 409 while a subscription is Active/Canceling/PastDue; cookie cleared server-side |
 | GET | `/watchlist` | `Watchlist[]` | watchlist list |
 | POST | `/watchlist` | `CreateWatchlistResponse` | create watchlist |
 | PATCH | `/watchlist/{id}` | 204 | rename watchlist |
@@ -377,7 +381,7 @@ Module-specific gotchas live in the nested CLAUDE.md files (dashboard, investor,
 
 - **`usePopularStocks` is hardcoded** — returns a static array of 6 tickers (AAPL, MSFT, GOOGL, AMZN, NVDA, TSLA). Not fetched from the API.
 - **`UserMenu.vue` is real auth** — shows the authed user (name/avatar/plan from `authStore`); the menu is just **Settings** (→`/settings`) + **Log out**. All other account actions live on `/settings`.
-- **Discord users can't change password** — `auth.isDiscordUser` (`= !!user.discordId`); `/settings` hides the change-password button and shows a note (the BE rejects passwordless accounts regardless). `login`/`register` call `refreshUser()` so `user` is always the full `CurrentUser` (incl. `language`).
+- **Change-password gates on `auth.hasEmailLogin`** (`= !!user.email` — an email login implies a password); accounts without an email login see a note pointing to "Add email login" instead (the BE rejects passwordless accounts regardless). Login methods are linked on `/settings` (`POST /auth/link/{email,discord}` — no account merging; a 409 means the identity belongs to another account, which must be deleted first). The Discord-link popup reuses the login OAuth flow with `state=link` — `auth/callback.vue` branches on it. `login`/`register`/link call `refreshUser()` so `user` is always the full `CurrentUser` (incl. `language`).
 - **`index.vue` is the animated landing/auth page** (standalone landing art — don't refactor the animation code unless asked). Routing home is done by `app/middleware/auth.global.ts`: authed users → `/dashboard`, unauthed → `/`. `/home` is gone: `routeRules` redirects `/home` → `/dashboard` — the dashboard is the personalized home.
 - **No Prettier config** — `npm run format` conflicts with ESLint stylistic (`semi: false`, single quotes) and would rewrite nearly every file. Never run it on `.ts`/`.vue`; use `npm run lint:fix`. Prettier is fine for `.json` only.
 - **Build/perf config** (nuxt.config): images WebP quality 85 via `@nuxt/image`; Nitro `compressPublicAssets: true`, `minify: true`.

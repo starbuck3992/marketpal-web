@@ -538,7 +538,39 @@
     "security": {
       "title": "Zabezpečení",
       "changePassword": "Změnit heslo",
-      "discordNote": "Jsi přihlášen přes Discord - heslo se spravuje tam."
+      "discordNote": "Přihlašuješ se přes Discord. Heslo si nastavíš přidáním e-mailového přihlášení výše."
+    },
+    "loginMethods": {
+      "title": "Způsoby přihlášení",
+      "description": "Přihlásit se můžeš e-mailem a heslem, přes Discord, nebo obojím.",
+      "email": "E-mailové přihlášení",
+      "emailNotSet": "Nenastaveno",
+      "discord": "Discord",
+      "discordNotLinked": "Nepropojeno",
+      "linked": "Propojeno",
+      "addEmail": "Přidat e-mail",
+      "linkDiscord": "Propojit Discord",
+      "noMergeNote": "Pokud e-mail nebo Discord účet, který přidáváš, už patří jinému MarketPal účtu, je potřeba ten účet nejdřív smazat — účty nelze sloučit.",
+      "addEmailTitle": "Přidat e-mailové přihlášení",
+      "emailPlaceholder": "E-mail",
+      "passwordPlaceholder": "Heslo",
+      "confirmPasswordPlaceholder": "Potvrzení hesla",
+      "addEmailSubmit": "Přidat přihlášení",
+      "emailLinked": "E-mailové přihlášení přidáno.",
+      "discordLinked": "Discord propojen.",
+      "genericError": "Něco se pokazilo. Zkus to znovu."
+    },
+    "deleteAccount": {
+      "sectionTitle": "Nebezpečná zóna",
+      "sectionDescription": "Smazání účtu je trvalé — identita se anonymizuje a už se nepůjde přihlásit.",
+      "button": "Smazat účet",
+      "title": "Smazat účet",
+      "warning": "Tímto trvale smažeš svůj účet. Přihlašovací metody se odstraní, nárok z předplatného se zruší a upozornění se deaktivují. Akci nelze vrátit.",
+      "confirmLabel": "Pro potvrzení napiš DELETE",
+      "submit": "Smazat můj účet",
+      "deleted": "Tvůj účet byl smazán.",
+      "manageSubscription": "Spravovat předplatné",
+      "genericError": "Účet se nepodařilo smazat. Zkus to znovu."
     },
     "links": {
       "usage": "Využití",

@@ -36,6 +36,9 @@
         </div>
       </section>
 
+      <!-- Login methods (add email / link Discord) -->
+      <SettingsLoginMethods />
+
       <!-- Report language -->
       <section class="rounded-xl border border-muted p-4">
         <h2 class="text-sm font-semibold text-highlighted">
@@ -84,8 +87,9 @@
         <h2 class="text-sm font-semibold text-highlighted mb-3">
           {{ $t('settings.security.title') }}
         </h2>
+        <!-- An email login implies a password (register or link/email set it). -->
         <UButton
-          v-if="!auth.isDiscordUser"
+          v-if="auth.hasEmailLogin"
           color="neutral"
           variant="subtle"
           icon="i-lucide-key"
@@ -147,9 +151,29 @@
           />
         </NuxtLink>
       </section>
+
+      <!-- Danger zone -->
+      <section class="rounded-xl border border-error-500/40 p-4">
+        <h2 class="text-sm font-semibold text-error-600 dark:text-error-400">
+          {{ $t('settings.deleteAccount.sectionTitle') }}
+        </h2>
+        <p class="text-xs text-muted mt-1 mb-3">
+          {{ $t('settings.deleteAccount.sectionDescription') }}
+        </p>
+        <UButton
+          color="error"
+          variant="subtle"
+          icon="i-lucide-trash-2"
+          class="cursor-pointer"
+          @click="deleteAccountOpen = true"
+        >
+          {{ $t('settings.deleteAccount.button') }}
+        </UButton>
+      </section>
     </div>
 
     <ChangePasswordDialog v-model:open="changePasswordOpen" />
+    <SettingsDeleteAccountDialog v-model:open="deleteAccountOpen" />
   </div>
 </template>
 
@@ -164,6 +188,7 @@ const toast = useToast()
 
 const user = computed(() => auth.user)
 const changePasswordOpen = ref(false)
+const deleteAccountOpen = ref(false)
 const saving = ref<'en' | 'cs' | null>(null)
 
 const displayName = computed(

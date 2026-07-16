@@ -29,6 +29,24 @@ export function createRegisterSchema(t: (key: string) => string) {
     })
 }
 
+// POST /auth/link/email — same email/password rules as registration.
+export function createLinkEmailSchema(t: (key: string) => string) {
+  return z
+    .object({
+      email: z.email(t('auth.errors.invalidEmail')),
+      password: z
+        .string()
+        .min(8, t('auth.errors.weakPassword'))
+        .regex(/[a-zA-Z]/, t('auth.errors.weakPassword'))
+        .regex(/\d/, t('auth.errors.weakPassword')),
+      confirmPassword: z.string().min(1, t('auth.errors.passwordRequired')),
+    })
+    .refine(data => data.password === data.confirmPassword, {
+      message: t('user.passwordMismatch'),
+      path: ['confirmPassword'],
+    })
+}
+
 export function createChangePasswordSchema(t: (key: string) => string) {
   return z
     .object({

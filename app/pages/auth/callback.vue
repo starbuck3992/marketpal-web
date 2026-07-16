@@ -17,14 +17,19 @@ const {
 
 const code = route.query.code as string | undefined
 const error = route.query.error as string | undefined
+// `state=link` is set by useAuthConfig.discordLinkOAuthUrl — the same OAuth
+// flow then links Discord to the logged-in account instead of logging in.
+const isLinkFlow = route.query.state === 'link'
 
 if (error || !code) {
-  await sendMessageAndClose('error', { message: error ?? 'no_code' })
+  // OAuth-level errors (e.g. access_denied) are raw codes, not display text —
+  // send null so the opener falls back to its localized generic label.
+  await sendMessageAndClose('error', { message: null })
 }
 
 onMounted(async () => {
   try {
-    await $fetch('/auth/discord', {
+    await $fetch(isLinkFlow ? '/auth/link/discord' : '/auth/discord', {
       baseURL: apiBase,
       method: 'POST',
       credentials: 'include',
@@ -32,7 +37,13 @@ onMounted(async () => {
     })
     await sendMessageAndClose('success')
   } catch (err: unknown) {
-    await sendMessageAndClose('error', { message: err })
+    // postMessage structured-clones the payload and drops FetchError's custom
+    // fields — extract the plain-string 409 body here so the opener can show
+    // it verbatim (null → the opener falls back to a generic label).
+    const responseBody = (err as { data?: unknown })?.data
+    await sendMessageAndClose('error', {
+      message: typeof responseBody === 'string' ? responseBody : null,
+    })
   }
 })
 </script>
