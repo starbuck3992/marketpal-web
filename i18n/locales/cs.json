@@ -20,6 +20,11 @@
       "manage": "Upozornění",
       "history": "Historie"
     },
+    "aiSummary": {
+      "label": "Generovat AI souhrn",
+      "hint": "Přidá do notifikace AI souhrn (analýza odhadů vs. výsledků u earnings, kontext insider aktivity u insider obchodů). Vypnuto = jen surová data.",
+      "cardTooltip": "Notifikace obsahují AI souhrn"
+    },
     "limit": {
       "usage": "{count} / {limit} aktivních",
       "atLimitTooltip": "Jsi na limitu aktivních upozornění svého plánu — upgraduj nebo uvolni slot.",

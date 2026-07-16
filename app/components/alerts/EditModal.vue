@@ -43,6 +43,23 @@
           @update:model-value="value => (isEnabled = value)"
         />
 
+        <!-- AI summary in the delivered notification — report alerts only
+          (generateAiSummary is null on metric alerts). -->
+        <div
+          v-if="isReportAlert"
+          class="flex flex-col gap-1.5"
+        >
+          <USwitch
+            :model-value="generateAiSummary"
+            :label="t('alerts.aiSummary.label')"
+            :ui="{ root: 'cursor-pointer' }"
+            @update:model-value="value => (generateAiSummary = value)"
+          />
+          <p class="text-xs text-dimmed">
+            {{ t('alerts.aiSummary.hint') }}
+          </p>
+        </div>
+
         <!-- The rule itself is immutable — delete + recreate to change it. -->
         <p class="text-xs text-dimmed">
           {{ t('alerts.edit.ruleImmutable') }}
@@ -81,7 +98,8 @@
 </template>
 
 <script setup lang="ts">
-import type { AlertDto, AlertDeliveryChannel } from '~/types/api-models'
+import type { AlertDto, AlertDeliveryChannel, UpdateAlertRequest } from '~/types/api-models'
+import { ALERT_TYPE } from '~/types/api-models'
 import { ALERT_DELIVERY_CHANNEL_ORDER } from '~/config/alerts'
 
 const props = defineProps<{
@@ -107,8 +125,11 @@ const channelOrder = ALERT_DELIVERY_CHANNEL_ORDER
 const name = ref('')
 const isEnabled = ref(true)
 const deliveryChannels = ref<AlertDeliveryChannel[]>([])
+const generateAiSummary = ref(true)
 const submitting = ref(false)
 const errorMessage = ref<string | null>(null)
+
+const isReportAlert = computed(() => props.alert.type === ALERT_TYPE.ReportEvent)
 
 function toggleChannel(channel: AlertDeliveryChannel) {
   if (deliveryChannels.value.includes(channel)) {
@@ -130,11 +151,16 @@ async function handleSubmit() {
   submitting.value = true
   errorMessage.value = null
   try {
-    const updated = await alertsApi.updateAlert(props.alert.id, {
+    const updateRequest: UpdateAlertRequest = {
       name: name.value.trim(),
       isEnabled: isEnabled.value,
       deliveryChannels: deliveryChannels.value,
-    })
+    }
+    // Report alerts only — the field is not applicable to metric alerts.
+    if (isReportAlert.value) {
+      updateRequest.generateAiSummary = generateAiSummary.value
+    }
+    const updated = await alertsApi.updateAlert(props.alert.id, updateRequest)
     emit('updated', updated)
     openModel.value = false
   } catch (updateError) {
@@ -144,7 +170,10 @@ async function handleSubmit() {
   }
 }
 
-// Seed the form from the alert each time the modal opens.
+// Seed the form from the alert each time the modal opens. `immediate` covers
+// the very first open, where the parent's v-if mounts this component with
+// `open` already true — a non-immediate watch never fires then and the form
+// would stay blank.
 watch(
   () => props.open,
   isNowOpen => {
@@ -152,8 +181,10 @@ watch(
       name.value = props.alert.name
       isEnabled.value = props.alert.isEnabled
       deliveryChannels.value = [...props.alert.deliveryChannels]
+      generateAiSummary.value = props.alert.generateAiSummary ?? true
       errorMessage.value = null
     }
   },
+  { immediate: true },
 )
 </script>

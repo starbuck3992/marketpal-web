@@ -1819,6 +1819,9 @@ export interface AlertDto {
   thresholdValue: number | null
   frequency: AlertFrequency | null
   eventType: AlertEventType | null
+  // Report alerts only: whether the delivered notification includes the AI
+  // summary. null on metric alerts (not applicable — hide the toggle).
+  generateAiSummary: boolean | null
   createdAt: string
 }
 
@@ -1847,6 +1850,8 @@ export interface CreateReportAlertRequest {
   eventType: AlertEventType
   deliveryChannels: AlertDeliveryChannel[]
   name: string
+  // Include the AI summary in delivered notifications (omit = true on the BE).
+  generateAiSummary?: boolean
 }
 
 // PATCH /alerts/{id} — partial; the rule itself (stock/metric/operator/
@@ -1855,6 +1860,8 @@ export interface UpdateAlertRequest {
   name?: string
   isEnabled?: boolean
   deliveryChannels?: AlertDeliveryChannel[]
+  // Report alerts only — omit to leave unchanged (and always omit for metric).
+  generateAiSummary?: boolean
 }
 
 // POST /alerts/{metric,report} → { id, createdDisabled }. Creation never

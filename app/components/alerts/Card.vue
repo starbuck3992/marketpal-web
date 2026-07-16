@@ -36,6 +36,18 @@
               class="size-3.5"
             />
           </span>
+          <!-- Report alerts with the AI summary ON deliver AI prose in the
+            notification (generateAiSummary is null on metric alerts). -->
+          <span
+            v-if="alert.generateAiSummary === true"
+            class="inline-flex items-center text-xs text-dimmed"
+            :title="t('alerts.aiSummary.cardTooltip')"
+          >
+            <UIcon
+              name="i-lucide-sparkles"
+              class="size-3.5"
+            />
+          </span>
         </div>
       </div>
 

@@ -279,7 +279,7 @@ Rules and error-code semantics: [principles/api-integration.md](docs/principles/
 | GET | `/alerts/metrics` | `AlertMetricGroup[]` | metric-picker catalog (useAlertMetrics, cached) |
 | POST | `/alerts/metric` | `{ id, createdDisabled }` / `400`·`409` (plain-string body) | create metric-threshold alert (at the enabled-limit → saved disabled) |
 | POST | `/alerts/report` | `{ id, createdDisabled }` / `400`·`409` (plain-string body) | create report-event alert (at the enabled-limit → saved disabled) |
-| PATCH | `/alerts/{id}` | `AlertDto` | update name / isEnabled / deliveryChannels only (rule immutable) |
+| PATCH | `/alerts/{id}` | `AlertDto` | update name / isEnabled / deliveryChannels / generateAiSummary only (rule immutable) |
 | DELETE | `/alerts/{id}` | 204 | delete alert |
 | GET | `/alerts/fires?page=&limit=` | `AlertFiresPage` | fired-alert history feed, newest first (useAlertFires; page 1-based, params clamped not rejected) |
 
@@ -297,9 +297,11 @@ Rules and error-code semantics: [principles/api-integration.md](docs/principles/
 > succeeds but returns `createdDisabled: true`; enabling past the limit →
 > `409` (message string, no error code — indistinguishable from
 > duplicate-name); downgrades auto-disable the excess server-side (newest
-> kept) — reflect `isEnabled` from a fresh `GET /alerts`. See
+> kept) — reflect `isEnabled` from a fresh `GET /alerts`. **Report alerts**
+> carry `generateAiSummary` (opt-out, default true — the delivered
+> notification includes an AI summary; null/not-sent for metric alerts). See
 > `marketpal-api/docs/frontend/alerts-management.md` + `alerts-history.md`
-> + `alerts-tier-limits.md`.
+> + `alerts-tier-limits.md` + `alerts-ai-summary-toggle.md`.
 
 > Investors module is the canonical 13F super-investor API (route `/investors`);
 > the legacy `notable-investors` module was deleted on FE and BE. All endpoints
@@ -369,10 +371,10 @@ Rules and error-code semantics: [principles/api-integration.md](docs/principles/
 | `StockAllInvestors` / `StockAllInvestorPosition` / `StockPositionsSummary` | — | Reverse-13F all-holders view + FMP all-institutions aggregate |
 | `PerformanceSeries` / `PerformanceSeriesPoint` | — | Quarterly cumulative vs-S&P500 return series (per investor + aggregate) |
 | `InvestorFilingHighlight` | 12 | Dashboard "new 13F filings" strip item (per-user `isRead`) |
-| `AlertDto` | 12 | Alert (discriminated by `type`; metric fields vs `eventType` mutually exclusive) |
+| `AlertDto` | 13 | Alert (discriminated by `type`; metric fields vs `eventType` mutually exclusive; `generateAiSummary` null on metric alerts) |
 | `AlertMetricGroup` | 2 | `{ source, metrics }` catalog entry for the metric picker |
-| `CreateMetricAlertRequest` / `CreateReportAlertRequest` | 7 / 4 | POST create bodies |
-| `UpdateAlertRequest` | 3 | PATCH body (name / isEnabled / deliveryChannels — rule immutable) |
+| `CreateMetricAlertRequest` / `CreateReportAlertRequest` | 7 / 5 | POST create bodies (report adds optional `generateAiSummary`, default true) |
+| `UpdateAlertRequest` | 4 | PATCH body (name / isEnabled / deliveryChannels / generateAiSummary — rule immutable) |
 | `AlertType` / `AlertOperator` / `AlertFrequency` / `AlertEventType` / `AlertDeliveryChannel` | const | Alert code-field enums (English literals) |
 | `AlertFireDto` | 12 | One fired alert (branch on `type`; `firedForPeriod` overloaded; `status` = delivery status) |
 | `AlertFiresPage` | 2 | `{ totalCount, items }` history-feed page envelope |
