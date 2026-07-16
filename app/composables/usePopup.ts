@@ -56,12 +56,14 @@ export const usePopup = <TSuccess = void, TError = unknown>(
       }
     }, 500)
 
-    // Timeout guard
+    // Timeout guard — report the failure so callers can reset loading state
+    // (e.g. the Link Discord button) instead of spinning forever.
     const timeoutGuard = setTimeout(() => {
       if (!handled) {
         handled = true
         cleanup()
         if (!popup.closed) popup.close()
+        onError()
       }
     }, 300_000) // 5 minutes
   }

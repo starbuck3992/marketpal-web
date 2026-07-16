@@ -538,7 +538,39 @@
     "security": {
       "title": "Security",
       "changePassword": "Change password",
-      "discordNote": "You're signed in with Discord - your password is managed there."
+      "discordNote": "You sign in with Discord. Add an email login above to set a password."
+    },
+    "loginMethods": {
+      "title": "Login methods",
+      "description": "You can sign in with an email + password, Discord, or both.",
+      "email": "Email login",
+      "emailNotSet": "Not set",
+      "discord": "Discord",
+      "discordNotLinked": "Not linked",
+      "linked": "Linked",
+      "addEmail": "Add email login",
+      "linkDiscord": "Link Discord",
+      "noMergeNote": "If the email or Discord account you're adding already belongs to another MarketPal account, delete that account first — accounts can't be merged.",
+      "addEmailTitle": "Add email login",
+      "emailPlaceholder": "Email",
+      "passwordPlaceholder": "Password",
+      "confirmPasswordPlaceholder": "Confirm password",
+      "addEmailSubmit": "Add login",
+      "emailLinked": "Email login added.",
+      "discordLinked": "Discord linked.",
+      "genericError": "Something went wrong. Please try again."
+    },
+    "deleteAccount": {
+      "sectionTitle": "Danger zone",
+      "sectionDescription": "Deleting your account is permanent — your identity is anonymized and you can't log back in.",
+      "button": "Delete account",
+      "title": "Delete account",
+      "warning": "This permanently deletes your account. Your login methods are removed, your entitlement is revoked and your alerts are disabled. This cannot be undone.",
+      "confirmLabel": "Type DELETE to confirm",
+      "submit": "Delete my account",
+      "deleted": "Your account has been deleted.",
+      "manageSubscription": "Manage subscription",
+      "genericError": "Could not delete the account. Please try again."
     },
     "links": {
       "usage": "Usage",
