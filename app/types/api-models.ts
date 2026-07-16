@@ -1760,11 +1760,11 @@ export interface StockAllInvestors {
   totalPages: number
 }
 
-// ── Alerts (card 1 of 3: definition + management only) ────────────────────
-// Nothing fires or delivers yet — `deliveryChannels` is a stored preference.
-// All code fields below are stable English enum names (never localized); the
-// FE maps them to display labels. See
-// marketpal-api/docs/frontend/alerts-management.md.
+// ── Alerts (definition + management) ───────────────────────────────────────
+// Alerts fire and deliver server-side; the fired history is exposed via
+// GET /alerts/fires (see AlertFireDto below). All code fields below are
+// stable English enum names (never localized); the FE maps them to display
+// labels. See marketpal-api/docs/frontend/alerts-management.md.
 
 export const ALERT_TYPE = {
   MetricThreshold: 'MetricThreshold',
@@ -1857,4 +1857,43 @@ export interface UpdateAlertRequest {
 // POST /alerts/{metric,report} → { id }
 export interface CreateAlertResponse {
   id: string
+}
+
+// ── Alert fires (history feed) ─────────────────────────────────────────────
+// GET /alerts/fires — one row per time an alert triggered, newest first.
+// `status` is the DELIVERY status (Pending → Sent/Failed, flips once the
+// delivery job runs) — it says nothing about the alert condition itself.
+// See marketpal-api/docs/frontend/alerts-history.md.
+
+export const ALERT_FIRE_STATUS = {
+  Pending: 'Pending',
+  Sent: 'Sent',
+  Failed: 'Failed',
+} as const
+export type AlertFireStatus
+  = (typeof ALERT_FIRE_STATUS)[keyof typeof ALERT_FIRE_STATUS]
+
+// Metric vs report fields are mutually exclusive — branch on `type`.
+// `firedForPeriod` is overloaded: a period label ("FY-2025") on metric fires,
+// an earnings date ("2026-02-01") on Earnings fires, null on Insider fires.
+export interface AlertFireDto {
+  id: string
+  alertId: string
+  alertName: string // user-supplied text — treat as untrusted display text
+  ticker: string
+  type: AlertType
+  metricName: string | null
+  eventType: AlertEventType | null
+  observedValue: number | null
+  thresholdValueAtFire: number | null
+  firedForPeriod: string | null
+  status: AlertFireStatus
+  triggeredAt: string
+}
+
+// GET /alerts/fires?page=&limit= — page is 1-based; out-of-range numbers are
+// clamped server-side (page ≥ 1, 1 ≤ limit ≤ 100), never rejected.
+export interface AlertFiresPage {
+  totalCount: number
+  items: AlertFireDto[]
 }

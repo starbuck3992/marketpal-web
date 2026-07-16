@@ -19,63 +19,70 @@
       </UButton>
     </div>
 
-    <!-- Card 1 stores definitions only — nothing fires or notifies yet. -->
-    <div class="mb-4 flex items-start gap-2.5 rounded-lg bg-elevated px-3.5 py-3">
-      <UIcon
-        name="i-lucide-info"
-        class="size-4 text-dimmed shrink-0 mt-0.5"
-      />
-      <p class="text-xs text-muted">
-        {{ t('alerts.notice') }}
-      </p>
-    </div>
-
-    <div
-      v-if="status === 'pending' || status === 'idle'"
-      class="space-y-3"
+    <UTabs
+      v-model="activeTab"
+      :items="tabItems"
+      variant="link"
+      class="w-full"
+      :ui="{ trigger: 'cursor-pointer shrink-0' }"
     >
-      <USkeleton
-        v-for="row in 3"
-        :key="row"
-        class="h-20 w-full rounded-xl"
-      />
-    </div>
+      <template #manage>
+        <div class="pt-2">
+          <div
+            v-if="status === 'pending' || status === 'idle'"
+            class="space-y-3"
+          >
+            <USkeleton
+              v-for="row in 3"
+              :key="row"
+              class="h-20 w-full rounded-xl"
+            />
+          </div>
 
-    <ErrorState
-      v-else-if="status === 'error'"
-      :retry="load"
-    />
+          <ErrorState
+            v-else-if="status === 'error'"
+            :retry="load"
+          />
 
-    <div
-      v-else-if="alerts.length > 0"
-      class="space-y-3"
-    >
-      <AlertsCard
-        v-for="alert in alerts"
-        :key="alert.id"
-        :alert="alert"
-        :logo-url="quotes[alert.ticker]?.summary?.logoUrl ?? null"
-        @toggle="handleToggle(alert)"
-        @edit="openEdit(alert)"
-        @delete="openDelete(alert)"
-      />
-    </div>
+          <div
+            v-else-if="alerts.length > 0"
+            class="space-y-3"
+          >
+            <AlertsCard
+              v-for="alert in alerts"
+              :key="alert.id"
+              :alert="alert"
+              :logo-url="quotes[alert.ticker]?.summary?.logoUrl ?? null"
+              @toggle="handleToggle(alert)"
+              @edit="openEdit(alert)"
+              @delete="openDelete(alert)"
+            />
+          </div>
 
-    <EmptyState
-      v-else
-      :title="t('alerts.empty.title')"
-      :description="t('alerts.empty.description')"
-      icon="i-lucide-bell"
-    >
-      <UButton
-        icon="i-lucide-plus"
-        color="primary"
-        class="cursor-pointer"
-        @click="openCreate"
-      >
-        {{ t('alerts.new') }}
-      </UButton>
-    </EmptyState>
+          <EmptyState
+            v-else
+            :title="t('alerts.empty.title')"
+            :description="t('alerts.empty.description')"
+            icon="i-lucide-bell"
+          >
+            <UButton
+              icon="i-lucide-plus"
+              color="primary"
+              class="cursor-pointer"
+              @click="openCreate"
+            >
+              {{ t('alerts.new') }}
+            </UButton>
+          </EmptyState>
+        </div>
+      </template>
+
+      <template #history>
+        <div class="pt-2">
+          <AlertsHistoryList />
+        </div>
+      </template>
+    </UTabs>
 
     <AlertsCreateModal
       v-model:open="createOpen"
@@ -104,7 +111,39 @@ import type { AlertDto } from '~/types/api-models'
 
 const { t } = useI18n()
 const toast = useToast()
+const route = useRoute()
+const router = useRouter()
 const { alerts, status, load, toggleEnabled, remove } = useAlerts()
+
+// Tab selection mirrors the ?tab= query (like watchlist.vue) so the history
+// view is deep-linkable and survives a reload. History content is mounted
+// lazily by UTabs (default unmount-on-hide), so it only fetches when opened.
+type AlertsTab = 'manage' | 'history'
+
+const activeTab = computed<AlertsTab>({
+  get: () => (route.query.tab === 'history' ? 'history' : 'manage'),
+  set: value => {
+    const nextQuery = { ...route.query }
+    if (value === 'history') nextQuery.tab = 'history'
+    else delete nextQuery.tab
+    router.replace({ query: nextQuery })
+  },
+})
+
+const tabItems = computed(() => [
+  {
+    label: t('alerts.tabs.manage'),
+    value: 'manage',
+    slot: 'manage',
+    icon: 'i-lucide-bell',
+  },
+  {
+    label: t('alerts.tabs.history'),
+    value: 'history',
+    slot: 'history',
+    icon: 'i-lucide-history',
+  },
+])
 
 // Alerts carry no logo; hydrate one from the batched stock summaries, keyed by
 // the distinct tickers in the list (reuses the watchlist/portfolio quote batch).

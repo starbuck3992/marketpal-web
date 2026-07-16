@@ -16,7 +16,24 @@
     "title": "Alerts",
     "subtitle": "Watch metrics and new reports on your stocks",
     "new": "New alert",
-    "notice": "Alerts are only saved for now — once alerting goes live we'll notify you on the channels you pick. Nothing is sent or triggered yet.",
+    "tabs": {
+      "manage": "Alerts",
+      "history": "History"
+    },
+    "fireStatus": {
+      "Pending": "Pending",
+      "Sent": "Sent",
+      "Failed": "Failed"
+    },
+    "history": {
+      "metricFire": "{metric} {observed} crossed {threshold}",
+      "earningsFire": "Earnings reported",
+      "insiderFire": "New insider filing (Form 4/5)",
+      "empty": {
+        "title": "No alerts have fired yet",
+        "description": "When one of your alerts triggers, it will show up here with its delivery status."
+      }
+    },
     "type": {
       "MetricThreshold": "Metric",
       "ReportEvent": "Event"

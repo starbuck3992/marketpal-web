@@ -16,7 +16,24 @@
     "title": "Upozornění",
     "subtitle": "Hlídej metriky a nové reporty u svých akcií",
     "new": "Nové upozornění",
-    "notice": "Upozornění se zatím jen ukládají — jakmile hlídání spustíme, začneme ti je posílat na vybrané kanály. Zatím se nic neodesílá ani nespouští.",
+    "tabs": {
+      "manage": "Upozornění",
+      "history": "Historie"
+    },
+    "fireStatus": {
+      "Pending": "Čeká na doručení",
+      "Sent": "Odesláno",
+      "Failed": "Selhalo"
+    },
+    "history": {
+      "metricFire": "{metric} {observed} překročilo {threshold}",
+      "earningsFire": "Zveřejněny výsledky",
+      "insiderFire": "Nový insider obchod (Form 4/5)",
+      "empty": {
+        "title": "Zatím žádné spuštěné upozornění",
+        "description": "Jakmile se některé z tvých upozornění spustí, objeví se tady včetně stavu doručení."
+      }
+    },
     "type": {
       "MetricThreshold": "Metrika",
       "ReportEvent": "Událost"

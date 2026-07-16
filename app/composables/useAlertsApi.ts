@@ -1,5 +1,6 @@
 import type {
   AlertDto,
+  AlertFiresPage,
   AlertMetricGroup,
   CreateAlertResponse,
   CreateMetricAlertRequest,
@@ -46,6 +47,11 @@ export function useAlertsApi() {
     await $api(`/alerts/${id}`, { method: 'DELETE' })
   }
 
+  // Fired-alert history, newest first. `page` is 1-based (clamped server-side).
+  function listFires(page: number, limit: number): Promise<AlertFiresPage> {
+    return $api<AlertFiresPage>('/alerts/fires', { query: { page, limit } })
+  }
+
   return {
     listAlerts,
     getAlert,
@@ -54,6 +60,7 @@ export function useAlertsApi() {
     createReportAlert,
     updateAlert,
     deleteAlert,
+    listFires,
   }
 }
 
