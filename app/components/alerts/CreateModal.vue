@@ -216,11 +216,6 @@
           />
         </div>
 
-        <!-- Nothing-fires-yet notice -->
-        <p class="text-xs text-dimmed">
-          {{ t('alerts.notice') }}
-        </p>
-
         <p
           v-if="errorMessage"
           class="text-sm text-error-600 dark:text-error-400"

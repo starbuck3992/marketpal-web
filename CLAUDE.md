@@ -75,7 +75,7 @@ app/
 │   ├── usage.vue                 # Token balance + monthly consumption (linked from settings)
 │   ├── settings.vue              # Settings hub — report-language toggle + change password; links to /usage, /pricing
 │   ├── investors/                # index.vue (13F super-investor list) + [slug].vue (detail)
-│   ├── alerts.vue                # Alerts management — list + create/edit/delete (card 1: no firing yet)
+│   ├── alerts.vue                # Alerts — tabs: manage (list + create/edit/delete) + fired-alert history (?tab=history)
 │   └── stocks/[symbol].vue       # Stock detail; views grouped under 4 top-level tabs (Financials / Analysts / Ownership / News) + a chip sub-row, lazy-mounted via activatedTabs
 ├── layouts/
 │   ├── default.vue               # UDashboard shell + navbar + search (sidebar resizable; narrow by default — defaultSize 12, min 10, max 22)
@@ -125,7 +125,7 @@ app/
 │   │   └── report/               # Weekly report widgets (Section, Summary, StockCard, HistoryDropdown, QuietList, Placeholder, StubState, Skeleton)
 │   ├── investor/                 # Investors module widgets → see app/components/investor/CLAUDE.md
 │   ├── calendar/                 # Earnings calendar widgets
-│   └── alerts/                   # Alerts UI — Card, CreateModal (type switch + stock search), EditModal (rule immutable), DeleteDialog
+│   └── alerts/                   # Alerts UI — Card, CreateModal (type switch + stock search), EditModal (rule immutable), DeleteDialog, HistoryList + FireCard (fired-alert feed)
 ├── composables/                  # → see app/composables/CLAUDE.md
 │   ├── useFormatters.ts          # Intl + Luxon number/date formatting
 │   ├── useFinancialFetch.ts      # Generic financial data fetcher + caching
@@ -157,6 +157,7 @@ app/
 │   ├── useAlertsApi.ts           # Raw /alerts endpoint calls + extractAlertErrorMessage (plain-string 400/409 bodies)
 │   ├── useAlerts.ts              # Alerts list orchestration — load + optimistic toggle + delete
 │   ├── useAlertMetrics.ts        # Cached /alerts/metrics catalog + humanizeMetricName
+│   ├── useAlertFires.ts          # Paged /alerts/fires history — requestId guard + silent refetch on window focus
 │   └── useInvestor*.ts …         # Investors module composables → see app/components/investor/CLAUDE.md
 ├── stores/
 │   ├── auth.ts                   # Current user + Discord login flow
@@ -276,13 +277,17 @@ Rules and error-code semantics: [principles/api-integration.md](docs/principles/
 | POST | `/alerts/report` | `{ id }` / `400`·`409` (plain-string body) | create report-event alert |
 | PATCH | `/alerts/{id}` | `AlertDto` | update name / isEnabled / deliveryChannels only (rule immutable) |
 | DELETE | `/alerts/{id}` | 204 | delete alert |
+| GET | `/alerts/fires?page=&limit=` | `AlertFiresPage` | fired-alert history feed, newest first (useAlertFires; page 1-based, params clamped not rejected) |
 
-> Alerts (`/alerts`) are card 1 of 3 (definition + management only — **nothing
-> fires or delivers yet**; `deliveryChannels` is a stored preference). Code
-> fields (`type`, `operator`, `frequency`, `eventType`, channels) are stable
-> English enums — mapped to labels on the FE. `400`/`409` bodies are a plain
-> message string (surface verbatim, don't parse). See
-> `marketpal-api/docs/frontend/alerts-management.md`.
+> Alerts (`/alerts`): definitions + management, plus the fired-alert history
+> (`/alerts/fires`) — evaluation and delivery run server-side; a fire's
+> `status` is the **delivery** status (`Pending` → `Sent`/`Failed`, flips when
+> the delivery job runs). Code fields (`type`, `operator`, `frequency`,
+> `eventType`, channels, fire `status`) are stable English enums — mapped to
+> labels on the FE. `400`/`409` bodies are a plain message string (surface
+> verbatim, don't parse). Metric vs report fire fields are mutually exclusive;
+> `firedForPeriod` is overloaded (period label / earnings date / null). See
+> `marketpal-api/docs/frontend/alerts-management.md` + `alerts-history.md`.
 
 > Investors module is the canonical 13F super-investor API (route `/investors`);
 > the legacy `notable-investors` module was deleted on FE and BE. All endpoints
@@ -357,6 +362,9 @@ Rules and error-code semantics: [principles/api-integration.md](docs/principles/
 | `CreateMetricAlertRequest` / `CreateReportAlertRequest` | 7 / 4 | POST create bodies |
 | `UpdateAlertRequest` | 3 | PATCH body (name / isEnabled / deliveryChannels — rule immutable) |
 | `AlertType` / `AlertOperator` / `AlertFrequency` / `AlertEventType` / `AlertDeliveryChannel` | const | Alert code-field enums (English literals) |
+| `AlertFireDto` | 12 | One fired alert (branch on `type`; `firedForPeriod` overloaded; `status` = delivery status) |
+| `AlertFiresPage` | 2 | `{ totalCount, items }` history-feed page envelope |
+| `AlertFireStatus` | const | `'Pending' \| 'Sent' \| 'Failed'` delivery status |
 | `FinancialTableRow` | dynamic | Table row with `_chartData` for inline charts (in `types/index.ts`) |
 | `FinancialTableColumn` | 2 | `accessorKey` + `header` (in `types/index.ts`) |
 | `FinancialPeriod` | — | `'FY' \| 'quarter' \| 'Q1' \| 'Q2' \| 'Q3' \| 'Q4'` (in `types/index.ts`) |
@@ -379,7 +387,7 @@ Module-specific gotchas live in the nested CLAUDE.md files (dashboard, investor,
 ## What Is Not Yet Built
 
 - Sentiment feed (news now live in the News tab on stock detail)
-- Alerting cards 2 & 3 — alert **evaluation** (nothing fires yet) and **delivery** (no email/Discord sent yet). Card 1 (`/alerts`) only stores definitions; `deliveryChannels` is a stored preference. UI copy already gates this via `alerts.notice`.
+- Alert-history niceties — no polling for `Pending → Sent` transitions (only a silent refetch on window focus), no "view alert" link from a fire row back to its definition.
 - Investors advanced widgets that the BE doesn't supply yet: cross-investor aggregates (most owned / most bought / most sold), follower counts
 - Re-enabled watchlist tiles view (commented out in `watchlist.vue`)
 - Sidebar navigation (prepared in layout, currently hidden)
