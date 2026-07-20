@@ -9,7 +9,112 @@
     "glossary": "Glossary",
     "pricing": "Pricing",
     "dashboard": "Dashboard",
-    "portfolio": "Portfolio"
+    "portfolio": "Portfolio",
+    "alerts": "Alerts"
+  },
+  "alerts": {
+    "title": "Alerts",
+    "subtitle": "Watch metrics and new reports on your stocks",
+    "new": "New alert",
+    "tabs": {
+      "manage": "Alerts",
+      "history": "History"
+    },
+    "aiSummary": {
+      "label": "Generate AI summary",
+      "hint": "Include an AI-written summary in the notification (estimate-vs-actual analysis for earnings, insider-activity context for insider filings). Off = raw info only.",
+      "cardTooltip": "Notifications include an AI summary"
+    },
+    "limit": {
+      "usage": "{count} / {limit} active",
+      "atLimitTooltip": "You're at your plan's active-alert limit — upgrade or free a slot to turn this on.",
+      "createdDisabled": "Saved — but you're at your plan's active-alert limit, so the alert is off. Upgrade or free a slot to turn it on.",
+      "noSubTitle": "Subscribe to activate alerts",
+      "noSubDescription": "You can set up alerts now, but turning them on requires a subscription.",
+      "noSubCta": "View plans"
+    },
+    "fireStatus": {
+      "Pending": "Pending",
+      "Sent": "Sent",
+      "Failed": "Failed"
+    },
+    "history": {
+      "metricFire": "{metric} {observed} crossed {threshold}",
+      "earningsFire": "Earnings reported",
+      "insiderFire": "New insider filing (Form 4/5)",
+      "partialDelivery": "Partial delivery — {reason}",
+      "empty": {
+        "title": "No alerts have fired yet",
+        "description": "When one of your alerts triggers, it will show up here with its delivery status."
+      }
+    },
+    "type": {
+      "MetricThreshold": "Metric",
+      "ReportEvent": "Event"
+    },
+    "frequency": {
+      "Annual": "Annual",
+      "Quarterly": "Quarterly"
+    },
+    "eventType": {
+      "Earnings": "Earnings",
+      "Insider": "Insider trade"
+    },
+    "channel": {
+      "Email": "Email",
+      "Discord": "Discord"
+    },
+    "channelLink": {
+      "notLinked": "{channel} isn't linked to your account.",
+      "selectedNotLinked": "{channel} isn't linked to your account — delivery will fail.",
+      "linkCta": "Link it in Settings",
+      "cardTooltip": "{channel} isn't linked to your account — delivery will fail. Link it in Settings."
+    },
+    "card": {
+      "toggle": "Enable / disable",
+      "edit": "Edit",
+      "delete": "Delete"
+    },
+    "empty": {
+      "title": "No alerts yet",
+      "description": "Create your first alert on a metric or an event for your stocks."
+    },
+    "toggleError": "Could not change the alert state.",
+    "deleteError": "Could not delete the alert.",
+    "create": {
+      "title": "New alert",
+      "stock": "Stock",
+      "stockPlaceholder": "Search ticker or company…",
+      "noResults": "No results",
+      "metric": "Metric",
+      "metricPlaceholder": "Select a metric",
+      "operator": "Operator",
+      "threshold": "Value",
+      "thresholdPlaceholder": "e.g. 400000000000",
+      "frequency": "Period",
+      "eventType": "Event type",
+      "channels": "Delivery",
+      "name": "Name",
+      "namePlaceholder": "e.g. AAPL revenue > 400B",
+      "cancel": "Cancel",
+      "submit": "Create",
+      "metricLoadError": "Could not load the metric list.",
+      "retry": "Retry",
+      "genericError": "Could not create the alert.",
+      "success": "Alert created"
+    },
+    "edit": {
+      "title": "Edit alert",
+      "enabled": "Enabled",
+      "ruleImmutable": "The rule itself (stock, metric, operator, value, period, event) can't be edited — delete the alert and create a new one.",
+      "submit": "Save",
+      "genericError": "Could not save the changes."
+    },
+    "delete": {
+      "title": "Delete alert",
+      "description": "Delete the alert \"{name}\"?",
+      "submit": "Delete"
+    }
   },
   "investors": {
     "title": "Investors",
@@ -453,7 +558,39 @@
     "security": {
       "title": "Security",
       "changePassword": "Change password",
-      "discordNote": "You're signed in with Discord - your password is managed there."
+      "discordNote": "You sign in with Discord. Add an email login above to set a password."
+    },
+    "loginMethods": {
+      "title": "Login methods",
+      "description": "You can sign in with an email + password, Discord, or both.",
+      "email": "Email login",
+      "emailNotSet": "Not set",
+      "discord": "Discord",
+      "discordNotLinked": "Not linked",
+      "linked": "Linked",
+      "addEmail": "Add email login",
+      "linkDiscord": "Link Discord",
+      "noMergeNote": "If the email or Discord account you're adding already belongs to another MarketPal account, delete that account first — accounts can't be merged.",
+      "addEmailTitle": "Add email login",
+      "emailPlaceholder": "Email",
+      "passwordPlaceholder": "Password",
+      "confirmPasswordPlaceholder": "Confirm password",
+      "addEmailSubmit": "Add login",
+      "emailLinked": "Email login added.",
+      "discordLinked": "Discord linked.",
+      "genericError": "Something went wrong. Please try again."
+    },
+    "deleteAccount": {
+      "sectionTitle": "Danger zone",
+      "sectionDescription": "Deleting your account is permanent — your identity is anonymized and you can't log back in.",
+      "button": "Delete account",
+      "title": "Delete account",
+      "warning": "This permanently deletes your account. Your login methods are removed, your entitlement is revoked and your alerts are disabled. This cannot be undone.",
+      "confirmLabel": "Type DELETE to confirm",
+      "submit": "Delete my account",
+      "deleted": "Your account has been deleted.",
+      "manageSubscription": "Manage subscription",
+      "genericError": "Could not delete the account. Please try again."
     },
     "links": {
       "usage": "Usage",

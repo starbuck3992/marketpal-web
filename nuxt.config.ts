@@ -76,7 +76,9 @@ export default defineNuxtConfig({
       ],
       script: [
         {
-          innerHTML: `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "qucb3p8vyx");`,
+          // Consent signal is required for EEA visitors — without it Clarity runs
+          // cookie-less and counts every page view as a separate session.
+          innerHTML: `(function(c,l,a,r,i,t,y){c[a]=c[a]||function(){(c[a].q=c[a].q||[]).push(arguments)};t=l.createElement(r);t.async=1;t.src="https://www.clarity.ms/tag/"+i;y=l.getElementsByTagName(r)[0];y.parentNode.insertBefore(t,y);})(window, document, "clarity", "script", "qucb3p8vyx");window.clarity("consent");`,
         },
       ],
     },
@@ -124,6 +126,9 @@ export default defineNuxtConfig({
       // dashboard to avoid the error-flash + hydration mismatch on refresh.
       '/investors': { ssr: false },
       '/investors/**': { ssr: false },
+      // Alerts are per-user (JWT-only) — client-side like every other authed
+      // page to avoid the idle/error-shell flash + hydration mismatch.
+      '/alerts': { ssr: false },
     },
   },
 

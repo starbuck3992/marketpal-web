@@ -10,8 +10,9 @@ export const useAuthStore = defineStore('auth', () => {
   // Report-language preference (BE default is "cs"); drives report/summary
   // language only — the app UI is always English.
   const language = computed(() => user.value?.language ?? 'cs')
-  // Discord-only accounts have no password to change.
-  const isDiscordUser = computed(() => !!user.value?.discordId)
+  // An email login implies a password exists (register or link/email set it),
+  // so this gates the change-password UI. Discord-only accounts have neither.
+  const hasEmailLogin = computed(() => !!user.value?.email)
 
   async function initAuth() {
     try {
@@ -116,6 +117,32 @@ export const useAuthStore = defineStore('auth', () => {
     }
   }
 
+  // Link an email + password login to the current account (Discord-only
+  // users). Success refreshes the full user; 400/409 re-throw so the caller
+  // can surface the plain-string response body verbatim.
+  async function linkEmail(email: string, password: string): Promise<void> {
+    await $fetch<AuthResult>('/auth/link/email', {
+      baseURL: apiBase,
+      method: 'POST',
+      credentials: 'include',
+      body: { email, password },
+    })
+    // Refetch the full CurrentUser (incl. `language`) — AuthResult omits it.
+    await refreshUser()
+  }
+
+  // Delete (anonymize) the current account. The BE clears the auth cookie on
+  // 204 — only local state is dropped here; the caller redirects. 409 (active
+  // subscription) re-throws so the caller can surface the message verbatim.
+  async function deleteAccount(): Promise<void> {
+    await $fetch('/auth/me', {
+      baseURL: apiBase,
+      method: 'DELETE',
+      credentials: 'include',
+    })
+    user.value = null
+  }
+
   // Update the report-language preference. Server-side only — does NOT change
   // the app UI locale (which stays English).
   async function setLanguage(nextLanguage: 'cs' | 'en'): Promise<boolean> {
@@ -153,12 +180,14 @@ export const useAuthStore = defineStore('auth', () => {
     isAuthenticated,
     isInitialized,
     language,
-    isDiscordUser,
+    hasEmailLogin,
     initAuth,
     refreshUser,
     loginWithEmail,
     registerWithEmail,
     changePassword,
+    linkEmail,
+    deleteAccount,
     setLanguage,
     logout,
   }

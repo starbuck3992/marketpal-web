@@ -9,7 +9,112 @@
     "glossary": "Slovník",
     "pricing": "Ceník",
     "dashboard": "Dashboard",
-    "portfolio": "Portfolio"
+    "portfolio": "Portfolio",
+    "alerts": "Upozornění"
+  },
+  "alerts": {
+    "title": "Upozornění",
+    "subtitle": "Hlídej metriky a nové reporty u svých akcií",
+    "new": "Nové upozornění",
+    "tabs": {
+      "manage": "Upozornění",
+      "history": "Historie"
+    },
+    "aiSummary": {
+      "label": "Generovat AI souhrn",
+      "hint": "Přidá do notifikace AI souhrn (analýza odhadů vs. výsledků u earnings, kontext insider aktivity u insider obchodů). Vypnuto = jen surová data.",
+      "cardTooltip": "Notifikace obsahují AI souhrn"
+    },
+    "limit": {
+      "usage": "{count} / {limit} aktivních",
+      "atLimitTooltip": "Jsi na limitu aktivních upozornění svého plánu — upgraduj nebo uvolni slot.",
+      "createdDisabled": "Uloženo — jsi ale na limitu aktivních upozornění svého plánu, takže je vypnuté. Upgraduj nebo uvolni slot.",
+      "noSubTitle": "Aktivuj upozornění s předplatným",
+      "noSubDescription": "Upozornění si můžeš nastavit už teď, ale k jejich zapnutí je potřeba předplatné.",
+      "noSubCta": "Zobrazit plány"
+    },
+    "fireStatus": {
+      "Pending": "Čeká na doručení",
+      "Sent": "Odesláno",
+      "Failed": "Selhalo"
+    },
+    "history": {
+      "metricFire": "{metric} {observed} překročilo {threshold}",
+      "earningsFire": "Zveřejněny výsledky",
+      "insiderFire": "Nový insider obchod (Form 4/5)",
+      "partialDelivery": "Částečně doručeno — {reason}",
+      "empty": {
+        "title": "Zatím žádné spuštěné upozornění",
+        "description": "Jakmile se některé z tvých upozornění spustí, objeví se tady včetně stavu doručení."
+      }
+    },
+    "type": {
+      "MetricThreshold": "Metrika",
+      "ReportEvent": "Událost"
+    },
+    "frequency": {
+      "Annual": "Ročně",
+      "Quarterly": "Kvartálně"
+    },
+    "eventType": {
+      "Earnings": "Výsledky (earnings)",
+      "Insider": "Insider obchod"
+    },
+    "channel": {
+      "Email": "E-mail",
+      "Discord": "Discord"
+    },
+    "channelLink": {
+      "notLinked": "{channel} není propojený s tvým účtem.",
+      "selectedNotLinked": "{channel} není propojený s tvým účtem — doručení selže.",
+      "linkCta": "Propojit v Nastavení",
+      "cardTooltip": "{channel} není propojený s tvým účtem — doručení selže. Propoj ho v Nastavení."
+    },
+    "card": {
+      "toggle": "Zapnout / vypnout",
+      "edit": "Upravit",
+      "delete": "Smazat"
+    },
+    "empty": {
+      "title": "Zatím žádná upozornění",
+      "description": "Vytvoř si první upozornění na metriku nebo událost u svých akcií."
+    },
+    "toggleError": "Nepodařilo se změnit stav upozornění.",
+    "deleteError": "Upozornění se nepodařilo smazat.",
+    "create": {
+      "title": "Nové upozornění",
+      "stock": "Akcie",
+      "stockPlaceholder": "Hledat ticker nebo společnost…",
+      "noResults": "Žádné výsledky",
+      "metric": "Metrika",
+      "metricPlaceholder": "Vyber metriku",
+      "operator": "Operátor",
+      "threshold": "Hodnota",
+      "thresholdPlaceholder": "např. 400000000000",
+      "frequency": "Období",
+      "eventType": "Typ události",
+      "channels": "Doručení",
+      "name": "Název",
+      "namePlaceholder": "např. AAPL tržby > 400B",
+      "cancel": "Zrušit",
+      "submit": "Vytvořit",
+      "metricLoadError": "Seznam metrik se nepodařilo načíst.",
+      "retry": "Zkusit znovu",
+      "genericError": "Upozornění se nepodařilo vytvořit.",
+      "success": "Upozornění vytvořeno"
+    },
+    "edit": {
+      "title": "Upravit upozornění",
+      "enabled": "Aktivní",
+      "ruleImmutable": "Samotné pravidlo (akcie, metrika, operátor, hodnota, období, událost) nelze upravit — smaž upozornění a vytvoř nové.",
+      "submit": "Uložit",
+      "genericError": "Změny se nepodařilo uložit."
+    },
+    "delete": {
+      "title": "Smazat upozornění",
+      "description": "Opravdu chceš smazat upozornění „{name}“?",
+      "submit": "Smazat"
+    }
   },
   "investors": {
     "title": "Investoři",
@@ -453,7 +558,39 @@
     "security": {
       "title": "Zabezpečení",
       "changePassword": "Změnit heslo",
-      "discordNote": "Jsi přihlášen přes Discord - heslo se spravuje tam."
+      "discordNote": "Přihlašuješ se přes Discord. Heslo si nastavíš přidáním e-mailového přihlášení výše."
+    },
+    "loginMethods": {
+      "title": "Způsoby přihlášení",
+      "description": "Přihlásit se můžeš e-mailem a heslem, přes Discord, nebo obojím.",
+      "email": "E-mailové přihlášení",
+      "emailNotSet": "Nenastaveno",
+      "discord": "Discord",
+      "discordNotLinked": "Nepropojeno",
+      "linked": "Propojeno",
+      "addEmail": "Přidat e-mail",
+      "linkDiscord": "Propojit Discord",
+      "noMergeNote": "Pokud e-mail nebo Discord účet, který přidáváš, už patří jinému MarketPal účtu, je potřeba ten účet nejdřív smazat — účty nelze sloučit.",
+      "addEmailTitle": "Přidat e-mailové přihlášení",
+      "emailPlaceholder": "E-mail",
+      "passwordPlaceholder": "Heslo",
+      "confirmPasswordPlaceholder": "Potvrzení hesla",
+      "addEmailSubmit": "Přidat přihlášení",
+      "emailLinked": "E-mailové přihlášení přidáno.",
+      "discordLinked": "Discord propojen.",
+      "genericError": "Něco se pokazilo. Zkus to znovu."
+    },
+    "deleteAccount": {
+      "sectionTitle": "Nebezpečná zóna",
+      "sectionDescription": "Smazání účtu je trvalé — identita se anonymizuje a už se nepůjde přihlásit.",
+      "button": "Smazat účet",
+      "title": "Smazat účet",
+      "warning": "Tímto trvale smažeš svůj účet. Přihlašovací metody se odstraní, nárok z předplatného se zruší a upozornění se deaktivují. Akci nelze vrátit.",
+      "confirmLabel": "Pro potvrzení napiš DELETE",
+      "submit": "Smazat můj účet",
+      "deleted": "Tvůj účet byl smazán.",
+      "manageSubscription": "Spravovat předplatné",
+      "genericError": "Účet se nepodařilo smazat. Zkus to znovu."
     },
     "links": {
       "usage": "Využití",

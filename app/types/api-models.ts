@@ -839,6 +839,9 @@ export interface CurrentUser {
   // Report-language preference ("en" | "cs"). Drives the language of AI reports
   // and summaries only (the app UI is always English). Set via PUT /auth/language.
   language: string
+  // Max alerts this user may have ENABLED at once (0 = no subscription).
+  // Config-driven and plan-dependent — never hardcode the per-tier values.
+  alertLimit: number
 }
 
 // POST /auth/register → request body
@@ -1758,4 +1761,157 @@ export interface StockAllInvestors {
   pageSize: number
   totalItems: number
   totalPages: number
+}
+
+// ── Alerts (definition + management) ───────────────────────────────────────
+// Alerts fire and deliver server-side; the fired history is exposed via
+// GET /alerts/fires (see AlertFireDto below). All code fields below are
+// stable English enum names (never localized); the FE maps them to display
+// labels. See marketpal-api/docs/frontend/alerts-management.md.
+
+export const ALERT_TYPE = {
+  MetricThreshold: 'MetricThreshold',
+  ReportEvent: 'ReportEvent',
+} as const
+export type AlertType = (typeof ALERT_TYPE)[keyof typeof ALERT_TYPE]
+
+export const ALERT_OPERATOR = {
+  GreaterThan: 'GreaterThan',
+  LessThan: 'LessThan',
+  GreaterThanOrEqual: 'GreaterThanOrEqual',
+  LessThanOrEqual: 'LessThanOrEqual',
+  EqualTo: 'EqualTo',
+} as const
+export type AlertOperator = (typeof ALERT_OPERATOR)[keyof typeof ALERT_OPERATOR]
+
+export const ALERT_FREQUENCY = {
+  Annual: 'Annual',
+  Quarterly: 'Quarterly',
+} as const
+export type AlertFrequency = (typeof ALERT_FREQUENCY)[keyof typeof ALERT_FREQUENCY]
+
+export const ALERT_EVENT_TYPE = {
+  Earnings: 'Earnings',
+  Insider: 'Insider',
+} as const
+export type AlertEventType = (typeof ALERT_EVENT_TYPE)[keyof typeof ALERT_EVENT_TYPE]
+
+export const ALERT_DELIVERY_CHANNEL = {
+  Email: 'Email',
+  Discord: 'Discord',
+} as const
+export type AlertDeliveryChannel
+  = (typeof ALERT_DELIVERY_CHANNEL)[keyof typeof ALERT_DELIVERY_CHANNEL]
+
+// GET /alerts, GET /alerts/{id}, PATCH /alerts/{id} — discriminated by `type`.
+// When type === 'MetricThreshold' the four metric fields are set and
+// `eventType` is null; when type === 'ReportEvent' `eventType` is set and the
+// four metric fields are null.
+export interface AlertDto {
+  id: string
+  type: AlertType
+  ticker: string
+  name: string
+  isEnabled: boolean
+  deliveryChannels: AlertDeliveryChannel[]
+  metricName: string | null
+  operator: AlertOperator | null
+  thresholdValue: number | null
+  frequency: AlertFrequency | null
+  eventType: AlertEventType | null
+  // Report alerts only: whether the delivered notification includes the AI
+  // summary. null on metric alerts (not applicable — hide the toggle).
+  generateAiSummary: boolean | null
+  createdAt: string
+}
+
+// GET /alerts/metrics → server-owned allow-list, grouped by financial source.
+// A metric token can appear under more than one source (e.g. CurrentRatio);
+// it is still one valid token. Static per deploy → safe to cache client-side.
+export interface AlertMetricGroup {
+  source: string
+  metrics: string[]
+}
+
+// POST /alerts/metric
+export interface CreateMetricAlertRequest {
+  ticker: string
+  metricName: string
+  operator: AlertOperator
+  thresholdValue: number
+  frequency: AlertFrequency
+  deliveryChannels: AlertDeliveryChannel[]
+  name: string
+}
+
+// POST /alerts/report
+export interface CreateReportAlertRequest {
+  ticker: string
+  eventType: AlertEventType
+  deliveryChannels: AlertDeliveryChannel[]
+  name: string
+  // Include the AI summary in delivered notifications (omit = true on the BE).
+  generateAiSummary?: boolean
+}
+
+// PATCH /alerts/{id} — partial; the rule itself (stock/metric/operator/
+// threshold/frequency/event) is immutable — change it by delete + recreate.
+export interface UpdateAlertRequest {
+  name?: string
+  isEnabled?: boolean
+  deliveryChannels?: AlertDeliveryChannel[]
+  // Report alerts only — omit to leave unchanged (and always omit for metric).
+  generateAiSummary?: boolean
+}
+
+// POST /alerts/{metric,report} → { id, createdDisabled }. Creation never
+// fails on the enabled-limit — at the limit the alert is saved DISABLED and
+// `createdDisabled` is true so the FE can message it.
+export interface CreateAlertResponse {
+  id: string
+  createdDisabled: boolean
+}
+
+// ── Alert fires (history feed) ─────────────────────────────────────────────
+// GET /alerts/fires — one row per time an alert triggered, newest first.
+// `status` is the DELIVERY status (Pending → Sent/Failed, flips once the
+// delivery job runs) — it says nothing about the alert condition itself.
+// See marketpal-api/docs/frontend/alerts-history.md.
+
+export const ALERT_FIRE_STATUS = {
+  Pending: 'Pending',
+  Sent: 'Sent',
+  Failed: 'Failed',
+} as const
+export type AlertFireStatus
+  = (typeof ALERT_FIRE_STATUS)[keyof typeof ALERT_FIRE_STATUS]
+
+// Metric vs report fields are mutually exclusive — branch on `type`.
+// `firedForPeriod` is overloaded: a period label ("FY-2025") on metric fires,
+// an earnings date ("2026-02-01") on Earnings fires, null on Insider fires.
+export interface AlertFireDto {
+  id: string
+  alertId: string
+  alertName: string // user-supplied text — treat as untrusted display text
+  ticker: string
+  type: AlertType
+  metricName: string | null
+  eventType: AlertEventType | null
+  observedValue: number | null
+  thresholdValueAtFire: number | null
+  firedForPeriod: string | null
+  status: AlertFireStatus
+  // Human-readable diagnostic of the most recent delivery attempt's problem
+  // (server English, ≤500 chars, "; "-joined when multi-part). Display
+  // verbatim, never parse. Non-null on a Sent row = partial delivery (one
+  // channel worked, another didn't) — lastError != null does NOT imply Failed.
+  lastError: string | null
+  triggeredAt: string
+}
+
+// GET /alerts/fires?page=&limit= — page is 1-based; out-of-range numbers are
+// clamped server-side (page ≥ 1, 1 ≤ limit ≤ 100), never rejected.
+export interface AlertFiresPage {
+  totalCount: number
+  items: AlertFireDto[]
 }

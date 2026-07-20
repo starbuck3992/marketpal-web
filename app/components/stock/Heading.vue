@@ -12,8 +12,23 @@
         </h1>
         <span class="text-sm text-dimmed">{{ stock.ticker }} &middot; {{ stock.exchange }}</span>
       </div>
+      <UButton
+        icon="i-lucide-bell-plus"
+        color="neutral"
+        variant="ghost"
+        class="cursor-pointer"
+        :title="$t('alerts.create.title')"
+        @click="alertModalOpen = true"
+      />
       <StockWatchlistPicker :ticker="stock.ticker" />
     </div>
+
+    <AlertsCreateModal
+      v-model:open="alertModalOpen"
+      :prefill-ticker="stock.ticker"
+      :prefill-logo-url="stock.logoUrl"
+      @created="onAlertCreated"
+    />
 
     <div class="mt-4">
       <p class="text-4xl font-bold text-highlighted tracking-tight">
@@ -46,13 +61,19 @@
           badge.breakpoint === 'sm' ? 'hidden sm:flex' : badge.breakpoint === 'md' ? 'hidden md:flex' : 'flex',
         ]"
       >
-        <UIcon :name="badge.icon" :class="['size-3.5', badge.flag ? '' : 'text-dimmed']" />
+        <UIcon
+          :name="badge.icon"
+          :class="['size-3.5', badge.flag ? '' : 'text-dimmed']"
+        />
         <template v-if="badge.href">
           <span class="text-primary-500 hover:text-primary-600 dark:text-primary-400 dark:hover:text-primary-300 hover:underline">
             {{ badge.label }}
           </span>
         </template>
-        <span v-else :class="{ 'font-medium text-muted': badge.bold }">{{ badge.label }}</span>
+        <span
+          v-else
+          :class="{ 'font-medium text-muted': badge.bold }"
+        >{{ badge.label }}</span>
       </component>
     </div>
 
@@ -109,13 +130,23 @@
 
 <script setup lang="ts">
 import { DateTime } from 'luxon'
-import type { StockDetail } from '~/types/api-models'
+import type { CreateAlertResponse, StockDetail } from '~/types/api-models'
 
 const props = defineProps<{ stock: StockDetail }>()
+const { t } = useI18n()
+const toast = useToast()
 const { formatPrice, formatChange, formatPct, formatCompact, formatInteger } = useFormatters()
 const { colors, axisLabel: axisColor, splitLine: splitColor } = useChartTheme()
 const isPositive = computed(() => (props.stock.change ?? 0) >= 0)
 const showFullDescription = ref(false)
+const alertModalOpen = ref(false)
+
+// The modal itself toasts the created-disabled warning (at the enabled-alert
+// limit) — only add the success toast for a normally-enabled create.
+function onAlertCreated(result: CreateAlertResponse) {
+  if (result.createdDisabled) return
+  toast.add({ title: t('alerts.create.success'), color: 'success' })
+}
 
 interface Badge {
   icon: string

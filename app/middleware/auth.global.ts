@@ -8,7 +8,12 @@ export default defineNuxtRouteMiddleware(async to => {
   const publicRoutes = ['/', '/auth/callback', '/maintenance']
   const isPublicRoute = publicRoutes.includes(to.path)
 
-  if (authStore.isAuthenticated && isPublicRoute) {
+  // /auth/callback is a popup machine endpoint: with state=link an already
+  // AUTHENTICATED user lands on it, and it must still run its POST +
+  // postMessage — never bounce it to /dashboard.
+  const isOAuthCallback = to.path === '/auth/callback'
+
+  if (authStore.isAuthenticated && isPublicRoute && !isOAuthCallback) {
     return navigateTo('/dashboard')
   }
 

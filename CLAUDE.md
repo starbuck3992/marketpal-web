@@ -73,8 +73,9 @@ app/
 │   ├── dashboard/                # index.vue (overview) + earnings/ (index + [id] detail page) + insider.vue
 │   ├── portfolio.vue             # User holdings (tickers only) — read-only Price/Change 1D + CSV-import notice (English UI)
 │   ├── usage.vue                 # Token balance + monthly consumption (linked from settings)
-│   ├── settings.vue              # Settings hub — report-language toggle + change password; links to /usage, /pricing
+│   ├── settings.vue              # Settings hub — login methods (link email/Discord) + report-language toggle + change password + delete account; links to /usage, /pricing
 │   ├── investors/                # index.vue (13F super-investor list) + [slug].vue (detail)
+│   ├── alerts.vue                # Alerts — tabs: manage (list + create/edit/delete) + fired-alert history (?tab=history)
 │   └── stocks/[symbol].vue       # Stock detail; views grouped under 4 top-level tabs (Financials / Analysts / Ownership / News) + a chip sub-row, lazy-mounted via activatedTabs
 ├── layouts/
 │   ├── default.vue               # UDashboard shell + navbar + search (sidebar resizable; narrow by default — defaultSize 12, min 10, max 22)
@@ -89,6 +90,7 @@ app/
 │   ├── PremiumRequiredModal.vue  # Upgrade gate shown when a free user triggers a premium-only action
 │   ├── TokenLimitModal.vue       # 429 catch — shown by interceptor when user runs out of tokens
 │   ├── SubscriptionBadge.vue     # Plan badge in user menu
+│   ├── settings/                 # Settings widgets — LoginMethods (add email / link Discord), AddEmailDialog, DeleteAccountDialog (typed-DELETE guard)
 │   ├── AddStockDialog.vue        # Shared add-tickers dialog (search + popular) — watchlist + portfolio
 │   ├── SentimentBadge.vue        # Shared Bullish/Bearish/Neutral pill — weekly report + AI summaries
 │   ├── dashboard/                # Dashboard widgets → see app/components/dashboard/CLAUDE.md
@@ -123,7 +125,8 @@ app/
 │   │   ├── DeleteDialog.vue      # Delete confirmation
 │   │   └── report/               # Weekly report widgets (Section, Summary, StockCard, HistoryDropdown, QuietList, Placeholder, StubState, Skeleton)
 │   ├── investor/                 # Investors module widgets → see app/components/investor/CLAUDE.md
-│   └── calendar/                 # Earnings calendar widgets
+│   ├── calendar/                 # Earnings calendar widgets
+│   └── alerts/                   # Alerts UI — Card, CreateModal (type switch + stock search), EditModal (rule immutable), DeleteDialog, HistoryList + FireCard (fired-alert feed + lastError); unlinked delivery channels gated via useAlertChannelLinks
 ├── composables/                  # → see app/composables/CLAUDE.md
 │   ├── useFormatters.ts          # Intl + Luxon number/date formatting
 │   ├── useFinancialFetch.ts      # Generic financial data fetcher + caching
@@ -152,6 +155,11 @@ app/
 │   ├── useTokenBalance.ts        # GET /tokens/balance + refresh
 │   ├── useTokenLimit.ts          # Pinia-less state for TokenLimitModal (triggered by 429)
 │   ├── usePremiumGate.ts         # `requirePremium()` short-circuits + opens PremiumRequiredModal
+│   ├── useAlertsApi.ts           # Raw /alerts endpoint calls + extractAlertErrorMessage (plain-string 400/409 bodies)
+│   ├── useAlerts.ts              # Alerts list orchestration — load + optimistic toggle + delete
+│   ├── useAlertMetrics.ts        # Cached /alerts/metrics catalog + humanizeMetricName
+│   ├── useAlertFires.ts          # Paged /alerts/fires history — requestId guard + silent refetch on window focus
+│   ├── useAlertChannelLinks.ts   # Channel ↔ account link state from authStore (Email=email, Discord=discordId; no fetch)
 │   └── useInvestor*.ts …         # Investors module composables → see app/components/investor/CLAUDE.md
 ├── stores/
 │   ├── auth.ts                   # Current user + Discord login flow
@@ -162,7 +170,8 @@ app/
 │   ├── keyMetricsConfig.ts       # Key-metrics tab config
 │   ├── ttmMetrics.ts             # 11 TTM metric configs + TTM_PROPERTIES (table, filter, sidebar)
 │   ├── tokenCosts.ts             # AI_SUMMARY_TOKEN_COST (mirrors BE TokenCosts)
-│   └── reportMetrics.ts          # 10 earnings-detail key metrics + per-endpoint properties
+│   ├── reportMetrics.ts          # 10 earnings-detail key metrics + per-endpoint properties
+│   └── alerts.ts                 # Alert operator symbols + delivery-channel icons/order (language-neutral)
 ├── types/
 │   ├── api-models.ts             # All API response interfaces + constants
 │   └── index.ts                  # FinancialPeriod, FinancialTableRow/Column
@@ -221,6 +230,9 @@ Rules and error-code semantics: [principles/api-integration.md](docs/principles/
 | GET | `/auth/me` | `CurrentUser` | current user (incl. `language`) |
 | PUT | `/auth/language` | 204 | set report-language preference (`{ language: 'en' \| 'cs' }`) |
 | POST | `/auth/change-password` | 204 | change password (rejects Discord-only accounts) |
+| POST | `/auth/link/email` | `AuthResult` / `400`·`409` (plain-string body) | add email+password login to the current account (no merging; refreshes cookie) |
+| POST | `/auth/link/discord` | `AuthResult` / `409` (plain-string body) | link Discord via OAuth `code` (keeps username, adopts globalName/avatar, may flip `patreonMember`/`plan`) |
+| DELETE | `/auth/me` | 204 / `409` (plain-string body) | delete (anonymize) account — 409 while a subscription is Active/Canceling/PastDue; cookie cleared server-side |
 | GET | `/watchlist` | `Watchlist[]` | watchlist list |
 | POST | `/watchlist` | `CreateWatchlistResponse` | create watchlist |
 | PATCH | `/watchlist/{id}` | 204 | rename watchlist |
@@ -263,6 +275,43 @@ Rules and error-code semantics: [principles/api-integration.md](docs/principles/
 | GET | `/stocks/{ticker}/investors/all?page=&pageSize=` | `StockAllInvestors` | stock tab "all institutions" mode (⚠️ first request per stock/quarter is a slow lazy FMP import) |
 | GET | `/stocks/{ticker}/investors/history` | `StockInvestorsHistory` | stock tab ownership-trend chart |
 | GET | `/dashboard/filings/highlights?limit=` | `InvestorFilingHighlight[]` | dashboard "new 13F filings" strip (+ POST/DELETE `/dashboard/filings/read`) |
+| GET | `/alerts` | `AlertDto[]` | alerts list (useAlerts) |
+| GET | `/alerts/{id}` | `AlertDto` | alert detail (404 if not caller's) |
+| GET | `/alerts/metrics` | `AlertMetricGroup[]` | metric-picker catalog (useAlertMetrics, cached) |
+| POST | `/alerts/metric` | `{ id, createdDisabled }` / `400`·`409` (plain-string body) | create metric-threshold alert (at the enabled-limit → saved disabled) |
+| POST | `/alerts/report` | `{ id, createdDisabled }` / `400`·`409` (plain-string body) | create report-event alert (at the enabled-limit → saved disabled) |
+| PATCH | `/alerts/{id}` | `AlertDto` / `400`·`409` (plain-string body) | update name / isEnabled / deliveryChannels / generateAiSummary only (rule immutable; unlinked-channel 400 only when `deliveryChannels` is sent) |
+| DELETE | `/alerts/{id}` | 204 | delete alert |
+| GET | `/alerts/fires?page=&limit=` | `AlertFiresPage` | fired-alert history feed, newest first (useAlertFires; page 1-based, params clamped not rejected) |
+
+> Alerts (`/alerts`): definitions + management, plus the fired-alert history
+> (`/alerts/fires`) — evaluation and delivery run server-side; a fire's
+> `status` is the **delivery** status (`Pending` → `Sent`/`Failed`, flips when
+> the delivery job runs). Code fields (`type`, `operator`, `frequency`,
+> `eventType`, channels, fire `status`) are stable English enums — mapped to
+> labels on the FE. `400`/`409` bodies are a plain message string (surface
+> verbatim, don't parse). Metric vs report fire fields are mutually exclusive;
+> `firedForPeriod` is overloaded (period label / earnings date / null).
+> **Enabled-alert tier limit**: `CurrentUser.alertLimit` (config-driven,
+> 0 = no subscription — never hardcode per-tier values) caps how many alerts
+> may be ON at once; usage is counted client-side. Create at the limit
+> succeeds but returns `createdDisabled: true`; enabling past the limit →
+> `409` (message string, no error code — indistinguishable from
+> duplicate-name); downgrades auto-disable the excess server-side (newest
+> kept) — reflect `isEnabled` from a fresh `GET /alerts`. **Report alerts**
+> carry `generateAiSummary` (opt-out, default true — the delivered
+> notification includes an AI summary; null/not-sent for metric alerts).
+> **Delivery-channel link validation**: create/PATCH → `400` (plain string,
+> all-or-nothing) when a selected channel isn't linked to the account; linked
+> iff `email`/`discordId` non-null on `/auth/me` (FE pre-empts via
+> `useAlertChannelLinks` — unlinked checkboxes disabled + Settings CTA; in
+> Edit a checked-but-unlinked channel stays uncheckable-only). Fires carry
+> `lastError` (verbatim English delivery diagnostic, never parsed) — non-null
+> on `Sent` = partial delivery, so it is NOT Failed-only; FE shows it on
+> Failed (cause) + Sent (soft note), hides it on Pending (transient). See
+> `marketpal-api/docs/frontend/alerts-management.md` + `alerts-history.md`
+> + `alerts-tier-limits.md` + `alerts-ai-summary-toggle.md`
+> + `alerts-channel-validation.md`.
 
 > Investors module is the canonical 13F super-investor API (route `/investors`);
 > the legacy `notable-investors` module was deleted on FE and BE. All endpoints
@@ -295,7 +344,7 @@ Rules and error-code semantics: [principles/api-integration.md](docs/principles/
 | `GradesConsensus` | 6 | Analyst grade distribution |
 | `EarningsCalendarDay` | 3 | Earnings grouped by day |
 | `EarningsCalendar` | 8 | Per-stock earnings entry |
-| `AuthResult` / `CurrentUser` | 8 / 9 | Auth payloads (`CurrentUser` from `/auth/me` adds `language`) |
+| `AuthResult` / `CurrentUser` | 8 / 10 | Auth payloads (`CurrentUser` from `/auth/me` adds `language` + `alertLimit`) |
 | `Watchlist` | 3 | Watchlist row |
 | `WatchlistStock` | 5 | Watchlist stock row (ticker + sell/buy target, note, reason) |
 | `UpdateWatchlistStockRequest` | 4 | PUT body — full replace of stock metadata |
@@ -332,6 +381,14 @@ Rules and error-code semantics: [principles/api-integration.md](docs/principles/
 | `StockAllInvestors` / `StockAllInvestorPosition` / `StockPositionsSummary` | — | Reverse-13F all-holders view + FMP all-institutions aggregate |
 | `PerformanceSeries` / `PerformanceSeriesPoint` | — | Quarterly cumulative vs-S&P500 return series (per investor + aggregate) |
 | `InvestorFilingHighlight` | 12 | Dashboard "new 13F filings" strip item (per-user `isRead`) |
+| `AlertDto` | 13 | Alert (discriminated by `type`; metric fields vs `eventType` mutually exclusive; `generateAiSummary` null on metric alerts) |
+| `AlertMetricGroup` | 2 | `{ source, metrics }` catalog entry for the metric picker |
+| `CreateMetricAlertRequest` / `CreateReportAlertRequest` | 7 / 5 | POST create bodies (report adds optional `generateAiSummary`, default true) |
+| `UpdateAlertRequest` | 4 | PATCH body (name / isEnabled / deliveryChannels / generateAiSummary — rule immutable) |
+| `AlertType` / `AlertOperator` / `AlertFrequency` / `AlertEventType` / `AlertDeliveryChannel` | const | Alert code-field enums (English literals) |
+| `AlertFireDto` | 13 | One fired alert (branch on `type`; `firedForPeriod` overloaded; `status` = delivery status; `lastError` verbatim delivery diagnostic — non-null on Sent = partial) |
+| `AlertFiresPage` | 2 | `{ totalCount, items }` history-feed page envelope |
+| `AlertFireStatus` | const | `'Pending' \| 'Sent' \| 'Failed'` delivery status |
 | `FinancialTableRow` | dynamic | Table row with `_chartData` for inline charts (in `types/index.ts`) |
 | `FinancialTableColumn` | 2 | `accessorKey` + `header` (in `types/index.ts`) |
 | `FinancialPeriod` | — | `'FY' \| 'quarter' \| 'Q1' \| 'Q2' \| 'Q3' \| 'Q4'` (in `types/index.ts`) |
@@ -344,7 +401,7 @@ Module-specific gotchas live in the nested CLAUDE.md files (dashboard, investor,
 
 - **`usePopularStocks` is hardcoded** — returns a static array of 6 tickers (AAPL, MSFT, GOOGL, AMZN, NVDA, TSLA). Not fetched from the API.
 - **`UserMenu.vue` is real auth** — shows the authed user (name/avatar/plan from `authStore`); the menu is just **Settings** (→`/settings`) + **Log out**. All other account actions live on `/settings`.
-- **Discord users can't change password** — `auth.isDiscordUser` (`= !!user.discordId`); `/settings` hides the change-password button and shows a note (the BE rejects passwordless accounts regardless). `login`/`register` call `refreshUser()` so `user` is always the full `CurrentUser` (incl. `language`).
+- **Change-password gates on `auth.hasEmailLogin`** (`= !!user.email` — an email login implies a password); accounts without an email login see a note pointing to "Add email login" instead (the BE rejects passwordless accounts regardless). Login methods are linked on `/settings` (`POST /auth/link/{email,discord}` — no account merging; a 409 means the identity belongs to another account, which must be deleted first). The Discord-link popup reuses the login OAuth flow with `state=link` — `auth/callback.vue` branches on it. `login`/`register`/link call `refreshUser()` so `user` is always the full `CurrentUser` (incl. `language`).
 - **`index.vue` is the animated landing/auth page** (standalone landing art — don't refactor the animation code unless asked). Routing home is done by `app/middleware/auth.global.ts`: authed users → `/dashboard`, unauthed → `/`. `/home` is gone: `routeRules` redirects `/home` → `/dashboard` — the dashboard is the personalized home.
 - **No Prettier config** — `npm run format` conflicts with ESLint stylistic (`semi: false`, single quotes) and would rewrite nearly every file. Never run it on `.ts`/`.vue`; use `npm run lint:fix`. Prettier is fine for `.json` only.
 - **Build/perf config** (nuxt.config): images WebP quality 85 via `@nuxt/image`; Nitro `compressPublicAssets: true`, `minify: true`.
@@ -354,6 +411,7 @@ Module-specific gotchas live in the nested CLAUDE.md files (dashboard, investor,
 ## What Is Not Yet Built
 
 - Sentiment feed (news now live in the News tab on stock detail)
+- Alert-history niceties — no polling for `Pending → Sent` transitions (only a silent refetch on window focus), no "view alert" link from a fire row back to its definition.
 - Investors advanced widgets that the BE doesn't supply yet: cross-investor aggregates (most owned / most bought / most sold), follower counts
 - Re-enabled watchlist tiles view (commented out in `watchlist.vue`)
 - Sidebar navigation (prepared in layout, currently hidden)
