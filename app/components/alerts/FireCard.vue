@@ -46,6 +46,23 @@
         </time>
       </div>
     </div>
+
+    <!-- Verbatim server diagnostic of the last delivery attempt (free text,
+      never parsed): the cause on Failed rows, a partial-delivery note on Sent
+      rows (one channel delivered, another didn't). Hidden while Pending —
+      those reasons are transient retry states. -->
+    <p
+      v-if="showFailedReason"
+      class="mt-2 text-xs text-error-600 dark:text-error-400 break-words"
+    >
+      {{ fire.lastError }}
+    </p>
+    <p
+      v-else-if="showPartialDeliveryNote"
+      class="mt-2 text-xs text-warning-600 dark:text-warning-400 break-words"
+    >
+      {{ t('alerts.history.partialDelivery', { reason: fire.lastError }) }}
+    </p>
   </article>
 </template>
 
@@ -89,4 +106,13 @@ const statusColor = computed(() => {
   if (props.fire.status === ALERT_FIRE_STATUS.Failed) return 'error' as const
   return 'neutral' as const
 })
+
+// lastError is not "Failed-only": a Sent row carries it when delivery was
+// partial. Frame it per status — the cause on Failed, a soft note on Sent.
+const showFailedReason = computed(
+  () => props.fire.status === ALERT_FIRE_STATUS.Failed && props.fire.lastError != null,
+)
+const showPartialDeliveryNote = computed(
+  () => props.fire.status === ALERT_FIRE_STATUS.Sent && props.fire.lastError != null,
+)
 </script>

@@ -30,10 +30,45 @@
               :key="channel"
               :model-value="deliveryChannels.includes(channel)"
               :label="t(`alerts.channel.${channel}`)"
-              :ui="{ root: 'cursor-pointer' }"
+              :disabled="isChannelCheckBlocked(channel)"
+              :ui="{ root: isChannelCheckBlocked(channel) ? '' : 'cursor-pointer' }"
               @update:model-value="toggleChannel(channel)"
             />
           </div>
+          <!-- A still-selected channel that is no longer linked will fail to
+            deliver — warn, but keep it uncheckable-only (the user must be
+            able to uncheck it to fix the alert). -->
+          <p
+            v-for="channel in unlinkedSelectedChannels"
+            :key="`unlinked-selected-${channel}`"
+            class="text-xs text-warning-600 dark:text-warning-400"
+          >
+            {{ t('alerts.channelLink.selectedNotLinked', {
+              channel: t(`alerts.channel.${channel}`),
+            }) }}
+            <NuxtLink
+              to="/settings"
+              class="text-primary-500 hover:text-primary-600 dark:text-primary-400
+                dark:hover:text-primary-300 underline"
+            >
+              {{ t('alerts.channelLink.linkCta') }}
+            </NuxtLink>
+          </p>
+          <!-- An unlinked channel can't be newly selected — point at Settings. -->
+          <p
+            v-for="channel in unlinkedUnselectedChannels"
+            :key="`unlinked-${channel}`"
+            class="text-xs text-muted"
+          >
+            {{ t('alerts.channelLink.notLinked', { channel: t(`alerts.channel.${channel}`) }) }}
+            <NuxtLink
+              to="/settings"
+              class="text-primary-500 hover:text-primary-600 dark:text-primary-400
+                dark:hover:text-primary-300 underline"
+            >
+              {{ t('alerts.channelLink.linkCta') }}
+            </NuxtLink>
+          </p>
         </div>
 
         <USwitch
@@ -114,6 +149,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const alertsApi = useAlertsApi()
+const { isChannelUnlinked } = useAlertChannelLinks()
 
 const openModel = computed({
   get: () => props.open,
@@ -138,6 +174,25 @@ function toggleChannel(channel: AlertDeliveryChannel) {
     deliveryChannels.value = [...deliveryChannels.value, channel]
   }
 }
+
+// An unlinked channel can't be CHECKED, but a checked one must stay
+// uncheckable-only — otherwise an alert whose channel got unlinked after
+// creation could never be fixed from this form.
+function isChannelCheckBlocked(channel: AlertDeliveryChannel): boolean {
+  return isChannelUnlinked(channel) && !deliveryChannels.value.includes(channel)
+}
+
+const unlinkedSelectedChannels = computed(() =>
+  channelOrder.filter(
+    channel => isChannelUnlinked(channel) && deliveryChannels.value.includes(channel),
+  ),
+)
+
+const unlinkedUnselectedChannels = computed(() =>
+  channelOrder.filter(
+    channel => isChannelUnlinked(channel) && !deliveryChannels.value.includes(channel),
+  ),
+)
 
 const isValid = computed(
   () =>

@@ -25,15 +25,26 @@
           >
             {{ ruleLabel }}
           </span>
+          <!-- A channel that is no longer linked to the account will fail to
+            deliver (the BE marks such fires Failed) — flag it in warning
+            color so the alert doesn't look healthy while it silently fails. -->
           <span
             v-for="channel in alert.deliveryChannels"
             :key="channel"
-            class="inline-flex items-center gap-1 text-xs text-dimmed"
-            :title="t(`alerts.channel.${channel}`)"
+            class="inline-flex items-center gap-1 text-xs"
+            :class="isChannelUnlinked(channel) ? 'text-warning-500' : 'text-dimmed'"
+            :title="isChannelUnlinked(channel)
+              ? t('alerts.channelLink.cardTooltip', { channel: t(`alerts.channel.${channel}`) })
+              : t(`alerts.channel.${channel}`)"
           >
             <UIcon
               :name="channelIcon(channel)"
               class="size-3.5"
+            />
+            <UIcon
+              v-if="isChannelUnlinked(channel)"
+              name="i-lucide-triangle-alert"
+              class="size-3"
             />
           </span>
           <!-- Report alerts with the AI summary ON deliver AI prose in the
@@ -108,6 +119,7 @@ const emit = defineEmits<{
 
 const { t } = useI18n()
 const { formatCompact } = useFormatters()
+const { isChannelUnlinked } = useAlertChannelLinks()
 
 const isEnableBlocked = computed(
   () => !props.alert.isEnabled && props.enableBlocked === true,

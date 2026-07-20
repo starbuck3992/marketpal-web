@@ -214,10 +214,28 @@
               :key="channel"
               :model-value="deliveryChannels.includes(channel)"
               :label="t(`alerts.channel.${channel}`)"
-              :ui="{ root: 'cursor-pointer' }"
+              :disabled="isChannelUnlinked(channel)"
+              :ui="{ root: isChannelUnlinked(channel) ? '' : 'cursor-pointer' }"
               @update:model-value="toggleChannel(channel)"
             />
           </div>
+          <!-- An unlinked channel can't be selected — point at Settings
+            instead. At most one of the two channels can be unlinked (an
+            account always has at least one login), so at most one line. -->
+          <p
+            v-for="channel in unlinkedChannels"
+            :key="`unlinked-${channel}`"
+            class="text-xs text-muted"
+          >
+            {{ t('alerts.channelLink.notLinked', { channel: t(`alerts.channel.${channel}`) }) }}
+            <NuxtLink
+              to="/settings"
+              class="text-primary-500 hover:text-primary-600 dark:text-primary-400
+                dark:hover:text-primary-300 underline"
+            >
+              {{ t('alerts.channelLink.linkCta') }}
+            </NuxtLink>
+          </p>
         </div>
 
         <!-- Name -->
@@ -306,6 +324,7 @@ const toast = useToast()
 const { $api } = useNuxtApp()
 const alertsApi = useAlertsApi()
 const { groups: metricGroups, status: metricStatus, ensureLoaded: ensureMetrics } = useAlertMetrics()
+const { isChannelLinked, isChannelUnlinked } = useAlertChannelLinks()
 
 const openModel = computed({
   get: () => props.open,
@@ -373,13 +392,26 @@ const eventType = ref<AlertEventType>(ALERT_EVENT_TYPE.Earnings)
 // the user turns it off.
 const generateAiSummary = ref(true)
 
+// Default the selection to the first channel the account can actually
+// receive on (an account may be email-only or Discord-only).
+function defaultDeliveryChannels(): AlertDeliveryChannel[] {
+  const firstLinkedChannel = ALERT_DELIVERY_CHANNEL_ORDER.find(
+    channel => isChannelLinked(channel),
+  )
+  return firstLinkedChannel ? [firstLinkedChannel] : []
+}
+
 // Common fields
-const deliveryChannels = ref<AlertDeliveryChannel[]>(['Email'])
+const deliveryChannels = ref<AlertDeliveryChannel[]>(defaultDeliveryChannels())
 const name = ref('')
 const submitting = ref(false)
 const errorMessage = ref<string | null>(null)
 
 const channelOrder = ALERT_DELIVERY_CHANNEL_ORDER
+
+const unlinkedChannels = computed(() =>
+  channelOrder.filter(channel => isChannelUnlinked(channel)),
+)
 
 const alertTypeOptions = computed(() => [
   { value: ALERT_TYPE.MetricThreshold, label: t('alerts.type.MetricThreshold') },
@@ -507,7 +539,7 @@ function resetForm() {
   frequency.value = ALERT_FREQUENCY.Annual
   eventType.value = ALERT_EVENT_TYPE.Earnings
   generateAiSummary.value = true
-  deliveryChannels.value = ['Email']
+  deliveryChannels.value = defaultDeliveryChannels()
   name.value = ''
   errorMessage.value = null
 }
