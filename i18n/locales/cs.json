@@ -42,6 +42,7 @@
       "metricFire": "{metric} {observed} překročilo {threshold}",
       "earningsFire": "Zveřejněny výsledky",
       "insiderFire": "Nový insider obchod (Form 4/5)",
+      "partialDelivery": "Částečně doručeno — {reason}",
       "empty": {
         "title": "Zatím žádné spuštěné upozornění",
         "description": "Jakmile se některé z tvých upozornění spustí, objeví se tady včetně stavu doručení."
@@ -62,6 +63,12 @@
     "channel": {
       "Email": "E-mail",
       "Discord": "Discord"
+    },
+    "channelLink": {
+      "notLinked": "{channel} není propojený s tvým účtem.",
+      "selectedNotLinked": "{channel} není propojený s tvým účtem — doručení selže.",
+      "linkCta": "Propojit v Nastavení",
+      "cardTooltip": "{channel} není propojený s tvým účtem — doručení selže. Propoj ho v Nastavení."
     },
     "card": {
       "toggle": "Zapnout / vypnout",

@@ -42,6 +42,7 @@
       "metricFire": "{metric} {observed} crossed {threshold}",
       "earningsFire": "Earnings reported",
       "insiderFire": "New insider filing (Form 4/5)",
+      "partialDelivery": "Partial delivery — {reason}",
       "empty": {
         "title": "No alerts have fired yet",
         "description": "When one of your alerts triggers, it will show up here with its delivery status."
@@ -62,6 +63,12 @@
     "channel": {
       "Email": "Email",
       "Discord": "Discord"
+    },
+    "channelLink": {
+      "notLinked": "{channel} isn't linked to your account.",
+      "selectedNotLinked": "{channel} isn't linked to your account — delivery will fail.",
+      "linkCta": "Link it in Settings",
+      "cardTooltip": "{channel} isn't linked to your account — delivery will fail. Link it in Settings."
     },
     "card": {
       "toggle": "Enable / disable",

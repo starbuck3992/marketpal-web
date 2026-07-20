@@ -126,7 +126,7 @@ app/
 │   │   └── report/               # Weekly report widgets (Section, Summary, StockCard, HistoryDropdown, QuietList, Placeholder, StubState, Skeleton)
 │   ├── investor/                 # Investors module widgets → see app/components/investor/CLAUDE.md
 │   ├── calendar/                 # Earnings calendar widgets
-│   └── alerts/                   # Alerts UI — Card, CreateModal (type switch + stock search), EditModal (rule immutable), DeleteDialog, HistoryList + FireCard (fired-alert feed)
+│   └── alerts/                   # Alerts UI — Card, CreateModal (type switch + stock search), EditModal (rule immutable), DeleteDialog, HistoryList + FireCard (fired-alert feed + lastError); unlinked delivery channels gated via useAlertChannelLinks
 ├── composables/                  # → see app/composables/CLAUDE.md
 │   ├── useFormatters.ts          # Intl + Luxon number/date formatting
 │   ├── useFinancialFetch.ts      # Generic financial data fetcher + caching
@@ -159,6 +159,7 @@ app/
 │   ├── useAlerts.ts              # Alerts list orchestration — load + optimistic toggle + delete
 │   ├── useAlertMetrics.ts        # Cached /alerts/metrics catalog + humanizeMetricName
 │   ├── useAlertFires.ts          # Paged /alerts/fires history — requestId guard + silent refetch on window focus
+│   ├── useAlertChannelLinks.ts   # Channel ↔ account link state from authStore (Email=email, Discord=discordId; no fetch)
 │   └── useInvestor*.ts …         # Investors module composables → see app/components/investor/CLAUDE.md
 ├── stores/
 │   ├── auth.ts                   # Current user + Discord login flow
@@ -279,7 +280,7 @@ Rules and error-code semantics: [principles/api-integration.md](docs/principles/
 | GET | `/alerts/metrics` | `AlertMetricGroup[]` | metric-picker catalog (useAlertMetrics, cached) |
 | POST | `/alerts/metric` | `{ id, createdDisabled }` / `400`·`409` (plain-string body) | create metric-threshold alert (at the enabled-limit → saved disabled) |
 | POST | `/alerts/report` | `{ id, createdDisabled }` / `400`·`409` (plain-string body) | create report-event alert (at the enabled-limit → saved disabled) |
-| PATCH | `/alerts/{id}` | `AlertDto` | update name / isEnabled / deliveryChannels / generateAiSummary only (rule immutable) |
+| PATCH | `/alerts/{id}` | `AlertDto` / `400`·`409` (plain-string body) | update name / isEnabled / deliveryChannels / generateAiSummary only (rule immutable; unlinked-channel 400 only when `deliveryChannels` is sent) |
 | DELETE | `/alerts/{id}` | 204 | delete alert |
 | GET | `/alerts/fires?page=&limit=` | `AlertFiresPage` | fired-alert history feed, newest first (useAlertFires; page 1-based, params clamped not rejected) |
 
@@ -299,9 +300,18 @@ Rules and error-code semantics: [principles/api-integration.md](docs/principles/
 > duplicate-name); downgrades auto-disable the excess server-side (newest
 > kept) — reflect `isEnabled` from a fresh `GET /alerts`. **Report alerts**
 > carry `generateAiSummary` (opt-out, default true — the delivered
-> notification includes an AI summary; null/not-sent for metric alerts). See
+> notification includes an AI summary; null/not-sent for metric alerts).
+> **Delivery-channel link validation**: create/PATCH → `400` (plain string,
+> all-or-nothing) when a selected channel isn't linked to the account; linked
+> iff `email`/`discordId` non-null on `/auth/me` (FE pre-empts via
+> `useAlertChannelLinks` — unlinked checkboxes disabled + Settings CTA; in
+> Edit a checked-but-unlinked channel stays uncheckable-only). Fires carry
+> `lastError` (verbatim English delivery diagnostic, never parsed) — non-null
+> on `Sent` = partial delivery, so it is NOT Failed-only; FE shows it on
+> Failed (cause) + Sent (soft note), hides it on Pending (transient). See
 > `marketpal-api/docs/frontend/alerts-management.md` + `alerts-history.md`
-> + `alerts-tier-limits.md` + `alerts-ai-summary-toggle.md`.
+> + `alerts-tier-limits.md` + `alerts-ai-summary-toggle.md`
+> + `alerts-channel-validation.md`.
 
 > Investors module is the canonical 13F super-investor API (route `/investors`);
 > the legacy `notable-investors` module was deleted on FE and BE. All endpoints
@@ -376,7 +386,7 @@ Rules and error-code semantics: [principles/api-integration.md](docs/principles/
 | `CreateMetricAlertRequest` / `CreateReportAlertRequest` | 7 / 5 | POST create bodies (report adds optional `generateAiSummary`, default true) |
 | `UpdateAlertRequest` | 4 | PATCH body (name / isEnabled / deliveryChannels / generateAiSummary — rule immutable) |
 | `AlertType` / `AlertOperator` / `AlertFrequency` / `AlertEventType` / `AlertDeliveryChannel` | const | Alert code-field enums (English literals) |
-| `AlertFireDto` | 12 | One fired alert (branch on `type`; `firedForPeriod` overloaded; `status` = delivery status) |
+| `AlertFireDto` | 13 | One fired alert (branch on `type`; `firedForPeriod` overloaded; `status` = delivery status; `lastError` verbatim delivery diagnostic — non-null on Sent = partial) |
 | `AlertFiresPage` | 2 | `{ totalCount, items }` history-feed page envelope |
 | `AlertFireStatus` | const | `'Pending' \| 'Sent' \| 'Failed'` delivery status |
 | `FinancialTableRow` | dynamic | Table row with `_chartData` for inline charts (in `types/index.ts`) |

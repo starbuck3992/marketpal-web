@@ -1901,6 +1901,11 @@ export interface AlertFireDto {
   thresholdValueAtFire: number | null
   firedForPeriod: string | null
   status: AlertFireStatus
+  // Human-readable diagnostic of the most recent delivery attempt's problem
+  // (server English, ≤500 chars, "; "-joined when multi-part). Display
+  // verbatim, never parse. Non-null on a Sent row = partial delivery (one
+  // channel worked, another didn't) — lastError != null does NOT imply Failed.
+  lastError: string | null
   triggeredAt: string
 }
 
